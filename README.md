@@ -20,9 +20,8 @@ pixel-art Lisbon flat you walk around, and each room leads to part of the site.
 - **Scoreboards** (`src/lib/scores/`) — the only thing visitors write to: opt-in names and scores
     in Upstash Redis. See [docs/scoreboards.md](./docs/scoreboards.md).
 
-API routes in `src/app/api/`: `photos`, `watch-poster` (proxies Plex posters, adding the token
-server-side), `scores`, `house/joao`, `weather` (Lisbon's sky from Open-Meteo, cached 30 min) and
-`keystatic`.
+API routes in `src/app/api/`: `photos`, `scores`, `house/joao`, `weather` (Lisbon's sky from
+Open-Meteo, cached 30 min) and `keystatic`.
 
 ## Quick start
 

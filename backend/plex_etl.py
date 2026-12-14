@@ -16,7 +16,6 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 import yaml
 from dotenv import load_dotenv
@@ -73,29 +72,6 @@ def _split_title_year(title: str) -> tuple[str, int | None]:
     return TRAILING_YEAR_PATTERN.sub('', title), int(match.group(1))
 
 
-def _poster_path(item) -> str | None:
-    """Return the bare Plex thumbnail path, with no host or token attached.
-
-    Prefers the season poster (`parentThumb`) over the episode's own
-    thumbnail (`thumb`, usually a video-frame still rather than artwork),
-    falling back to the show poster (`grandparentThumb`) if neither is set.
-    Movies only ever have `thumb` (their own poster), so this is a no-op
-    for them. Since `_aggregate_series` keeps the most recently watched
-    episode's entry, this naturally becomes the poster of the season
-    containing that latest episode.
-
-    The frontend proxies this through /api/watch-poster, which attaches
-    PLEX_URL/PLEX_TOKEN server-side at request time — the token must never
-    end up written into a content/watch-items/*.yaml file, since those are
-    committed to git.
-    """
-    return (
-        getattr(item, 'parentThumb', None)
-        or getattr(item, 'thumb', None)
-        or getattr(item, 'grandparentThumb', None)
-    )
-
-
 def transform_history_item(item) -> dict | None:
     """Transform a Plex history entry into our canonical watch-history schema.
 
@@ -120,7 +96,6 @@ def transform_history_item(item) -> dict | None:
     title, inferred_year = _split_title_year(raw_title)
     year = getattr(item, 'year', None) or getattr(item, 'parentYear', None) or inferred_year
     watched_at = getattr(item, 'viewedAt', None)
-    poster_path = _poster_path(item)
 
     return {
         'id': group_key,
@@ -129,9 +104,11 @@ def transform_history_item(item) -> dict | None:
         'watchedAt': watched_at.isoformat() if watched_at else None,
         'year': year,
         'season': getattr(item, 'parentIndex', None) if is_episode else None,
-        'posterUrl': f'/api/watch-poster?path={quote(poster_path, safe="")}'
-        if poster_path
-        else None,
+        # Filled in from TMDB after aggregation — see `fetch_watch_history`.
+        # Plex's own thumbnails are deliberately never written here: they are
+        # paths on a private server, and the token that would fetch them must
+        # never reach a committed file.
+        'posterUrl': None,
         # Resolved after aggregation, once per surviving entry — see
         # `_fetch_rating`. Plex's history endpoint never includes
         # `userRating` in its response, regardless of whether the title
@@ -220,11 +197,11 @@ def fetch_watch_history(
 
     `since` limits history to items watched on or after that date — useful
     for a one-off historical backfill (Plex defaults to returning its
-    entire retained history otherwise). When a TMDB API key is configured,
-    every entry's poster is preferred from TMDB (a public CDN URL, so the
-    frontend can render it directly with no Plex token/proxy involved);
-    the Plex thumbnail proxy path is only kept as a fallback when TMDB has
-    no match for the title.
+    entire retained history otherwise). Posters come from TMDB when an API
+    key is configured: a public CDN URL the frontend renders directly. An
+    entry TMDB can't match keeps `posterUrl` empty rather than falling back
+    to a Plex thumbnail — those are paths on a private server, and the
+    token that would serve them can't be baked into committed content.
     """
     plex = PlexServer(plex_url, plex_token)
     history = plex.history(mindate=since) if since else plex.history()
