@@ -15,9 +15,9 @@ jobs:
         permissions:
             contents: write # Crucial! Allows the robot to commit changes
         env:
-            # Gates the Tailscale step below: until the OAuth client exists, the
-            # job runs as it always did and reports Plex as unreachable.
-            TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+            # Gates the Tailscale step below: until the secret exists, the job
+            # runs as it always did and reports Plex as unreachable.
+            TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
 
         steps:
             - name: Check out repo
@@ -47,14 +47,12 @@ jobs:
               # Plex runs on a runtipi Pi at 192.168.1.83, which a GitHub-hosted
               # runner can never route to. The Pi is a Tailscale node, so the
               # runner joins the same tailnet and PLEX_URL names it there.
-              # The OAuth client must be scoped to create tagged (tag:ci)
-              # ephemeral nodes — see backend/README.md.
-              if: env.TS_OAUTH_CLIENT_ID != ''
+              # Key settings and why they matter: backend/README.md.
+              if: env.TS_AUTHKEY != ''
               uses: tailscale/github-action@v4
               with:
-                  oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
-                  oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-                  tags: tag:ci
+                  authkey: ${{ env.TS_AUTHKEY }}
+                  hostname: gh-plex-sync
 
             - name: Run Plex ETL Script
               env:

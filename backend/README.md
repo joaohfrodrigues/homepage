@@ -51,19 +51,23 @@ The workflow runs on GitHub-hosted runners, which cannot route to the Pi's LAN a
 PLEX_URL=http://100.69.215.119:32400        # or runtipi-rodrigues.<tailnet>.ts.net:32400
 ```
 
-That needs two repo secrets and one ACL rule, once:
+Without `TS_AUTHKEY` the job skips Tailscale and reports Plex as unreachable; add it as a repo
+secret. Create the key under **Settings → Keys** in the admin console with:
 
-1. In Tailscale → **Settings → OAuth clients**, create a client with the `auth_keys` (write)
-   scope and the `tag:ci` tag. Store its id and secret as `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET`.
-2. Add `tag:ci` to `tagOwners` in the tailnet policy file, and let it reach Plex:
+- **Reusable** — every workflow run is a fresh runner.
+- **Ephemeral** — otherwise each run leaves a dead `gh-plex-sync-N` machine behind.
+- **Untagged** — an untagged key makes the runner one of your own devices, which the default
+  policy already lets reach the Pi. Tag it (`tag:ci`) instead and nothing connects until the
+  policy allows it:
 
     ```json
     { "action": "accept", "src": ["tag:ci"], "dst": ["runtipi-rodrigues:32400"] }
     ```
 
-Without that rule the runner joins the tailnet fine and Plex still answers nothing. Both steps
-gate on `TS_OAUTH_CLIENT_ID`: until it is set, the job skips Tailscale and reports Plex as
-unreachable.
+Auth keys expire after at most 90 days, and the sync stops when one lapses: re-issue it and update
+the secret. An OAuth client (**Trust credentials** in the admin console, not **Keys**) avoids that
+expiry, at the cost of the tag and ACL rule above; that's the `oauth-client-id` / `oauth-secret`
+form of the workflow's `Join the tailnet` step.
 
 What ends up on the site:
 
