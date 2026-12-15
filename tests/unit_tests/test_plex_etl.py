@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+import requests
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -13,11 +15,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from backend import plex_etl
 from backend.plex_etl import (
     RATING_FETCH_FAILED,
+    PlexUnreachable,
     _aggregate_series,
     _assign_readable_slugs,
     _compute_hidden,
     _fetch_rating,
     cleanup_stale_hidden_items,
+    normalize_plex_url,
+    preflight,
     transform_history_item,
     write_watch_item_files,
 )
@@ -501,3 +506,86 @@ def test_cleanup_skips_malformed_file_without_crashing(tmp_path):
 
     assert deleted == [old_path]
     assert malformed_path.exists()
+
+
+def test_normalize_plex_url_fills_in_scheme_and_port_for_a_bare_host():
+    """A MagicDNS/tailnet name is the natural thing to paste into PLEX_URL,
+    and `requests` refuses it outright ("No scheme supplied") — filling in
+    http:// and Plex's default port is what turns a silent months-long
+    failure into a working sync."""
+    assert (
+        normalize_plex_url('runtipi-rodrigues.tail4c9ae3.ts.net')
+        == 'http://runtipi-rodrigues.tail4c9ae3.ts.net:32400'
+    )
+
+
+def test_normalize_plex_url_keeps_an_explicit_scheme_and_port():
+    assert normalize_plex_url('https://plex.example.com:8443') == 'https://plex.example.com:8443'
+
+
+def test_normalize_plex_url_adds_only_the_missing_port():
+    assert normalize_plex_url('http://192.168.1.83') == 'http://192.168.1.83:32400'
+    assert normalize_plex_url('192.168.1.83:32400') == 'http://192.168.1.83:32400'
+
+
+def test_normalize_plex_url_strips_trailing_slash_and_space():
+    """A trailing slash would make `${url}/identity` a double slash, and
+    Plex answers a surprising 404 to that."""
+    assert normalize_plex_url(' http://192.168.1.83:32400/ ') == 'http://192.168.1.83:32400'
+
+
+def test_normalize_plex_url_handles_ipv6_literals():
+    """The port check must look past the brackets, or every IPv6 literal
+    would lose its port."""
+    assert normalize_plex_url('http://[fd7a:115c:a1e0::a838:d778]') == (
+        'http://[fd7a:115c:a1e0::a838:d778]:32400'
+    )
+    assert normalize_plex_url('http://[fd7a:115c:a1e0::a838:d778]:32400') == (
+        'http://[fd7a:115c:a1e0::a838:d778]:32400'
+    )
+
+
+def test_normalize_plex_url_is_idempotent():
+    once = normalize_plex_url('192.168.1.83')
+    assert normalize_plex_url(once) == once
+
+
+def test_normalize_plex_url_rejects_empty_value():
+    with pytest.raises(ValueError):
+        normalize_plex_url('   ')
+
+
+def test_preflight_explains_an_unreachable_server(monkeypatch):
+    """An unreachable host is the one failure a user actually hits, and it
+    must name the likely cause instead of surfacing as a plexapi traceback."""
+
+    def _refuse(url, **kwargs):
+        raise requests.ConnectionError('Connection refused')
+
+    monkeypatch.setattr(plex_etl.requests, 'get', _refuse)
+
+    with pytest.raises(PlexUnreachable) as excinfo:
+        preflight('http://192.168.1.83:32400')
+
+    message = str(excinfo.value)
+    assert '192.168.1.83:32400' in message
+    assert 'tailnet' in message
+
+
+def test_preflight_reports_non_ok_status(monkeypatch):
+    def _respond(*_args, **_kwargs):
+        return SimpleNamespace(status_code=503)
+
+    monkeypatch.setattr(plex_etl.requests, 'get', _respond)
+
+    with pytest.raises(PlexUnreachable, match='HTTP 503'):
+        preflight('http://192.168.1.83:32400')
+
+
+def test_preflight_accepts_a_healthy_server(monkeypatch):
+    def _respond(*_args, **_kwargs):
+        return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(plex_etl.requests, 'get', _respond)
+
+    preflight('http://192.168.1.83:32400')

@@ -14,6 +14,10 @@ jobs:
         runs-on: ubuntu-latest
         permissions:
             contents: write # Crucial! Allows the robot to commit changes
+        env:
+            # Gates the Tailscale step below: until the secret exists, the job
+            # runs as it always did and reports Plex as unreachable.
+            TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
 
         steps:
             - name: Check out repo
@@ -38,6 +42,17 @@ jobs:
                   python -m pip install --upgrade pip build
                   echo "Installing project and dependencies from pyproject.toml"
                   pip install .
+
+            - name: Join the tailnet
+              # Plex runs on a runtipi Pi at 192.168.1.83, which a GitHub-hosted
+              # runner can never route to. The Pi is a Tailscale node, so the
+              # runner joins the same tailnet and PLEX_URL names it there.
+              # Key settings and why they matter: backend/README.md.
+              if: env.TS_AUTHKEY != ''
+              uses: tailscale/github-action@v4
+              with:
+                  authkey: ${{ env.TS_AUTHKEY }}
+                  hostname: gh-plex-sync
 
             - name: Run Plex ETL Script
               env:

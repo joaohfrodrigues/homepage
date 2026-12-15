@@ -17,6 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import requests
 import yaml
 from dotenv import load_dotenv
 from plexapi.server import PlexServer
@@ -63,6 +64,63 @@ CLEANUP_MAX_AGE_DAYS = 365
 # query string makes TMDB's search return zero results, so it needs pulling
 # back out into its own field before searching.
 TRAILING_YEAR_PATTERN = re.compile(r'\s*\((\d{4})\)\s*$')
+
+# Filled in when PLEX_URL names a host without one: a Tailscale/MagicDNS name
+# reads naturally as `runtipi-rodrigues.tail4c9ae3.ts.net`, with no port.
+DEFAULT_PLEX_PORT = 32400
+
+
+class PlexUnreachable(RuntimeError):
+    """The configured Plex server could not be contacted at all."""
+
+
+def normalize_plex_url(url: str) -> str:
+    """Return a Plex base URL that HTTP clients can actually dial.
+
+    PLEX_URL is easy to write the way the host is named rather than the way a
+    URL is spelled — `runtipi-rodrigues.tail4c9ae3.ts.net`, no scheme, no port.
+    `requests` rejects that outright ("No scheme supplied"), which is how the
+    daily sync failed for months without ever reaching Plex. Fill the missing
+    parts in here instead of making the exact shape of a CI secret load-bearing.
+
+    Idempotent, so callers can normalize before using the URL for anything else.
+    """
+    url = url.strip().rstrip('/')
+    if not url:
+        raise ValueError('PLEX_URL is empty')
+    if '://' not in url:
+        url = f'http://{url}'
+
+    _, separator, host_and_port = url.partition('://')
+    if not separator or not host_and_port:
+        raise ValueError(f'PLEX_URL {url!r} names no host')
+
+    # Compared against the part after any port, so a bracketed IPv6 literal
+    # (`[fd7a:115c:a1e0::d778]:32400`) isn't mistaken for one that has a port.
+    if ':' not in host_and_port.rsplit(']', 1)[-1]:
+        url = f'{url}:{DEFAULT_PLEX_PORT}'
+    return url
+
+
+def preflight(plex_url: str, timeout: int = 15) -> None:
+    """Raise `PlexUnreachable` if nothing answers on `plex_url`.
+
+    Without this, an unreachable server surfaces from whichever plexapi call
+    happens to run first, and the traceback says nothing about the likely
+    cause: a LAN address from a cloud runner, or a tailnet the runner hasn't
+    joined yet. `/identity` needs no token and answers on every Plex server.
+    """
+    try:
+        response = requests.get(f'{plex_url}/identity', timeout=timeout, allow_redirects=False)
+    except requests.RequestException as exc:
+        raise PlexUnreachable(
+            f'Plex at {plex_url} is unreachable from this machine ({type(exc).__name__}). '
+            'A GitHub-hosted runner cannot route to a 192.168.x.x / 10.x address: '
+            'join the tailnet first (see the workflow), and point PLEX_URL at the '
+            'Tailscale address of the Plex host.'
+        ) from exc
+    if response.status_code >= 400:
+        raise PlexUnreachable(f'Plex at {plex_url} answered HTTP {response.status_code}')
 
 
 def _split_title_year(title: str) -> tuple[str, int | None]:
@@ -202,8 +260,11 @@ def fetch_watch_history(
     entry TMDB can't match keeps `posterUrl` empty rather than falling back
     to a Plex thumbnail — those are paths on a private server, and the
     token that would serve them can't be baked into committed content.
+
+    `plex_url` goes through `normalize_plex_url`, so a bare `host` or
+    `host:port` is accepted as well as a full URL.
     """
-    plex = PlexServer(plex_url, plex_token)
+    plex = PlexServer(normalize_plex_url(plex_url), plex_token)
     history = plex.history(mindate=since) if since else plex.history()
 
     raw_entries = []
@@ -388,6 +449,13 @@ def main() -> int:
         logger.error('Missing required environment variables: PLEX_URL, PLEX_TOKEN')
         return 1
 
+    try:
+        plex_url = normalize_plex_url(plex_url)
+    except ValueError as exc:
+        logger.error('%s', exc)
+        return 1
+    logger.info('Using Plex at %s', plex_url)
+
     since = None
     if args.since:
         try:
@@ -397,7 +465,11 @@ def main() -> int:
             return 1
 
     try:
+        preflight(plex_url)
         sync_data(plex_url, plex_token, tmdb_api_key, since)
+    except PlexUnreachable as exc:
+        logger.error('%s', exc)
+        return 1
     except Exception:
         logger.exception('Plex sync failed')
         return 1
