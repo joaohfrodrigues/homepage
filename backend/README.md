@@ -77,7 +77,8 @@ What ends up on the site:
 - Hidden entries older than a year are deleted, unless manually un-hidden.
 - Every other field is overwritten on each sync, so fix watch dates in Plex, not in Keystatic.
 
-Posters are stored as token-free Plex paths; `/api/watch-poster` adds the token server-side.
+Posters are TMDB CDN URLs, written straight into the YAML. A title TMDB can't match keeps an empty
+`posterUrl` — Plex thumbnails are never copied into content, since fetching one needs the token.
 
 ## Layout
 

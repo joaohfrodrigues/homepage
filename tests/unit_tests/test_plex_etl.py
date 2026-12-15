@@ -70,7 +70,7 @@ def test_transform_movie():
         'watchedAt': '2026-06-28T20:00:00+00:00',
         'year': 2024,
         'season': None,
-        'posterUrl': '/api/watch-poster?path=%2Flibrary%2Fmetadata%2F101%2Fthumb',
+        'posterUrl': None,
         'rating': None,
         'note': None,
         '_plex_item': item,
@@ -115,21 +115,24 @@ def test_fetch_rating_returns_sentinel_when_lookup_fails():
     assert _fetch_rating(BrokenItem()) is RATING_FETCH_FAILED
 
 
-def test_transform_does_not_leak_plex_token_into_poster_url():
-    """content/watch-items/*.yaml is committed to git — the poster URL must
-    never contain a Plex token, only a token-free path the frontend proxy
-    can attach credentials to server-side."""
+def test_transform_never_emits_a_plex_poster_path():
+    """content/watch-items/*.yaml is committed to git, and a Plex thumbnail
+    is only fetchable with the token. Posters come from TMDB instead, so a
+    Plex thumb on the item must not become a `posterUrl` at all — which is
+    also what let /api/watch-poster, the proxy that used to serve those
+    paths, be deleted."""
     item = FakeHistoryItem(
         ratingKey=101,
         type='movie',
         title='Dune: Part Two',
         thumb='/library/metadata/101/thumb',
+        parentThumb='/library/metadata/101/thumb',
+        grandparentThumb='/library/metadata/101/thumb',
     )
 
     result = transform_history_item(item)
 
-    assert 'X-Plex-Token' not in result['posterUrl']
-    assert result['posterUrl'].startswith('/api/watch-poster?path=')
+    assert result['posterUrl'] is None
 
 
 def test_transform_episode_uses_show_title_and_id():
@@ -150,42 +153,6 @@ def test_transform_episode_uses_show_title_and_id():
     assert result['title'] == 'The Bear'
     assert result['type'] == 'series'
     assert result['year'] == 2022
-
-
-def test_transform_prefers_season_poster_over_episode_still():
-    """An episode's own `thumb` is usually a video-frame still, not
-    artwork — the season poster (`parentThumb`) should win when both are
-    present, so the card shows the poster of the season containing the
-    most recently watched episode (aggregation already keeps that one)."""
-    item = FakeHistoryItem(
-        ratingKey=202,
-        type='episode',
-        title='Nights',
-        grandparentTitle='The Bear',
-        grandparentRatingKey=200,
-        thumb='/library/metadata/202/thumb',
-        parentThumb='/library/metadata/201/thumb',
-        grandparentThumb='/library/metadata/200/thumb',
-    )
-
-    result = transform_history_item(item)
-
-    assert result['posterUrl'] == '/api/watch-poster?path=%2Flibrary%2Fmetadata%2F201%2Fthumb'
-
-
-def test_transform_falls_back_to_show_poster_when_no_season_or_episode_thumb():
-    item = FakeHistoryItem(
-        ratingKey=202,
-        type='episode',
-        title='Nights',
-        grandparentTitle='The Bear',
-        grandparentRatingKey=200,
-        grandparentThumb='/library/metadata/200/thumb',
-    )
-
-    result = transform_history_item(item)
-
-    assert result['posterUrl'] == '/api/watch-poster?path=%2Flibrary%2Fmetadata%2F200%2Fthumb'
 
 
 def test_transform_unsupported_type_returns_none():
