@@ -1,14 +1,18 @@
 # joaohfrodrigues.com
 
-João Rodrigues' personal site: photography, writing, work and hobbies. The home page is a
-pixel-art Lisbon flat you walk around, and each room leads to part of the site.
+João Rodrigues' personal site: photography, writing, work and hobbies. The home page (`/`) is a
+plain landing page with his work, projects and latest writing; from there, *Enter the house* opens
+a pixel-art Lisbon flat (`/house`) you walk around, where each room leads to part of the site.
 
 ## How it fits together
 
 - **Site** (`src/`) — Next.js 16 (App Router, TypeScript, Tailwind) on Vercel. Content lives in
     `content/` as Markdown/YAML, edited through Keystatic CMS at `/keystatic`.
 - **The house** (`src/game/`, `src/components/house/`) — a Phaser scene with React panels on top.
-    Every page under `src/app/(house)/` opens inside it. See [docs/house.md](./docs/house.md).
+    Every page under `src/app/(house)/` opens inside it, except that writing and About read as plain
+    pages when reached from outside the house. See [docs/house.md](./docs/house.md).
+- **Landing page** (`src/app/page.tsx`) — the front door, built from the Work content and the
+    articles; it never boots the game.
 - **About page** (`/about`) — who João is and his work, in one page (`/work` redirects there).
     The work half is the Keystatic `work` singleton (`content/work.yaml`); the rest is
     `content/pages/about.md`. Roles in a row at one company show as one stay, dated from joining.

@@ -1,18 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PersonJsonLd } from '@/components/person-jsonld'
-import { buildOpenGraphMetadata } from '@/lib/site-config'
+import { buildOpenGraphMetadata, HOUSE_PATH } from '@/lib/site-config'
 
 const description =
   'Personal site of João Rodrigues — walk around his house to find his photography, writing, film & TV, and music.'
 
 export const metadata: Metadata = {
+  title: 'The house',
   description,
   ...buildOpenGraphMetadata({
     type: 'website',
     title: 'João Rodrigues',
     description,
-    url: '/',
+    url: HOUSE_PATH,
   }),
 }
 
@@ -28,6 +29,9 @@ export default function HomePage() {
       <p>{description}</p>
       <nav aria-label="Rooms">
         <ul>
+          <li>
+            <Link href="/">Home — work and writing</Link>
+          </li>
           <li>
             <Link href="/photography">Travel map — photography by trip</Link>
           </li>

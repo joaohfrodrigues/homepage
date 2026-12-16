@@ -56,7 +56,7 @@ test.describe('Missions', () => {
   test('“The stuck door” opens the bathroom, for good until the guestbook is torn out', async ({ page }) => {
     // A controllable clock, so the bica can be stopped right on 9 bar.
     await page.clock.install()
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const guestbook = page.getByRole('dialog', { name: 'Guestbook' })
     const directory = page.getByRole('dialog', { name: 'What are you after?' })

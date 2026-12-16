@@ -11,6 +11,7 @@ import { DEFAULT_OUTFIT, LOOKS, cleanOutfit, isOutfit, type CharacterName, type 
 import { currentSeason } from '@/game/seasons'
 import { getHobbyTopic } from '@/game/topics'
 import type { HouseData } from '@/lib/house'
+import { HOUSE_PATH } from '@/lib/site-config'
 import { isNight, nextSun, offsetToLisbonTime, skyAt, type Sky } from '@/lib/sun'
 import { isWeather, type Weather } from '@/lib/weather'
 import { setSoundOn, useSound } from './audio'
@@ -212,12 +213,12 @@ export function HouseShell({ data, children }: Props) {
   )
   // A first visit to the house itself gets a hello; a deep link already knows where it's going.
   const [welcome, setWelcome] = useState(
-    () => typeof window !== 'undefined' && pathname === '/' && !readWelcomed(),
+    () => typeof window !== 'undefined' && pathname === HOUSE_PATH && !readWelcomed(),
   )
   const record = useRecordPlayer()
   const { on: soundOn } = useSound()
 
-  const overlayOpen = pathname !== '/'
+  const overlayOpen = pathname !== HOUSE_PATH
   const inputEnabled = !overlayOpen && dialogue === null && comic === null && panel === null && !welcome && interview === null
 
   // A page opening (from the directory, say) takes the place of any panel, so
@@ -260,7 +261,7 @@ export function HouseShell({ data, children }: Props) {
     (href: string) => {
       if (previousPathname.current === href) router.back()
       // Replacing keeps the closed page out of history, so Back doesn't reopen it.
-      else if (href === '/') router.replace('/', { scroll: false })
+      else if (href === HOUSE_PATH) router.replace(HOUSE_PATH, { scroll: false })
       else router.push(href, { scroll: false })
     },
     [router],
@@ -522,7 +523,7 @@ export function HouseShell({ data, children }: Props) {
   const interviewQueued = useRef(false)
   const startInterviewFromPage = useCallback(() => {
     interviewQueued.current = true
-    leaveTo('/')
+    leaveTo(HOUSE_PATH)
   }, [leaveTo])
   useEffect(() => {
     if (!interviewQueued.current || overlayOpen || !ready) return

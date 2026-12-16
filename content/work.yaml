@@ -58,13 +58,13 @@ stack:
   - group: Web
     items: TypeScript, Next.js, Supabase
 projects:
-  - title: Acultura-te
+  - title: acultura-te
     blurb: >-
-      A "Letterboxd for culture" in Portugal, built AI-native with spec-driven
-      development. A Dagster pipeline scrapes, translates and embeds events from
-      dozens of venues for semantic search, and a LangGraph agent swarm on
-      Telegram runs the back-office, with every change gated on human
-      confirmation.
+      A cultural feed and diary for the Lisbon area, built AI-native on free
+      hosting plans. A daily import turns listings from many sources into one
+      catalog with language models and embeddings, the home feed ranks events
+      in the browser, and a Telegram bot on a Raspberry Pi runs the back-office
+      with every change gated on human confirmation.
     href: /writing/projects/acultura-te
   - title: Home server
     blurb: >-
@@ -73,7 +73,7 @@ projects:
     href: /writing/projects/raspberry-pi
   - title: This site
     blurb: >-
-      The flat you're standing in: Next.js and Phaser, hand-drawn sprites,
+      A pixel-art Lisbon flat to walk around: Next.js and Phaser, hand-drawn sprites,
       synthesised sound, daily Python ETLs from Unsplash and Plex, and shared
       scoreboards on Redis.
     href: /writing/how-this-site-works

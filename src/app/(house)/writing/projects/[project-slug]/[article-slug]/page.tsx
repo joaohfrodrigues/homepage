@@ -64,7 +64,7 @@ export default async function ProjectArticlePage({
     <HouseOverlay
       title={article.title}
       back={{ href: `/writing/projects/${projectSlug}`, label: project.title }}
-      width="narrow"
+      width="article"
     >
       <Breadcrumb
         items={[
