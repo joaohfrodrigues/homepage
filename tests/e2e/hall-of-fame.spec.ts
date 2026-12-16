@@ -66,7 +66,7 @@ async function seed(page: Page, stats: Partial<VisitorStats>, local: Record<stri
 }
 
 async function openGuestbook(page: Page) {
-  await page.goto('/')
+  await page.goto('/house')
   await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('g')
   const guestbook = page.getByRole('dialog', { name: 'Guestbook' })

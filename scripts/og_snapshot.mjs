@@ -30,7 +30,7 @@ const page = await browser.newPage({
 // Skip the first-visit welcome card so M reaches the directory.
 await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'));
 // Always the everyday look, even if the snapshot is taken in December.
-await page.goto(new URL('/?season=none', BASE).href);
+await page.goto(new URL('/house?season=none', BASE).href);
 await page.locator('canvas').waitFor({ timeout: 30_000 });
 await page.getByText('João’s house').waitFor();
 

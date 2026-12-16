@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import { ArrowRight, FileText, Mail } from 'lucide-react'
 import { PersonJsonLd } from '@/components/person-jsonld'
+import { ProfilePhoto } from '@/components/profile-photo'
 import { HouseOverlay } from '@/components/house/house-overlay'
 import { InterviewButton } from '@/components/house/interview-card'
 import { getPage } from '@/lib/pages'
@@ -35,13 +36,18 @@ export default async function AboutPage() {
   return (
     <HouseOverlay eyebrow="Living room · João" title="About João">
       <PersonJsonLd work={work} />
-      <p className="font-pixel text-[#8e2a20]">{work.headline}</p>
-      {work.availability && (
-        <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
-          {work.availability}
-        </p>
-      )}
-      <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <ProfilePhoto className="w-28 shrink-0 sm:mt-1 sm:w-36" />
+        <div>
+          <p className="font-pixel text-[#8e2a20]">{work.headline}</p>
+          {work.availability && (
+            <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
+              {work.availability}
+            </p>
+          )}
+          <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
+        </div>
+      </div>
 
       <nav aria-label="Contact" className="mt-5 flex flex-wrap gap-3">
         <a href={LINKEDIN_URL} className={`${LINK} bg-[#8e2a20] hover:bg-[#a5372b]`} target="_blank" rel="noopener noreferrer">

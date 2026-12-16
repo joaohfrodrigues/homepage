@@ -1,10 +1,12 @@
 ---
-title: Acultura-te
-description: A "Letterboxd for culture" — discovering, tracking, and getting AI-curated recommendations for cultural events in Portugal.
+title: acultura-te
+description: A cultural feed and diary for the Lisbon area. Discover what is on, follow venues and artists, and keep a record of what you went to.
 status: active
 order: 2
 ---
 
-Acultura-te (aculturate.pt) is a platform for discovering cultural events in Portugal and building a personal cultural history — wishlist, going, attended, diary entries, and social features like following other users. It aggregates events from municipal agendas, theaters, and independent venues, enriches them with AI, and makes them searchable in natural language.
+acultura-te (aculturate.pt) helps people in the Lisbon area find culture to go to and remember what they went to. The home page is a ranked feed of events that learns from what you save, like and dismiss. You can follow venues, artists and series and get an alert when they add a date, and a diary keeps what you want to see, plan to see and saw.
 
-The project has two halves that I'm documenting separately. The website and ingestion pipeline — a Next.js app on Vercel backed by Supabase, fed by a Python/Dagster pipeline that scrapes, translates, and embeds events, all running on a Raspberry Pi at home and triggered remotely over Tailscale. And an agent swarm — a Telegram-driven LangGraph system that acts as the operational back-office, catching data-quality issues and answering questions about the platform in natural language, with every mutation gated behind human confirmation.
+Behind it is a catalog that a daily import fills from municipal agendas, venue sites, ticket sellers and promoters, enriched with language models and embeddings. Everything runs on free hosting plans, with a Raspberry Pi at home for the ops bot, the admin tool and the Instagram posts. I build and run it alone, with AI tools helping to write the code.
+
+The articles below explain how the parts talk to each other, how listings become one catalog, and how the feed is ranked.

@@ -2,7 +2,7 @@ import { test, expect, type Page } from './fixtures'
 
 /** Sits at the workstation, as the scene does when the guest uses the desk (via `__house`, exposed in dev and in the e2e build). */
 async function openTerminal(page: Page) {
-  await page.goto('/')
+  await page.goto('/house')
   await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   await page.waitForFunction(() => (window as unknown as { __house?: unknown }).__house)
   await page.evaluate(() => {
@@ -50,7 +50,7 @@ test.describe('The workstation terminal', () => {
     await expect(page).toHaveURL('/about')
     await expect(panel).not.toBeVisible()
     await page.goBack()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
   })
@@ -64,11 +64,11 @@ test.describe('The workstation terminal', () => {
     await page.keyboard.press('Enter')
     await expect(panel).not.toBeVisible()
 
-    await page.goto('/')
+    await page.goto('/house')
     panel = await openTerminal(page)
     await page.goBack()
     await expect(panel).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
   })
 
   test('three secrets earn the Root access sticker, and sudo is noted in the guestbook', async ({ page }) => {

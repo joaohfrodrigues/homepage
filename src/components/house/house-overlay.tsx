@@ -4,14 +4,15 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef } from 'react'
 import { ArrowLeft, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useLeaveTo } from './house-navigation'
+import { HOUSE_PATH } from '@/lib/site-config'
+import { useLeaveTo, useReaderMode } from './house-navigation'
 
 interface Props {
   title: string
   /** Small caps line above the title, usually the room this opened from. */
   eyebrow?: string
   back?: { href: string; label: string }
-  width?: 'narrow' | 'wide'
+  width?: 'narrow' | 'article' | 'wide'
   children: React.ReactNode
 }
 
@@ -20,13 +21,36 @@ interface Props {
  * render their content inside one of these, so every overlay keeps a real,
  * server-rendered URL while the game keeps running underneath. Escape steps
  * up to the `back` page when there is one; the close button and a click
- * outside go straight back to the house.
+ * outside go straight back to the house. Outside the house (HouseFrame's
+ * reader mode) the same page renders as a plain page instead.
  */
-export function HouseOverlay({ title, eyebrow, back, width = 'wide', children }: Props) {
+export function HouseOverlay(props: Props) {
+  return useReaderMode() ? <ReaderPage {...props} /> : <OverlayWindow {...props} />
+}
+
+/** The same page outside the house: a plain page under the site header, with no window around it. */
+function ReaderPage({ title, back, children }: Props) {
+  return (
+    <article className="mx-auto max-w-4xl pt-4">
+      {back && (
+        <Link href={back.href} className="font-pixel mb-2 inline-flex items-center gap-1 text-xs text-[#8e2a20] hover:underline">
+          <ArrowLeft size={12} />
+          {back.label}
+        </Link>
+      )}
+      <h1 id="overlay-title" className="font-pixel mb-6 text-3xl text-balance sm:text-4xl">
+        {title}
+      </h1>
+      {children}
+    </article>
+  )
+}
+
+function OverlayWindow({ title, eyebrow, back, width = 'wide', children }: Props) {
   const leaveTo = useLeaveTo()
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const close = useCallback(() => leaveTo('/'), [leaveTo])
+  const close = useCallback(() => leaveTo(HOUSE_PATH), [leaveTo])
   const backHref = back?.href
 
   useEffect(() => {
@@ -38,7 +62,7 @@ export function HouseOverlay({ title, eyebrow, back, width = 'wide', children }:
       if (e.key !== 'Escape') return
       // The photo lightbox handles its own Escape; don't close the window under it.
       if (document.querySelector('[data-testid="lightbox"]')) return
-      leaveTo(backHref ?? '/')
+      leaveTo(backHref ?? HOUSE_PATH)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -55,7 +79,7 @@ export function HouseOverlay({ title, eyebrow, back, width = 'wide', children }:
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'pixel-window relative flex max-h-[92dvh] w-full flex-col outline-none',
-          width === 'wide' ? 'sm:max-w-6xl' : 'sm:max-w-2xl',
+          width === 'wide' ? 'sm:max-w-6xl' : width === 'article' ? 'sm:max-w-6xl' : 'sm:max-w-2xl',
         )}
       >
         <header className="flex items-start justify-between gap-4 border-b-4 border-[#2a2233] px-5 py-4 sm:px-8">

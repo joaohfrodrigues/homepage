@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef } from 'react'
 
 /**
- * Leaves the current overlay page for `href` (the house is '/'). Provided by
+ * Leaves the current overlay page for `href` (the house is HOUSE_PATH). Provided by
  * the house shell, which knows the page the visitor came from: going back to
  * it steps back through history, so the browser's Back button doesn't reopen
  * what was just closed.
@@ -13,6 +13,13 @@ export const HouseNavigationContext = createContext<(href: string) => void>(() =
 
 export function useLeaveTo() {
   return useContext(HouseNavigationContext)
+}
+
+/** True while a house page is shown as a plain page rather than a window over the house (see HouseFrame). */
+export const ReaderModeContext = createContext(false)
+
+export function useReaderMode() {
+  return useContext(ReaderModeContext)
 }
 
 /** Marks a history entry that belongs to a layer (a panel, dialogue or lightbox) rather than a page. */

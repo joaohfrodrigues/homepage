@@ -79,7 +79,7 @@ async function closeDialogue(page: Page) {
 test.describe('Beers from the fridge', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'))
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   })
 

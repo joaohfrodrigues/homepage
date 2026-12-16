@@ -48,7 +48,7 @@ test.describe('Seasons', () => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'))
-      await page.goto(`/?season=${season}`)
+      await page.goto(`/house?season=${season}`)
       await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
       await expect(page.getByText('João’s house')).toBeVisible()
       // The dev server exposes the game for poking at; check the scene got the season.

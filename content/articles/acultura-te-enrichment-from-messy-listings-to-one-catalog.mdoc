@@ -1,0 +1,97 @@
+---
+title: 'From messy listings to one catalog: rules, models and embeddings'
+publishedAt: '2026-12-16'
+description: Every source describes an event differently. How acultura-te turns them into one catalog, which parts are plain rules, which ask a language model, what went wrong, and what embeddings are used for.
+project: acultura-te
+draft: false
+---
+
+acultura-te collects events from the city's culture agenda, municipal feeds, venue websites, ticket sellers and promoters. Each describes the same world differently. One source cuts descriptions at 180 characters and ends them with "...". Another has no venue, only a town. A third lists a play as one row per night, while a fourth lists the whole run as one row. The same concert can arrive three times under three titles.
+
+This article is about how those listings become a catalog that people can trust, and where I use language models to do it. The short version is that I try rules first and ask a model only where a rule cannot read the text. The [architecture article](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom) covers where this code runs.
+
+![The daily sequence of steps, and which ones use a model.](/images/articles/daily-sequence.svg "Figure 1. Ten steps. Only four of them use a model, and each has a daily limit so a bad day cannot run up a bill.")
+
+## One shape for every source
+
+Every connector turns its source's payload into the same fields, and the original payload is kept next to them. That means I can fix an extraction bug and replay it over what is already stored, without fetching again.
+
+Then a handful of rules make the sources agree.
+
+**Venues.** A source's venue is matched by its id, then its slug, then a table of aliases. When I merge two venues in the admin, the merged one's names go into that alias table, so it can never come back as a duplicate. A source that names no venue gets its town as a catch-all venue ("Odivelas" for the Odivelas feed). Every event then has a place, and the site and Instagram selection rank catch-alls last.
+
+**Categories.** A source's own label goes through one function that looks it up in that source's map, then in a shared list, and otherwise leaves the default. Descriptions that state a children's audience get a `kids` tag. A genre is a tag under its category, never a key beside it. This last rule came from a bug I could have seen coming: if "jazz" and "fado" are categories next to "music", they split music's count, and the Instagram scheduler, which picks the week's top categories by count, could spend three of its four places on music wearing different names.
+
+**Prices.** For a while, "not free" was the default, and 63% of events read that way when no source had said anything about price. Now `is_free` is true, false or unknown, and a database constraint refuses an event that is both free and priced. Here is why I care about that constraint. When AgendaLX changed a price field from a list to a plain string, my parser read the string as a list and took its first letter. Every price silently fell through to the model, which then overwrote the free flag, and one event ended up stored as free and as 3 to 10 euros.
+
+**Duplicates.** This is the largest set of rules. A new event is compared only with events at the same venue whose dates allow it to be the same occasion. A match is an exact title, a title that is a phrase inside the other, or a close spelling. Which row survives depends on where the match came from:
+
+- Within one source, the new row wins. Sources republish an event under a new id and stop updating the old one, so keeping the old row would freeze it.
+- Across sources, the older row stays, because its address, saves and likes already exist. The newer one is hidden and its ticket link is shown on the older one.
+- Weaker matches are not hidden at all. They are flagged for me to review in the admin.
+- An event someone saved or liked is never hidden, since its page would turn into a 404.
+
+There is one exception I found only because production surprised me: a run of shows that another source sells as separate nights. Hiding the nights under the run would show the first night and lose the others, so there the run is hidden instead.
+
+## The model reads the page
+
+AgendaLX descriptions arrive cut off, so the missing text is read from the event's own web page. This is the biggest model job in the pipeline, and its prompt is mostly a list of things not to do: do not state facts the page does not give, ignore menus and cookie banners and other events, avoid sales adjectives, and say nothing about the page itself. If the model fails or the page cannot be read, the page's own description block is used, and only after three failed attempts is a plain placeholder written ("Title, at Venue, from 24 November"). Each placeholder is a health alert.
+
+That order exists because of a mistake. Until 24 November a failed fetch or a failed model call wrote the placeholder for good, and the event never got another try. A script now sends those rows back through the queue.
+
+The same call also asks for the event's price, tags, language, and its artists and series. One call per event does all of it, which keeps the cost down.
+
+## Tags, artists and series
+
+An artist is a person or a group that creates or performs, and a series is a festival, a cycle or a programme. They matter because people can follow them.
+
+Names come from two places. AgendaLX tags mix genres with festival and company names, so I keep a reviewed seed list that says which tags are really names. The model's answer gives the rest, as `{name, role, person or group}`, and anything generic ("various artists") or on a stoplist is dropped. Then each name is matched by its normalized spelling to an existing entity, or a new one is created.
+
+Two details matter more than the matching itself.
+
+**Unlinked beats wrongly linked.** Portuguese stage names are often just a first and a last name, so two different people can share one. When I split a name, the linker no longer links it on the name alone. It scores each candidate on the event's context, such as co-billed artists, past venues and categories, and links only when one clearly wins. A tie queues the mention for me instead.
+
+**Many are stored, few are published.** Most entities have one past event and nothing more. Only the ones I approve in the admin get a public page, a follow button and a place in search. The match against Wikidata follows the same temperament: a missing face beats a wrong one. A candidate is accepted only if its name equals the entity's, it is a creative person or group, it agrees with the entity's type, and exactly one candidate carries the most evidence. If a winner is unclear, the entity is skipped.
+
+## The experiment that told me to stop
+
+I tried a second model pass to remove tags and artists that the page does not support. In a dry run on live events on 12 December it removed true tags: cast members, group-show artists, a programme literally called "not a series", a museum's seven tags on the very sentences that support them. About half of what it touched was wrong or doubtful.
+
+What survived is plain code with no model. It removes a tag that is not English, a tag equal to the category, two spellings of one tag ("lofi" and "lo-fi"), and a venue listed as an artist. The generic tag "Culture" alone was 11 of the 25 correct removals, so it became a rule.
+
+I like this result because it was cheap to find out. The dry run printed every removal and its reason, so I could read exactly what the model would have done before it did it.
+
+## Which model, and what it costs
+
+Every model call goes through one function with a named task, an ordered list of models to try, and an optional check on the answer. Since 12 December the first choice for almost every task is DeepSeek V4.1 Flash, at $0.30 and $1.20 per million tokens. On 15 real events it came close to Claude Sonnet at about a tenth of the cost. Claude and Gemini are the backups for when it fails, refuses, runs out of tokens or fails the quality check.
+
+Descriptions are cross-checked: DeepSeek writes one, Claude Haiku answers the same prompt, and only if they disagree about the artists does Sonnet decide. My first check compared artists with their roles, and escalated about half of all events. Comparing names only was the fix, and I still watch how often it escalates.
+
+Before I change a route, a script runs candidates on real events and produces a side-by-side page I score by hand. Every call, including failed ones, is recorded with tokens, cost and latency, and each run has a spend cap, so a runaway loop stops at a few dollars.
+
+## Embeddings: finding things that are alike
+
+Each catalog event gets a 768-number vector from Gemini Embedding 2, built from its title, description, category, tags and venue. The record keeps the recipe and a hash of the exact text, so a change to the text re-embeds only the events it affects. Rebuilding the whole catalog, about 3,000 events, takes roughly half a million tokens, which is about ten cents.
+
+I use vectors for two things: similar events, and likely duplicates.
+
+**Similar events.** For each current event I ask the database's vector index for its 60 nearest events, then pick five. The first version compared every pair, and passed the API's 8-second limit at 1,163 current events. The paged version takes about 2 seconds a page of 200 events, and its cost does not grow with the catalog. Against the exact top 10 it found 99.9% of the true neighbours.
+
+The picking rule has a cap of two neighbours from the event's own venue, because without it 30% of events had three or more of their neighbours at their own venue. They were often alike only in wording: most descriptions name their venue, and a municipal feed writes everything in one house style. Leaving the venue out of the embedded text helped less (30% down to 22%) than the cap did.
+
+![Share of current events with three or more same-venue neighbours, by approach.](/images/articles/same-venue-neighbours.svg "Figure 2. The cap helped more than changing the text.")
+
+**Duplicates.** Embeddings can also say that two events at a similar time are probably one. A first calibration compared 31 known duplicates with 100 different events at one venue on one day. Duplicates scored a median 0.93 and different events 0.76. At a threshold of 0.88, 81% of duplicates scored that high, and 2% of different events did.
+
+![Where duplicates and different events fall on the similarity scale.](/images/articles/duplicate-threshold.svg "Figure 3. A clear gap, from a small sample.")
+
+That is a good gap, but it comes from duplicates with almost identical titles, so duplicates with different titles probably score lower. The check is therefore switched off, and when I turn it on it will only flag, never hide, and start strict at 0.92.
+
+## What is not solved
+
+- The duplicate check from embeddings is off until I have calibrated it on more reviews.
+- The validation pass is not part of the daily run yet. I run it by hand.
+- The city's agenda is not run through the cultural classifier, since it is already curated. Its rows stay marked as unclassified, which at least is visible.
+- The weights, thresholds and prompts are things I tuned by reading examples. I have small hand-built samples, not a proper labelled test set.
+
+The part of this I would most recommend to anyone building something similar is the least glamorous: log every decision a model or a rule makes with its reason, and run any new one as a dry run first. Every improvement above started with a list I could read.

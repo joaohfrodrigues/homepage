@@ -63,7 +63,7 @@ async function seed(page: Page, stats: Record<string, number>, local: Record<str
 }
 
 async function openGame(page: Page, subject: RegExp, title: string) {
-  await page.goto('/')
+  await page.goto('/house')
   await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('m')
   await page
@@ -189,7 +189,7 @@ test.describe('Trophy poster', () => {
   test('opens both boards from the corridor wall, and remembers the tab', async ({ page }) => {
     await mockScores(page)
     await seed(page, { geoBest: 3100 })
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await page.getByRole('dialog', { name: 'What are you after?' }).getByRole('button', { name: 'Go to the corridor' }).click()
@@ -223,7 +223,7 @@ test.describe('Trophy poster', () => {
   test('a skipped best can still be submitted from the poster', async ({ page }) => {
     const posts = await mockScores(page)
     await seed(page, { bicaBestStreak: 11 }, { 'house:score-name': 'Ana', 'house:leaderboard-tab': 'bica' })
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await page
@@ -243,7 +243,7 @@ test.describe('Trophy poster', () => {
   test('offline boards say so, and still show the visitor’s own best', async ({ page }) => {
     await mockScores(page, 'unreachable')
     await seed(page, { geoBest: 4200 })
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await page

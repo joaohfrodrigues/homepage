@@ -29,14 +29,14 @@ test.describe('House', () => {
   })
 
   test('home page boots the game with its HUD', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.locator('canvas')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('João’s house')).toBeVisible()
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible()
   })
 
   test('M opens the directory and a room teleports there', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     const directory = page.getByRole('dialog', { name: 'What are you after?' })
@@ -52,7 +52,7 @@ test.describe('House', () => {
   ]) {
     test(`the directory opens on subjects, all on screen (${size.name})`, async ({ page }) => {
       await page.setViewportSize(size)
-      await page.goto('/')
+      await page.goto('/house')
       await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
       await page.getByRole('button', { name: /Directory/ }).click()
       const list = subjects(page)
@@ -64,20 +64,20 @@ test.describe('House', () => {
   }
 
   test('a subject walks the guest to its item, where they stand once the page closes', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await subjects(page).getByRole('link', { name: /^Trips & photography/ }).click()
     await expect(page.getByRole('dialog', { name: 'Travel map' })).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(page.getByText('Study', { exact: true })).toBeVisible()
     // Standing at the wall map and facing it, so it's the thing to interact with.
     await expect(page.getByRole('button', { name: 'E Wall map' })).toBeVisible()
   })
 
   test('the floor plan reaches the balcony off the bedroom and keeps the bathroom shut', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     const directory = page.getByRole('dialog', { name: 'What are you after?' })
@@ -99,15 +99,15 @@ test.describe('House', () => {
   })
 
   test('closing an overlay returns to the house', async ({ page }) => {
-    await page.goto('/about')
-    await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()
+    await page.goto('/photography')
+    await expect(page.getByRole('dialog', { name: 'Travel map' })).toBeVisible()
     await page.getByRole('button', { name: 'Close and return to the house' }).click()
-    await expect(page).toHaveURL('/')
-    await expect(page.getByRole('dialog', { name: 'About João' })).not.toBeVisible()
+    await expect(page).toHaveURL('/house')
+    await expect(page.getByRole('dialog', { name: 'Travel map' })).not.toBeVisible()
   })
 
   test('a page opened from the directory closes straight back to the house', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     const directory = page.getByRole('dialog', { name: 'What are you after?' })
@@ -116,7 +116,7 @@ test.describe('House', () => {
     await expect(about).toBeVisible()
     await expect(directory).not.toBeVisible()
     await page.getByRole('button', { name: 'Close and return to the house' }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(about).not.toBeVisible()
     await expect(directory).not.toBeVisible()
     // Back steps out of the house rather than reopening the page just closed.
@@ -132,11 +132,11 @@ test.describe('House', () => {
     await page.keyboard.press('Escape')
     await expect(page).toHaveURL('/photography')
     await page.keyboard.press('Escape')
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
   })
 
   test('Escape closes the directory after focus leaves it', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     const directory = page.getByRole('dialog', { name: 'What are you after?' })
@@ -160,7 +160,7 @@ test.describe('House', () => {
   })
 
   test('kitchen games open from the directory', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await subjects(page).getByRole('button', { name: /^Pull a bica/ }).click()
@@ -179,7 +179,7 @@ test.describe('House', () => {
   })
 
   test('the guestbook tallies the coffee machine and survives a reload', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await subjects(page).getByRole('button', { name: /^Pull a bica/ }).click()
@@ -205,7 +205,7 @@ test.describe('House', () => {
     // The footsteps on the way to the turntable may wake the house's one audio context; the record shares it.
     const audioContexts = await countAudioContexts(page)
 
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const panel = await openRecordPlayer(page)
     await expect(panel.getByText('Needle up')).toBeVisible()
@@ -243,7 +243,7 @@ test.describe('House', () => {
   })
 
   test('in the record player, Enter plays and stops and the side arrows set the house volume', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const panel = await openRecordPlayer(page)
     const volume = panel.getByRole('slider', { name: 'Volume' })
@@ -282,7 +282,7 @@ test.describe('House', () => {
       await page.keyboard.up('ArrowDown')
     }
 
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.waitForTimeout(300)
     expect(await audioContexts()).toBe(0)
@@ -318,7 +318,7 @@ test.describe('House', () => {
     })
     const coffeeStarts = () => page.evaluate(() => (window as unknown as { __coffeeStarts: number }).__coffeeStarts)
 
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await subjects(page).getByRole('button', { name: /^Pull a bica/ }).click()
@@ -333,7 +333,7 @@ test.describe('House', () => {
   })
 
   test('a new sticker gets a toast once, which opens the guestbook', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     await subjects(page).getByRole('button', { name: /^Pull a bica/ }).click()
@@ -364,7 +364,7 @@ test.describe('House', () => {
       if (window.localStorage.getItem('house:stats')) return
       window.localStorage.setItem('house:stats', JSON.stringify({ visits: 1, chats: 5, pets: 5 }))
     })
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     // Counting the visit already checked for new stickers: Chatterbox and Cat person stay quiet.
     await expect(page.getByText('João’s house')).toBeVisible()
@@ -400,14 +400,14 @@ test.describe('Lisbon weather', () => {
 
   test('rain in Lisbon shows in the HUD and from the balcony', async ({ page }) => {
     await page.route('**/api/weather', (route) => route.fulfill({ json: { weather: 'rain' } }))
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByLabel('Raining in Lisbon')).toBeVisible({ timeout: 15_000 })
     await expect(await lookOut(page)).toContainText('Raining in Lisbon. Again.')
   })
 
   test('a failed forecast leaves the sky clear', async ({ page }) => {
     await page.route('**/api/weather', (route) => route.abort())
-    await page.goto('/')
+    await page.goto('/house')
     const view = await lookOut(page)
     await expect(view).toContainText(/Terracotta rooftops|The street lamps are on/)
     await expect(page.getByLabel(/in Lisbon|over Lisbon/)).toHaveCount(0)
@@ -419,7 +419,7 @@ test.describe('Lisbon weather', () => {
       asked = true
       return route.fulfill({ json: { weather: 'clear' } })
     })
-    await page.goto('/?weather=storm')
+    await page.goto('/house?weather=storm')
     await expect(page.getByLabel('Storm over Lisbon')).toBeVisible({ timeout: 15_000 })
     await expect(await lookOut(page)).toContainText('Thunder rolls in over the Tejo')
     expect(asked).toBe(false)
@@ -432,7 +432,7 @@ const BLANK = 'about:blank'
 test.describe('Back closes what is open over the house', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'))
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   })
 
@@ -447,7 +447,7 @@ test.describe('Back closes what is open over the house', () => {
     await expect(directory).toBeVisible()
     await page.goBack()
     await expect(directory).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     // The house still takes input: the directory opens again.
     await page.keyboard.press('m')
     await expect(directory).toBeVisible()
@@ -488,7 +488,7 @@ test.describe('Back closes what is open over the house', () => {
     await expect(directory).toBeVisible()
     await page.goBack()
     await expect(directory).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
   })
@@ -512,7 +512,7 @@ test.describe('Back closes what is open over the house', () => {
     await page.goBack()
     await expect(guestbook).not.toBeVisible()
     await expect(page.getByRole('dialog', { name: 'What are you after?' })).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
   })
@@ -540,7 +540,7 @@ test.describe('Back closes what is open over the house', () => {
       await expect(panel).toBeVisible()
       await page.goBack()
       await expect(panel).not.toBeVisible()
-      await expect(page).toHaveURL('/')
+      await expect(page).toHaveURL('/house')
     }
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
@@ -553,7 +553,7 @@ test.describe('Back closes what is open over the house', () => {
     await expect(dialogue).toBeVisible()
     await page.goBack()
     await expect(dialogue).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
   })
@@ -564,7 +564,7 @@ test.describe('Back closes what is open over the house', () => {
     const about = page.getByRole('dialog', { name: 'About João' })
     await expect(about).toBeVisible()
     await page.goBack()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(about).not.toBeVisible()
     await expect(page.getByRole('dialog', { name: 'What are you after?' })).not.toBeVisible()
     await page.goBack()
@@ -581,7 +581,7 @@ test.describe('Back closes what is open over the house', () => {
     await expect(page).toHaveURL(/\/photography\/.+/)
     await expect(guess).not.toBeVisible()
     await page.goBack()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(guess).not.toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
@@ -597,7 +597,7 @@ test.describe('Back closes what is open over the house', () => {
     await expect(page).toHaveURL('/photography')
     await expect(map).toBeVisible()
     await page.goBack()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(map).not.toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
@@ -606,7 +606,7 @@ test.describe('Back closes what is open over the house', () => {
 
 test.describe('Welcome card', () => {
   test('a first visit gets the card, and it stays dismissed after a reload', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Hi, I’m João' })
     await expect(card.getByRole('button', { name: /^Close/ })).toBeFocused({ timeout: 15_000 })
     // It asks who's visiting; the curious get the shortcuts, and can go back.
@@ -633,7 +633,7 @@ test.describe('Welcome card', () => {
   })
 
   test('Escape dismisses the card', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Hi, I’m João' })
     // Focus lands on the close button once the card's key handlers are in place.
     await expect(card.getByRole('button', { name: /^Close/ })).toBeFocused({ timeout: 15_000 })
@@ -642,7 +642,7 @@ test.describe('Welcome card', () => {
   })
 
   test('a shortcut opens its page and closing it returns to the house without the card', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Hi, I’m João' })
     await card.getByRole('button', { name: 'Just curious' }).click()
     await card.getByRole('link', { name: 'About' }).click()
@@ -650,12 +650,12 @@ test.describe('Welcome card', () => {
     await expect(about).toBeVisible()
     await expect(card).not.toBeVisible()
     await page.getByRole('button', { name: 'Close and return to the house' }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(card).not.toBeVisible()
   })
 
   test('Back from the card leaves, like Back from any first page', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Hi, I’m João' })
     await expect(card.getByRole('button', { name: /^Close/ })).toBeFocused({ timeout: 15_000 })
     await page.goBack()
@@ -663,7 +663,7 @@ test.describe('Welcome card', () => {
   })
 
   test('the tour walks the guest round the study to João and ends with LinkedIn and GitHub', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Hi, I’m João' })
     await card.getByRole('button', { name: 'Here to hire' }).click()
     await card.getByRole('button', { name: /Show me around/ }).click()
@@ -689,23 +689,26 @@ test.describe('Welcome card', () => {
     // Back closes it like any other layer.
     await page.goBack()
     await expect(goodbye).not.toBeVisible()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
   })
 
   test('the About page offers the tour, which starts once the page closes', async ({ page }) => {
-    await page.goto('/about')
+    await page.goto('/house')
+    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
+    await page.getByRole('dialog', { name: 'Hi, I’m João' }).getByRole('button', { name: 'I’m a friend' }).click()
+    await page.getByRole('link', { name: 'About & work' }).click()
     await page.getByRole('button', { name: /Show me around/ }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(page.getByRole('dialog', { name: 'The day job' })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: 'The day job' })).not.toBeVisible()
   })
 
   test('a deep link skips the card', async ({ page }) => {
-    await page.goto('/about')
-    await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()
+    await page.goto('/photography')
+    await expect(page.getByRole('dialog', { name: 'Travel map' })).toBeVisible()
     await page.getByRole('button', { name: 'Close and return to the house' }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('dialog', { name: 'Hi, I’m João' })).not.toBeVisible()
   })
@@ -770,7 +773,7 @@ test.describe('House on a touch screen', () => {
   })
 
   async function boot(page: Page) {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   }
 

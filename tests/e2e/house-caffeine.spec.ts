@@ -49,7 +49,7 @@ test.describe('Too many bicas', () => {
 
   test('ten in a row set the guest vibrating, until a nap', async ({ page }) => {
     // No season: a holiday greeting would come before João's aside and throw off the clicks below.
-    await page.goto('/?season=none')
+    await page.goto('/house?season=none')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const bica = await openBica(page)
     await pull(page, 4)
@@ -102,7 +102,7 @@ test.describe('Too many bicas', () => {
   })
 
   test('nothing carries over a reload', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await openBica(page)
     await pull(page, 10)
@@ -117,7 +117,7 @@ test.describe('Too many bicas', () => {
 
   test('the count forgets bicas older than five minutes', async ({ page }) => {
     await page.clock.install()
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const bica = await openBica(page)
     await pull(page, 9)
@@ -131,7 +131,7 @@ test.describe('Too many bicas', () => {
 
   test('the jitters wear off on their own', async ({ page }) => {
     await page.clock.install()
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await openBica(page)
     await pull(page, 10)
@@ -143,7 +143,7 @@ test.describe('Too many bicas', () => {
 
   test('under reduced motion the overdose is a flush, not a shake', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await openBica(page)
     await pull(page, 10)
