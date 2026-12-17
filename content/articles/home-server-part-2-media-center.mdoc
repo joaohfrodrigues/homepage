@@ -1,28 +1,30 @@
 ---
-title: 'Part 2: The Media Center (Your Personal Netflix)'
+title: 'Part 2: The Media Center'
 publishedAt: '2026-01-20'
-description: Turning the Pi into a self-hosted streaming service with Plex, RunTipi, and the *Arr automation stack.
+description: Turning the Pi into a self-hosted streaming service with Plex, and automating the library with Sonarr and Radarr.
 project: raspberry-pi
 draft: false
 ---
 
-If you're tired of juggling five different streaming subscriptions just to find something to watch, it might be time to build your own. **Part 1** got the hardware and storage foundation right. Now it's time to make it useful: a self-hosted media center that finds, downloads, and organizes your library automatically — no subscriptions required.
+This part turns the Pi into a media center that streams to any screen in the house and fills its own library. New episodes and films arrive, get renamed and appear in Plex without anyone searching for them.
 
-## The software stack: RunTipi
+## Why
 
-Managing a dozen interconnected Docker containers by hand — networking, volumes, environment variables — gets old fast. That's exactly why Part 1 installed **RunTipi**: a self-hosted app store that gives you a one-click dashboard for this kind of Docker sprawl instead of a pile of `docker-compose.yml` files to maintain.
+Juggling several streaming subscriptions to find one thing to watch gets old. A self-hosted library is mine, works offline at home, and costs nothing per month once the hardware is there.
 
-From the RunTipi dashboard, I installed three pieces:
+## How
 
-- **Plex** — the front-end that streams everything to the TV, phone, or laptop.
-- **qBittorrent** — the downloader.
-- **The *Arr suite (Sonarr & Radarr)** — automation. They watch for new episodes and movies and grab them the moment they're available, so nothing has to be searched for manually.
+### Three apps from the RunTipi dashboard
 
-## Keep everything on the NVMe drive, not the SD card
+- **Plex** streams the library to the TV, phone or laptop.
+- **qBittorrent** downloads.
+- **Sonarr and Radarr** (the "\*Arr" apps) are the automation. They watch for new episodes and films on my list, send them to the downloader, then rename and move the finished files into the library.
 
-The single most important setting in this whole stack: every app's data — downloads, library, metadata cache — has to live on the NVMe SSD mounted at `/media/storage` in Part 1, not on the Pi's boot SD card. A month of Sonarr/Radarr activity plus Plex's metadata cache will happily fill, and eventually kill, a small SD card.
+### Keep every app's data on the SSD
 
-When configuring each app in RunTipi, map its data and download paths explicitly onto that drive:
+This is the one setting that matters most. Every app's data, from downloads and the library to Plex's metadata cache, must live on the SSD mounted at `/media/storage` in [Part 1](/writing/projects/raspberry-pi/home-server-part-1-foundation), never on the boot SD card. A month of downloads and metadata will fill a small SD card and eventually wear it out.
+
+In each app's RunTipi settings, map its folders onto the SSD:
 
 ```yaml
 # Example volume mapping for qBittorrent
@@ -31,7 +33,7 @@ volumes:
   - /media/storage/config/qbittorrent:/config
 ```
 
-Sonarr and Radarr watch that same `/media/storage/downloads` folder and move completed files into a media library structure like:
+Sonarr and Radarr watch `/media/storage/downloads` and move finished files into a library Plex understands:
 
 ```
 /media/storage/media/
@@ -44,23 +46,23 @@ Sonarr and Radarr watch that same `/media/storage/downloads` folder and move com
             └── Show Name - S01E01.mkv
 ```
 
-Plex just points at `/media/storage/media`, and everything else — posters, episode titles, "next episode" prompts — happens automatically from there.
+Plex points at `/media/storage/media`, and posters, episode titles and "next episode" prompts follow from there.
 
-## Turning on hardware transcoding
+### Turn on hardware transcoding
 
-The Pi 5's GPU can decode and transcode H.264/H.265 video without pegging the CPU, which matters the moment you stream to a device or network link that can't handle the original file directly. Before flipping the switch in Plex, confirm the video device is actually exposed:
+When a device or connection cannot play the original file, Plex converts it on the fly. Without help from the Pi's graphics chip, a single 4K conversion can max out all four CPU cores. First check that the video device exists:
 
 ```bash
 ls /dev/dri
 # Expect to see renderD128 (and possibly card0/card1)
 ```
 
-If it's there, enable **Hardware Acceleration** under Plex's transcoder settings and make sure `/dev/dri` is passed through to the Plex container (RunTipi exposes this as a config option on the app). Skip this and a single simultaneous 4K transcode can max out all four cores of the Pi.
+If it does, pass `/dev/dri` through to the Plex container (RunTipi has an option for it) and turn on **Hardware Acceleration** in Plex's transcoder settings.
 
-## A pro-tip that will save your drive
+### Keep drives away from speakers
 
-If your server lives anywhere near speakers: mechanical or enclosure-mounted drives do not like vibration. Sustained bass from a subwoofer on the same shelf can misalign a spinning drive's read/write head and cause slow, silent corruption over time. Keep the server on its own shelf, away from anything that thumps.
+Spinning hard drives do not like vibration. A subwoofer on the same shelf can cause slow, silent damage over time, so give the server its own spot.
 
-## Next steps
+## Result
 
-With Plex, qBittorrent, and the *Arr suite running, the media center is alive — new episodes show up in the library without anyone lifting a finger. But there's an obvious problem next: how do you stream geo-blocked content to a Smart TV that doesn't support VPN apps, without routing the *entire* home network through a VPN? That's **Part 3**.
+The library fills and organises itself. I add a show to a list once, and new episodes appear in Plex on their own. [Part 3](/writing/projects/raspberry-pi/home-server-part-3-vpn-split-tunneling) sends just one device's traffic through a VPN without touching the rest of the network.

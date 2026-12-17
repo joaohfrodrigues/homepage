@@ -48,7 +48,7 @@ experience:
       automated dashboards that put compliance KPIs in front of executives.
 stack:
   - group: Data
-    items: Python, SQL, PySpark, Apache Iceberg, Hive, Dagster, PostgreSQL
+    items: Python, SQL, PySpark, Apache Iceberg, Hive, PostgreSQL
   - group: Cloud
     items: AWS, Terraform, ECS, Glue, Lambda, Kinesis, S3, CI/CD, Docker
   - group: AI
