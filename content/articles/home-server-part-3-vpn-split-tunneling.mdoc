@@ -6,15 +6,19 @@ project: raspberry-pi
 draft: false
 ---
 
-A standard, system-wide VPN is a disaster on a home media server. Turn one on for the whole Pi and it securely encrypts all your traffic — but it also locks you out of your own local network. Suddenly Plex is unreachable from the living room, and every SSH session drops.
+This part routes one device on the home network, the Smart TV, through a VPN, while everything else stays local. It took a custom routing table and a small script to switch VPN servers cleanly.
 
-What I actually wanted was much narrower: route *just* the Smart TV (to unblock geo-restricted content) or *just* the torrent client through a VPN, while the rest of the Pi — RunTipi, Plex, SSH — stays exactly where it is, on the local network. That's a **split tunnel**, and WireGuard makes it possible with a bit of policy-based routing.
+## Why
 
-## The WireGuard configuration
+A VPN for the whole Pi locks you out of your own network: Plex becomes unreachable from the living room and every SSH session drops. I only needed the TV to appear to be in another country, to watch geo-blocked content. Routing just one device through a VPN is called a **split tunnel**, and WireGuard can do it with a little policy-based routing.
 
-The trick is telling WireGuard not to override the system's default routing table. Instead, we create a custom routing table (`51820`) and use Linux's `ip rule` and `iptables` to push only specific traffic into it.
+## How
 
-Here's what a split-tunnel `wg0.conf` looks like:
+### The WireGuard configuration
+
+The trick is to stop WireGuard from replacing the system's default routes. Instead it gets its own routing table (`51820`), and Linux's `ip rule` and `iptables` send only the TV's traffic into it.
+
+The split-tunnel `wg0.conf`:
 
 ```ini
 [Interface]
@@ -37,24 +41,24 @@ Endpoint = vpn.server.address:51820
 AllowedIPs = 0.0.0.0/0
 ```
 
-`Table = 51820` keeps WireGuard's routes out of the main table entirely. The `PostUp`/`PostDown` hooks are what actually decide *which* traffic ends up in that table — in this case, anything sourced from the TV's IP (`192.168.1.66`). Everything else on the network keeps using the default route, completely untouched.
+`Table = 51820` keeps WireGuard's routes out of the main table. The `PostUp` and `PostDown` hooks decide which traffic goes into it: anything from the TV's address (`192.168.1.66`). Everything else keeps using the normal route.
 
-## The "ghost rule" problem
+### The difficulty: leftover routing rules
 
-While testing different VPN endpoints (US, Canada, Norway), I kept running into a connection that would fail to come up, throwing a `File exists` error or quietly tanking download speeds.
+While switching between VPN servers in different countries, the connection sometimes failed to come up with a `File exists` error, or came up and was very slow.
 
-The cause: **ghost rules**. When a WireGuard interface crashes or gets killed mid-startup, it can leave behind duplicate `ip rule` entries and stale `iptables` chains. The kernel ends up with several near-identical rules pointing at the same table, and packet routing gets confused enough to start dropping traffic.
+The cause was leftover rules. When a WireGuard connection crashes or is stopped halfway through starting, it can leave duplicate `ip rule` entries and old `iptables` rules behind. With several near-identical rules pointing at the same table, the Pi starts dropping traffic.
 
-You can check for these yourself:
+To check for them:
 
 ```bash
 ip rule show table 51820
-# More than one identical-looking rule here is the smoking gun
+# More than one identical rule here means leftovers
 ```
 
-## The fix: a clean teardown script
+### The fix: a script that cleans up first
 
-Rather than manually running `wg-quick up` and hoping for the best, I wrote a small script that guarantees a clean slate before every switch:
+Instead of running `wg-quick up` by hand, I switch servers with a small script that always starts from a clean state:
 
 ```bash
 #!/bin/bash
@@ -81,12 +85,8 @@ wg-quick up "$NEW_INTERFACE"
 wg show
 ```
 
-Three steps, in strict order: force every active WireGuard interface down, flush the custom table so nothing lingers, then bring the newly requested server up. By controlling the teardown instead of layering a new connection on top of a possibly-broken one, the routing stays consistent every time.
+It does three things in order: stop every active WireGuard connection, empty the custom routing table, then start the new server. A new connection never sits on top of a broken one, so switching works every time.
 
-## The result
+## Result
 
-The TV securely streams geo-blocked content through whichever VPN endpoint I choose, while the RunTipi dashboard, Plex, and SSH stay instantly reachable on the local network — no split-brain, no dropped sessions, no manual `ip rule` cleanup after a crashed connection.
-
-## Next steps
-
-Split tunneling solves outbound access for specific devices. The next problem is the opposite direction: how do *you* reach the Pi's dashboard from outside the house, without opening a single port on the router? That's **Part 4**.
+The TV streams through whichever VPN server I pick, while the dashboard, Plex and SSH stay reachable on the home network. Switching servers is one command, with no manual clean-up after a crash. [Part 4](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel) covers the opposite direction: reaching the Pi from outside the house without opening a port on the router.

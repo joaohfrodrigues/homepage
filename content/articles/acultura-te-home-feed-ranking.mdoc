@@ -1,77 +1,83 @@
 ---
 title: 'Ranking a cultural feed in the browser, with no recommender'
-publishedAt: '2026-12-16'
-description: How the acultura-te home feed decides what to show first. A computed prominence score, a handful of small signals from what you save, like and dismiss, and the reasons I did not build a recommender.
+publishedAt: '2027-01-20'
+description: How the acultura-te home feed decides what to show first. A score computed once a day, a few readable rules, small adjustments from what each visitor does, and why there is no recommender model.
 project: acultura-te
-draft: false
+draft: true
 ---
 
-For its first months, acultura-te was a diary with a catalog attached. In December 2026 I turned the home page into a feed: a ranked, endless stream of large event cards. The people who tried it kept scrolling, and it was the first part of the site that learned something from every visit. So I changed the product's order of importance. The feed is how people arrive, following venues and artists is the reason to come back, and the diary is the record.
+In December 2026 the acultura-te home page became a feed: an endless list of event cards, ranked for each visitor. People who tried it kept scrolling, so it became the main way into the site. This article explains how the order is made. In short: a score computed once a day, a few rules, and small adjustments from what the visitor does. There is no machine-learned recommender.
 
-A feed needs an order. This article is about how that order is made, and why it is deliberately simpler than the word "recommendation" suggests.
+## Why
 
-## Ranking happens in the browser
+A feed needs an order, and a bad order loses visitors at the first card. The ranking also had to meet three conditions:
 
-The ranking runs in the visitor's browser, from the events snapshot file that the daily ingest publishes. There is no ranking request to my server, so scrolling the whole catalog costs nothing on the website's free hosting plan. It also means I store no profile or score for anyone: the saves, likes and dismissals that move the ranking are read when the page is ranked, and nothing is kept about the result.
+- **Free per visit.** The website runs on a free hosting plan, so scrolling cannot cost server time.
+- **No profiles.** I did not want to store a profile or score for anyone.
+- **Explainable.** There is not yet enough data to train or test a model, so every position has to be something I can read and check.
 
-The same file of ranking code also runs inside the assistant interface (the MCP server), so when someone asks an assistant what to see this weekend, the suggestions follow exactly the same rules as the feed. The ranking is a small package with no dependency on the website, which made that possible.
+## How
 
-## Step one: how prominent is an event?
+### Ranking runs in the browser
 
-Before the visitor has done anything, each event has a score from 0 to 1 called prominence. It is computed in the database after every ingest, never per request, and everything else (the feed, the Instagram picks) reads the same number.
+The daily import publishes a snapshot of all events as a file. The visitor's browser downloads it and ranks it, so there is no server request while scrolling. The visitor's saves, likes and dismissals are read when the page is ranked, and nothing about the result is stored.
+
+The ranking code is a small shared package, so the AI assistant interface ranks events exactly the same way as the feed.
+
+### Step 1: prominence, computed once a day
+
+Before the visitor does anything, each event has a score from 0 to 1 called prominence. It is computed in the database after every import, and the feed and the Instagram picks both read the same number.
 
 ![The parts of an event's prominence score.](/images/articles/prominence-anatomy.svg "Figure 1. Forty percent of an event's prominence is its venue.")
 
-The biggest part is the venue's own score: how many followers its Instagram account has, whether it has a Wikidata page, how many of its upcoming events have a photo and a good description, how many have known artists, how many events it has, how often its events get saved, and an editorial tier I set by hand (flagship, established, local). The rest comes from the event itself: whether its artist is known, how complete it is, and how urgent it is (only today, opening today, closing in three days). Saves add a small boost, and a recent Instagram post takes points off, so the top of the feed does not repeat what Instagram showed yesterday.
+The largest part comes from the venue: its following, how complete its listings are, how often its events are saved, and a tier I set by hand. The rest comes from the event: a known artist, a complete listing, and urgency, such as a last day or an opening night. A recent Instagram post lowers the score, so the feed does not repeat yesterday's post.
 
-The weights were chosen with a dry run over 547 upcoming events and 256 venues on 25 November. A few things in it surprised me.
+I set the weights with a dry run over 547 events and 256 venues, which caught two mistakes:
 
-- The editorial tier first worked as a plain floor, so every flagship venue scored exactly 0.60 and the score could not tell one from another. It now works as a lift: the tier sets the floor and the computed part fills the space above it. Flagships ended between 0.69 and 0.83, established venues between 0.49 and 0.75, local ones between 0.06 and 0.46.
-- Almost no venue had an Instagram account or Wikidata page on file yet, so the computed part topped out near 0.58, and engagement was almost empty: nine saves or attendances in 90 days, from two people. So engagement only ever adds, and is smoothed towards the average.
-- A missing follower count was first scored as zero. A second dry run ranked a 15,641-follower theatre above the Coliseu, only because the lookup had not reached the Coliseu yet. A missing count is now scored as average, so a venue's rank does not depend on how far a script has got.
+- The hand-set tier first worked as a fixed floor, so every top venue scored exactly 0.60 and could not be told apart. Now the tier sets the floor and the computed part fills the space above it.
+- A missing follower count was scored as zero. That ranked a smaller theatre above the Coliseu, only because the lookup had not reached the Coliseu yet. A missing value now counts as average.
 
 ![Prominence of four events on 25 November, and the effect of an Instagram post.](/images/articles/prominence-25-november.svg "Figure 2. The same score also works against repetition: an event Instagram had featured the day before fell from about 0.80 to 0.64.")
 
-## Step two: from a score to an order
+### Step 2: from a score to an order
 
-The feed turns prominence into a final score with a few more terms, all small numbers added or taken off:
+The feed adds a few small adjustments to prominence:
 
-- A **reason** adds a boost: an event on only today and its last day add 0.30, one opening today 0.25, new since your last visit 0.20, and so on down to a new event at 0.10. The reason is also the chip shown on the card, so the order is explainable.
-- A **daily shake** of up to 0.08, seeded by the Lisbon date and the event, so the order changes from day to day but a band never jumps far.
-- Penalties: 0.5 for no picture, 0.5 for a town's catch-all venue, 0.15 for an event more than 30 days away, and 0.12 for each further event at a venue already in the list.
-- A **seen** penalty. Cards this browser already showed in an earlier visit sit lower, by more than the biggest boost, so a seen "only today" card cannot hold the top of the feed forever. The penalty is smaller for cards seen long ago, so after a full pass the oldest ones come back first.
+- **A reason boost** for events on their last day, opening today or new since the last visit. The reason is also shown as a label on the card, so the order explains itself.
+- **A small daily shuffle**, so the feed changes from day to day without big jumps.
+- **Penalties** for no picture, no specific venue, a date far in the future, or a venue already shown.
+- **A seen penalty**, so cards already shown move down, and after a full pass the oldest come back first.
 
-Then a last pass mixes the list so that a venue does not come back within four cards and no more than two cards in a row share a category. It takes the best card that fits both rules, looking at most twenty cards down.
+A last pass mixes the list so the same venue does not return within four cards and no more than two cards in a row share a category.
 
-## Step three: what you do changes what you see
+### Step 3: what the visitor does changes the order
 
-The part that makes it a feed, and not a list, is that the order learns from the visitor's own actions in their own browser, with or without an account. The visitor can save an event (Quero ir), like it (Gosto), dismiss it, open its page or click its ticket link.
-
-I wrote the weights so that stronger signals count for more and nothing can run away.
+The visitor can save an event (Quero ir), like it (Gosto), dismiss it, open it or click its ticket link. Each action lifts or lowers events in the same category, more strongly those at the same venue, and the event's most similar events. It works with or without an account.
 
 ![How much each signal moves an event at the same venue.](/images/articles/feed-signal-weights.svg "Figure 3. A save at a venue lifts its other events by 0.10, a dismissal lowers them by 0.06, and every signal has a cap.")
 
-A few choices behind the numbers:
+- **Like is separate from save.** "I want to go" and "I like this, but cannot go" are different, and the feed can only learn taste from events people skip if it has both.
+- **A dismissal counts for less than a save.** One skipped film must not bury cinema, and every signal has a cap.
+- **Following an artist or festival** gives their events a flat boost.
 
-- **Gosto exists because the wishlist was not enough.** "I want to go" and "I like this, though I cannot go" are different statements, and the feed cannot learn taste from events people do not attend without the second one. A Gosto counts for less than a save, since liking says less than wanting to go.
-- **A dismissal counts for less than a save.** One skipped film must not bury cinema. Every signal has a cap, and each one acts on events in the same category and, more strongly, at the same venue.
-- **Neighbours count too.** If you save an event, its five most similar events rank higher, using the vectors I described in the [enrichment article](/writing/projects/acultura-te/acultura-te-enrichment-from-messy-listings-to-one-catalog). Dismissals push the neighbours down in the same way.
-- **Following an artist or a series** gives an event a flat boost, once, however many of them it has.
-- **Opening a page and clicking a ticket link** are the lightest signals, because both can be curiosity. A ticket click counts for more than an open.
+### What it deliberately does not do
 
-## What it deliberately does not do
+The feed never ranks using other people's behaviour, as in "people who saved this also saved that". In December there were about 60 personal signals in total, far too few for a learned model to beat a few hand-set weights. By my estimate, testing a change properly would need about 17,000 views per variant. Events also expire within a week, which suits that kind of model poorly. If it comes, it will start with venues and artists, which last, once about 200 people a week give a signal.
 
-The feed never ranks using other people's behaviour. Nothing like "people who saved this also saved that" is in it. I wrote this into a decision record. When I reviewed the data on 9 December, I had about 60 personal signals in total (25 wishlist entries, 8 likes and 29 dismissals). That is not enough for a learned model to do better than a few hand-set weights, and an A/B test of a change would need on the order of 17,000 impressions per arm to see a 30% lift at a 1% save rate, by my estimate. I do not have that traffic, so I chose rules I can read over models I cannot check.
+The one shared number I use is anonymous popularity, inside prominence. It has no user id and only ever adds.
 
-A second reason is that events expire. Item-to-item collaborative filtering needs items that persist for a long time, and a concert is gone in a week. Artists and venues persist, so if collaborative signals come, they will start there: something like "people who follow this venue also follow...". I set a threshold of about 200 people a week giving a signal, or 1,000 follows, and a decision record to write first.
+## What runs on its own
 
-The one aggregate I do use is anonymous popularity, as the engagement part of prominence. It has no user id, and it only ever adds.
+- Prominence is recomputed after every daily import.
+- The event snapshot is published as a file every day.
+- Each visitor's browser ranks the feed on every visit, with nothing to run on the server.
 
-## What I am not sure about
+## Results
 
-- The weights are my best guesses, tuned by reading what came out on the top. I cannot yet say whether a visitor is better off with these than with different ones.
-- Part of the feed's effect is simply that it exists: it is a lot easier to scroll large cards than to filter a list, so any gain in saves is not proof the ranking is good.
-- Prominence leans on the editorial tier and on Instagram follower counts, which favour places that are already well known. The artist and urgency parts exist to let a small night with a known artist beat an unknown evening at a big venue, but I have not measured how often they do.
-- The Instagram picks use the same prominence number, with their own rules for variety, which is a story for another article.
+- The feed costs nothing per visit and stores no profile.
+- Every card's position can be explained by a handful of terms.
+- The feed is now the main way into the site.
 
-If I had to give one piece of advice from this, it is that a ranking you can explain in one sentence per term is worth more than a better ranking you cannot, until you have the traffic to tell the two apart.
+## What's next
+
+The weights are my best guesses, tuned by reading the top of the feed. I cannot yet show that visitors are better off with them than with others. Prominence also favours well-known venues, and I have not measured how often a small night with a known artist beats an ordinary evening at a big venue. Measuring both is the next step, once there is enough traffic.

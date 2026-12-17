@@ -1,71 +1,79 @@
 ---
 title: 'How acultura-te''s parts talk to each other'
 publishedAt: '2026-12-16'
-description: A Raspberry Pi, a Telegram bot, GitHub Actions, Supabase, a free-plan website and an admin tool. This is how they are wired together, which one starts which, and why GitHub's own scheduler is not trusted with the clock.
+description: One database, a daily pipeline on GitHub, a website on a free plan and a Raspberry Pi at home. How they fit together, what runs on its own, and why the Pi keeps the clock.
 project: acultura-te
 draft: false
 ---
 
-acultura-te is a cultural diary and event feed for the Lisbon area. Visitors save what they want to see, follow venues and artists, and keep a diary of what they went to. Behind it sits a catalog of events collected every day from public sources. I build and run it alone, with AI tools helping to write the code.
-
-This is the current map. The Pi at home is reached only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the same private network I set up in my home server articles, so nothing on it is exposed to the internet. The question I find most useful on a system like this is: who talks to whom, and who is allowed to start what?
+acultura-te is a cultural event feed and diary for the Lisbon area. Behind it is a catalog of events rebuilt every day from public sources. This article shows how its parts fit together: one database, a daily pipeline on GitHub, a website on a free hosting plan, and a Raspberry Pi at home. The whole system runs on free plans, and a normal day needs no manual work.
 
 ![The parts of acultura-te and how data moves between them. Solid arrows are data moving; dashed arrows are something being started or published.](/images/articles/architecture-map.svg "Figure 1. Who talks to whom. Supabase is in the middle on purpose.")
 
-## Supabase is the only place state lives
+## Why
 
-The first thing the picture shows is that almost nothing talks to anything else directly. The ingest writes events to [Supabase](https://supabase.com), the website reads them, the bot reads and writes them, the admin tool edits them, and the assistant interface answers questions from them. Supabase is Postgres with a vector extension, plus sign-in, file storage and row-level security, which means the database itself decides what each caller may see.
+Three constraints shaped the design:
 
-That keeps the system easy to reason about. If a number on the site looks wrong, there is one place to look, and the list of parts that could have written it is short. The cost is that Supabase's free plan is the one thing I cannot route around, so I pay attention to what asks it questions and how often.
+- **No budget.** Every part has to fit a free plan. The tightest is the website host, which allows 10 ms of processor time per request.
+- **One person.** When a number on the site looks wrong, I need to find the cause in minutes.
+- **Fresh by morning.** The day's emails and Instagram posts go out in the morning, so the catalog must be updated before then.
 
-There are only two kinds of arrow that are not "read or write the database". One is the Pi starting a job on GitHub, and the other is GitHub publishing files to object storage. Both are on the next two sections.
+## How
 
-## The daily ingest runs on GitHub, and the Pi starts it
+### One database holds all the state
 
-Every morning a GitHub Actions workflow fetches the sources, cleans and enriches the events, and writes them to Supabase. Sources are a mix: the city's culture agenda, municipal feeds, venue websites, ticket sellers, and events that promoters send through a form on the site. How the raw listings become one catalog is the [next article](/writing/projects/acultura-te/acultura-te-enrichment-from-messy-listings-to-one-catalog).
+Every part reads from and writes to one Postgres database, hosted on Supabase, which adds sign-in, file storage and row-level security on top. Row-level security means the database itself decides which rows each user may see. The daily import writes events, the website reads them, and the bot and admin tool edit them. Almost nothing talks to anything else directly.
 
-What is unusual is who starts it. GitHub's `schedule:` trigger is not a promise. In November and December 2026 it started this repository's runs 8 to 10 hours late. An ingest that takes about 40 minutes and then feeds the morning's emails and Instagram posts is no use if it starts at 13:00.
+That keeps the system easy to debug. If a number is wrong, there is one place to look and a short list of parts that could have written it.
 
-So the bot on the Raspberry Pi has a list of slots, in Lisbon time, and at each one it calls GitHub's `workflow_dispatch` API: the ingest at 04:00, the catalog publish at 00:05, the notification emails at 09:00, a weekend email on Thursdays at 10:00. The calls are retried three times and a failure sends me one Telegram message. The workflows keep their own `schedule:` as a fallback, and a repository variable turns that fallback off while the Pi is doing the job, so nothing runs twice. The token the Pi uses is scoped to this one repository, with read and write access to Actions.
+### A Raspberry Pi keeps the clock
+
+Every morning a GitHub Actions workflow fetches the sources, cleans and enriches the events, and writes them to the database. GitHub's built-in scheduler is not a promise, though. In November and December 2026 it started these runs 8 to 10 hours late, and an import that feeds the morning emails is no use if it starts at 13:00.
+
+So a bot on a Raspberry Pi at home starts each job itself, at fixed times in Lisbon time, through GitHub's API. Failed calls are retried three times, then send me one Telegram message. GitHub's own schedule stays as a fallback, switched off by a repository setting while the Pi is in charge, so nothing runs twice.
 
 ![The jobs that run in a day, in Lisbon time.](/images/articles/a-day-on-the-clock.svg "Figure 2. A day on the clock. The Pi is the conductor; GitHub does the heavy lifting.")
 
-This is the first of the two unusual arrows. The cost is that the Pi is now a dependency for timing. While the switch is on, GitHub's own schedule is skipped, so if the Pi is down nothing starts until I switch the clock back to GitHub, which brings back the hours of lateness I was avoiding.
+The trade-off is that the Pi is now a dependency for timing. If it is down, nothing starts until I hand the clock back to GitHub.
 
-## The website serves files, not queries
+### The website serves files, not queries
 
-The website runs on Cloudflare Workers, on the free plan. I wrote about that choice and its limits in an earlier article; the part that matters for the map is how catalog data gets from the ingest to a visitor.
+The website runs on Cloudflare Workers' free plan. The first version rebuilt pages in the background by reading the whole catalog, about 2.7 MB of JSON. In December those rebuilds took 80 to 300 ms against the 10 ms limit and started failing in production. Making them faster could not close a gap of ten to thirty times.
 
-The first version rebuilt pages in the background after changes. In early December 2026 those background rebuilds started failing in production. Each one read the whole catalog, about 2.7 MB of JSON parsed twice, and cost 80 to 300 ms of processor time against a limit of 10 ms. A request killed for running over also leaves the runtime in a bad state, so retries kept failing too. Making each rebuild a bit faster would not close a gap of ten to thirty times.
+So the work moved. The last step of the daily import builds every catalog-wide file once (the event snapshot, the search index, a small digest per page) and uploads them to file storage. The upload is all or nothing: if one file fails, the previous set stays live. Browsers download the large files straight from storage, so they never count against the website's limit.
 
-So the rule became: compute catalog-wide data once, after each ingest, somewhere that has no such limit, and publish it as files. The last step of the ingest builds the snapshot files and uploads them to object storage. It is all or nothing: if any file fails to build, nothing is uploaded and the old files keep being served. A file over 300 KB for a page's digest fails the publish, because it would bring the processor problem back. The browser downloads the big files (the events snapshot, the search index) straight from storage, so those are not Worker requests at all, and Worker pages read one small ready-made digest each.
+Personal data takes its own path. A visitor's diary and follows go straight from the database to their browser, protected by row-level security, and never pass through the web server.
 
-Two things follow from this. Personal data never goes through the Worker: a visitor's diary and follows come straight from Supabase to their browser, protected by row-level security. And the home feed is ranked in the browser, from the snapshot. I come back to that in the [article on the feed](/writing/projects/acultura-te/acultura-te-home-feed-ranking).
+### The Pi does what the free host cannot
 
-## The Pi does what a free Worker cannot
+Besides keeping the clock, the Pi runs:
 
-A Raspberry Pi at home runs three things.
+- **A Telegram bot** that finds duplicate events and tags, answers questions about the data in plain language, and publishes Instagram posts. Its AI steps never change data themselves: they record a proposal, and I apply it with a confirm command.
+- **An admin tool** where I merge venues, approve artist pages and review flagged duplicates.
+- **The Instagram slide renderer**, which needs more memory than a free web host allows.
 
-**The Telegram bot.** It is a set of small LangGraph graphs: find duplicate events, find near-duplicate tags, answer a question about the data in plain language. It also publishes Instagram posts, and starts the jobs above. The pattern that matters is that no graph writes the change itself. A graph stages a verdict as a row in an `agent_tasks` table, moving through `pending`, `running` and `done` or `failed`, and a separate `/confirm_*` command applies it. A model proposes; I confirm.
+The Pi is reachable only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the private network from my home server series, so nothing on it is open to the internet.
 
-**The admin tool.** A small web app in a container, reachable only over Tailscale. It is where I curate by hand: approve which artists and series get a public page, merge venues, set a venue's tier, review events the ingest flagged as possible duplicates, handle events promoters submit, and set what the bot posts on Instagram. It writes to Supabase with a privileged service key, so it is only reachable over Tailscale. After each change it tells the website which pages are now stale, so a correction shows up without waiting for the next publish.
+### AI assistants get their own door
 
-**The Instagram slide renderer.** Slides are rendered with the website's own code and fonts, which wants a real Node environment and some memory. It does not belong in a Worker, and it runs here for free. The bot uploads each slide to storage, and Meta fetches them by public URL when the post is published.
+An MCP server, the standard way for assistants like Claude or ChatGPT to use outside tools, lets a signed-in user ask an assistant what to see this weekend. Every call runs as that user, so the same database rules apply. It has its own free allowance, separate from the website's, and uses the same ranking code as the home feed.
 
-Putting these on a Pi at home means no public ingress: the bot makes outgoing calls to Telegram, GitHub and Meta, and anything that needs to reach the Pi does it over Tailscale. It also means a single machine, which I accept for a project of this size.
+## What runs on its own
 
-## Assistants get their own door
+- **04:00:** the import fetches, cleans and enriches events, then writes them to the database.
+- **00:05:** the catalog files are rebuilt and published.
+- **09:00:** notification emails go out, plus a weekend email on Thursdays.
+- **Instagram:** the bot renders and publishes the posts I set up in the admin tool.
+- **Always:** any failure sends one Telegram message.
 
-There is a separate path for AI assistants. An MCP server, a Supabase Edge Function, lets an assistant such as Claude or ChatGPT search events and ask "what should I see this weekend?". It signs in through OAuth, and every call runs as that user, so row-level security decides what it can read, exactly as for the website.
+My manual work is curation in the admin tool and confirming the bot's proposals.
 
-It has its own free allowance of 500,000 calls a month, so the website's budget is never touched, and each person is capped at 300 tool calls a day to keep one account from spending the month. It also runs the very same ranking code as the home feed, because that code lives in a small shared package that both the website and the Edge Function import. An assistant's suggestions rank the same way the feed does.
+## Results
 
-## What I would tell myself before adding a box
+- The whole product runs on free plans.
+- Website pages stay within the processor limit, because catalog-wide work happens once a day instead of on every visit.
+- Jobs start on time instead of up to 10 hours late.
 
-A new component needs an answer to three questions, and they come from the rules in the repo:
+## What's next
 
-1. Can it be a file instead of a request? Files from storage cost nothing against the Worker.
-2. Can the work happen at ingest rather than per visit? Translations, embeddings, rankings and share images are computed once.
-3. Can personal data go from Supabase to the browser without passing through the Worker? If yes, do that.
-
-The part I am least sure about is the Pi as the conductor. It solved a real problem, but it also makes a home computer the thing that has to be up at 04:00. If GitHub's scheduler gets reliable, I will happily give the clock back.
+Each new part now has to answer three questions. Can it be a file instead of a request? Can the work happen at import time instead of on every visit? Can personal data skip the web server? The weak point is the Pi as the clock: if GitHub's scheduler becomes reliable, I will hand the timing back to it.

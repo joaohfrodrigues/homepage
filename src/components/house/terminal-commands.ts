@@ -63,7 +63,7 @@ const PART = {
   media: { label: '→ Part 2: The Media Center', href: `${SERIES}/home-server-part-2-media-center` },
   vpn: { label: '→ Part 3: VPN split-tunneling', href: `${SERIES}/home-server-part-3-vpn-split-tunneling` },
   tunnel: { label: '→ Part 4: The Secure Tunnel', href: `${SERIES}/home-server-part-4-secure-tunnel` },
-  das: { label: '→ Part 5: Scaling up with a DAS', href: `${SERIES}/home-server-part-5-das-upgrade` },
+  das: { label: '→ Part 4: what comes next (more storage)', href: `${SERIES}/home-server-part-4-secure-tunnel` },
 }
 /** The day Part 1 went up, which the Pi counts as its last reboot. */
 const BOOTED = new Date('2026-01-13T09:00:00Z')
