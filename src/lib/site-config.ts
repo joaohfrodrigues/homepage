@@ -8,6 +8,9 @@ export const GITHUB_URL = 'https://github.com/joaohfrodrigues'
 export const UNSPLASH_URL = 'https://unsplash.com/@joaohfrodrigues'
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/joaohfrodrigues/'
 
+/** The landing page as plain text, for AI agents and anyone who prefers it. */
+export const PLAIN_TEXT_PATH = '/llms.txt'
+
 /** Where the pixel-art house lives. The home page (`/`) is the plain landing page that leads to it. */
 export const HOUSE_PATH = '/house'
 

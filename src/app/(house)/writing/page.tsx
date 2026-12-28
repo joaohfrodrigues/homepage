@@ -70,7 +70,7 @@ export default async function WritingPage() {
               <li key={project.slug}>
                 <Link
                   href={`/writing/projects/${project.slug}`}
-                  className="group inline-flex items-center gap-2 border-2 border-[#2a2233] px-4 py-2 hover:bg-[#ebe0c8]"
+                  className="group inline-flex items-center gap-2 border-2 border-[#2a2233] px-4 py-2 hover:bg-(--wash)"
                 >
                   <span className="text-sm font-medium group-hover:underline underline-offset-4">
                     {project.title}

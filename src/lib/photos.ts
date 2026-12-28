@@ -223,6 +223,15 @@ export function getPhotos(opts: {
   return { photos: rows.slice(0, perPage).map(rowToPhoto), hasMore: rows.length > perPage }
 }
 
+/** The photos with these ids, in this order, leaving out any no longer in the database. */
+export function getPhotosByIds(ids: string[]): Photo[] {
+  const byId = getDb().prepare('SELECT * FROM photos WHERE id = ?')
+  return ids.flatMap((id) => {
+    const row = byId.get(id) as RawRow | undefined
+    return row ? [rowToPhoto(row)] : []
+  })
+}
+
 export function searchPhotos(opts: {
   query: string
   page?: number

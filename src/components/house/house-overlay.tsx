@@ -31,9 +31,9 @@ export function HouseOverlay(props: Props) {
 /** The same page outside the house: a plain page under the site header, with no window around it. */
 function ReaderPage({ title, back, children }: Props) {
   return (
-    <article className="mx-auto max-w-4xl pt-4">
+    <article className="mx-auto max-w-4xl pt-8">
       {back && (
-        <Link href={back.href} className="font-pixel mb-2 inline-flex items-center gap-1 text-xs text-[#8e2a20] hover:underline">
+        <Link href={back.href} className="font-pixel mb-2 inline-flex items-center gap-1 text-xs text-(--link) hover:underline">
           <ArrowLeft size={12} />
           {back.label}
         </Link>
@@ -94,14 +94,14 @@ function OverlayWindow({ title, eyebrow, back, width = 'wide', children }: Props
                   e.preventDefault()
                   leaveTo(back.href)
                 }}
-                className="font-pixel mb-1 inline-flex items-center gap-1 text-xs text-[#8e2a20] hover:underline"
+                className="font-pixel mb-1 inline-flex items-center gap-1 text-xs text-(--link) hover:underline"
               >
                 <ArrowLeft size={12} />
                 {back.label}
               </Link>
             )}
             {eyebrow && !back && (
-              <p className="font-pixel text-xs uppercase tracking-widest text-[#8e2a20]">{eyebrow}</p>
+              <p className="font-pixel text-xs uppercase tracking-widest text-(--link)">{eyebrow}</p>
             )}
             <h1
               id="overlay-title"

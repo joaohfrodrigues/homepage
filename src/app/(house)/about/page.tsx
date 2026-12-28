@@ -4,12 +4,12 @@ import { notFound } from 'next/navigation'
 import { ArrowRight, FileText, Mail } from 'lucide-react'
 import { PersonJsonLd } from '@/components/person-jsonld'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { getWork } from '@/lib/work'
+import { getWork, type Work } from '@/lib/work'
 import { employers } from '@/lib/work-history'
 import { buildOpenGraphMetadata, GITHUB_URL, LINKEDIN_URL } from '@/lib/site-config'
 
 const description =
-  'João Rodrigues, senior data engineer and product owner in Lisbon: experience, side projects, stack and education.'
+  'João Rodrigues, senior data engineer in Lisbon: experience, side projects, stack and education.'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -19,6 +19,21 @@ export const metadata: Metadata = {
 
 const LINK = 'pixel-button pointer-coarse:min-h-11'
 
+/** Roles held on top of a job, so they don't read as jobs of their own. */
+function AddedRoles({ roles }: { roles: Work['experience'][number]['addedRoles'] }) {
+  if (roles.length === 0) return null
+  return (
+    <ul className="mt-2 space-y-2 text-sm">
+      {roles.map(({ role, period, outcome }) => (
+        <li key={role}>
+          <span className="font-medium">Also {role}</span> <span className="text-[#6d6359]">· {period}</span>
+          {outcome && <p className="max-w-prose leading-relaxed">{outcome}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** João's work in one place, for anyone hiring (content/work.yaml). /work redirects here. */
 export default async function AboutPage() {
   const work = await getWork()
@@ -27,7 +42,7 @@ export default async function AboutPage() {
   return (
     <HouseOverlay eyebrow="Work" title="About João">
       <PersonJsonLd work={work} />
-      <p className="font-pixel text-[#8e2a20]">{work.headline}</p>
+      <p className="font-pixel text-(--link)">{work.headline}</p>
       {work.availability && (
         <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
           {work.availability}
@@ -36,7 +51,7 @@ export default async function AboutPage() {
       <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
 
       <nav aria-label="Contact" className="mt-5 flex flex-wrap gap-3">
-        <a href={LINKEDIN_URL} className={`${LINK} bg-[#8e2a20] hover:bg-[#a5372b]`} target="_blank" rel="noopener noreferrer">
+        <a href={LINKEDIN_URL} className={`${LINK} bg-(--link)`} target="_blank" rel="noopener noreferrer">
           LinkedIn
         </a>
         <a href={GITHUB_URL} className={LINK} target="_blank" rel="noopener noreferrer">
@@ -72,13 +87,14 @@ export default async function AboutPage() {
                   </p>
                   <p className="text-sm text-[#6d6359]">{employer.period}</p>
                   {employer.roles[0].outcome && <p className="mt-1 max-w-prose text-sm leading-relaxed">{employer.roles[0].outcome}</p>}
+                  <AddedRoles roles={employer.roles[0].addedRoles} />
                 </li>
               ) : (
                 // Several roles at one company: one stay with its own dates, so a promotion doesn't read as a new job.
                 <li key={`${employer.company}-${employer.period}`} className="border-l-4 border-[#2a2233] pl-4">
                   <p className="font-medium">{employer.company}</p>
                   <p className="text-sm text-[#6d6359]">
-                    {employer.period} · {employer.roles.length} roles
+                    {employer.period}
                   </p>
                   <ol className="mt-3 space-y-4">
                     {employer.roles.map((job) => (
@@ -87,6 +103,7 @@ export default async function AboutPage() {
                           {job.role} <span className="font-normal text-[#6d6359]">· {job.period}</span>
                         </p>
                         {job.outcome && <p className="mt-1 max-w-prose text-sm leading-relaxed">{job.outcome}</p>}
+                        <AddedRoles roles={job.addedRoles} />
                       </li>
                     ))}
                   </ol>
@@ -108,12 +125,12 @@ export default async function AboutPage() {
                 <Link
                   href={project.href}
                   scroll={false}
-                  className="group flex h-full flex-col border-2 border-[#2a2233] p-4 hover:bg-[#ebe0c8]"
+                  className="group flex h-full flex-col border-2 border-[#2a2233] p-4 hover:bg-(--wash)"
                 >
                   <span className="font-pixel text-base group-hover:underline underline-offset-4">{project.title}</span>
                   <span className="mt-2 flex-1 text-sm leading-relaxed text-[#4a4038]">{project.blurb}</span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm text-[#8e2a20]">
-                    Read more <ArrowRight size={12} />
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm text-(--link)">
+                    {project.linkLabel || 'Read more'} <ArrowRight size={12} />
                   </span>
                 </Link>
               </li>

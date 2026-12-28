@@ -10,6 +10,14 @@ import { config, collection, fields, singleton } from '@keystatic/core'
 // them made the client and server disagree on storage kind in production.
 const useGitHubStorage = process.env.NODE_ENV !== 'development'
 
+/** One of the landing page's drawings (src/components/landing/pictures.tsx). */
+const picture = <const Names extends readonly [string, ...string[]]>(names: Names, defaultValue: Names[number]) =>
+  fields.select({
+    label: 'Picture',
+    options: names.map((value) => ({ label: value, value })) as { label: string; value: Names[number] }[],
+    defaultValue,
+  })
+
 export default config({
   storage: useGitHubStorage
     ? {
@@ -100,6 +108,7 @@ export default config({
       path: 'content/work',
       schema: {
         headline: fields.text({ label: 'Headline', description: 'One line under the title, e.g. "Data Engineer · Lisbon"' }),
+        claim: fields.text({ label: 'Claim', description: 'One sentence beside the name on the landing page' }),
         summary: fields.text({ label: 'Summary', multiline: true, description: 'Two or three sentences: role, domain, strengths' }),
         availability: fields.text({
           label: 'Availability',
@@ -107,13 +116,33 @@ export default config({
         }),
         cvUrl: fields.text({ label: 'CV link', description: 'A path under public/ (e.g. /files/cv.pdf) or a full URL. Left empty, the CV stays off the site.' }),
         email: fields.text({ label: 'Email', description: 'Empty leaves contact to LinkedIn and GitHub' }),
+        strengths: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title' }),
+            text: fields.text({ label: 'Text', multiline: true }),
+            picture: picture(['lakehouse', 'schema', 'agents', 'teams'], 'lakehouse'),
+          }),
+          { label: 'What I bring', itemLabel: (props) => props.fields.title.value || 'Strength' }
+        ),
         experience: fields.array(
           fields.object({
             role: fields.text({ label: 'Role' }),
             company: fields.text({ label: 'Company' }),
-            period: fields.text({ label: 'Period', description: 'e.g. "2022 – now"' }),
+            period: fields.text({ label: 'Period', description: 'e.g. "May 2022 – now". The landing page draws its timeline from these.' }),
             current: fields.checkbox({ label: 'Current job', defaultValue: false }),
             outcome: fields.text({ label: 'What I did', multiline: true }),
+            addedRoles: fields.array(
+              fields.object({
+                role: fields.text({ label: 'Role' }),
+                period: fields.text({ label: 'Period' }),
+                outcome: fields.text({ label: 'What I did', multiline: true }),
+              }),
+              {
+                label: 'Added roles',
+                description: 'Held on top of this one, like Scrum Master',
+                itemLabel: (props) => props.fields.role.value || 'Role',
+              }
+            ),
           }),
           { label: 'Experience', itemLabel: (props) => props.fields.role.value || 'Role' }
         ),
@@ -128,7 +157,10 @@ export default config({
           fields.object({
             title: fields.text({ label: 'Title' }),
             blurb: fields.text({ label: 'What’s interesting', multiline: true }),
-            href: fields.text({ label: 'Link' }),
+            picture: picture(['posters', 'raspberry-pi', 'house'], 'posters'),
+            href: fields.text({ label: 'Link', description: 'The write-up or page on this site' }),
+            linkLabel: fields.text({ label: 'Link text', description: 'e.g. "Read how it works"' }),
+            siteUrl: fields.text({ label: 'Live site', description: 'Adds a "Visit" button. Leave empty for none.' }),
           }),
           { label: 'Selected projects', itemLabel: (props) => props.fields.title.value || 'Project' }
         ),

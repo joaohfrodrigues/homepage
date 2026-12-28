@@ -33,7 +33,7 @@ export function HouseFrame({ data, children }: { data: HouseData; children: Reac
   return (
     <ReaderModeContext.Provider value={true}>
       <HouseNavigationContext.Provider value={leaveTo}>
-        <div className="min-h-screen bg-[#f6efdf] text-[#2a2233]">
+        <div className="site min-h-screen">
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">{children}</main>
         </div>

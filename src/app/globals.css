@@ -139,6 +139,55 @@
     }
 }
 
+/* The plain pages: the landing page, and writing, photography and About when
+   read outside the house. The same components draw the house's windows, so the
+   plain look swaps their pixel font, buttons and accent here. */
+:root {
+    --link: #8e2a20;
+    --wash: #ebe0c8;
+}
+
+.site {
+    --link: #1b3fc4;
+    --wash: #dde4f5;
+    --ink: #10204a;
+    --paper: #eef1ed;
+    --line: #bac4c4;
+    --quiet: #46546f;
+    --font-pixel: var(--font-archivo);
+    --font-pixel-digits: var(--font-archivo);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-archivo), Arial, sans-serif;
+}
+
+.site h1,
+.site .font-pixel {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.site h1 {
+    font-stretch: 125%;
+}
+
+.site .pixel-button {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: none;
+    min-height: 2.75rem;
+}
+
+.site .pixel-button:hover {
+    background: var(--link);
+}
+
+.site a:focus-visible,
+.site button:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+}
+
 /* A sticker toast drops in from under the HUD (only with motion allowed). */
 /* A comic panel slapped down onto the page. */
 @keyframes comic-panel-in {

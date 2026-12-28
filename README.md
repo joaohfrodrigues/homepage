@@ -1,7 +1,7 @@
 # joaohfrodrigues.com
 
-João Rodrigues' site: work, projects, writing and photography. The home page (`/`) is a plain
-landing page; from there, *Enter the house* opens a pixel-art Lisbon flat (`/house`) you walk around,
+João Rodrigues' site: work, projects, writing and photography. The home page (`/`) covers it
+all on one page; its last project, *The House*, is a pixel-art Lisbon flat (`/house`) you walk around,
 a small game of its own.
 
 ## How it fits together
@@ -11,10 +11,12 @@ a small game of its own.
 - **The house** (`src/game/`, `src/components/house/`) — a Phaser scene with React panels on top.
     Every page under `src/app/(house)/` opens inside it, except that writing, photography and
     About read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
-- **Landing page** (`src/app/page.tsx`) — the front door, built from the Work content and the
-    articles; it never boots the game.
+- **Landing page** (`src/app/page.tsx`, parts in `src/components/landing/`) — the front door, built
+    from the Work content and the articles; it never boots the game. `/llms.txt` serves the same content
+    as plain text for AI agents. Its drawings are SVGs in `public/images/landing/`.
 - **About page** (`/about`) — João's work in one page (`/work` redirects there), from the Keystatic
     `work` singleton (`content/work.yaml`). Roles in a row at one company show as one stay, dated from joining.
+    The landing page draws its timeline from the periods, so write them as `May 2021 – now`.
     The CV and email are off while `cvUrl` and `email` are empty; the CV only shows if its file
     exists under `public/`.
 - **Data pipeline** (`backend/`) — a Python job that runs daily in GitHub Actions and commits
