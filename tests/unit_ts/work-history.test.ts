@@ -21,7 +21,7 @@ const job = (
 const EXPERIENCE = [
   job('Senior Data Engineer', 'Critical TechWorks', 'May 2024 – now', true, [added('Product Owner', 'Jul 2025 – now')]),
   job('Data Engineer', 'Critical TechWorks', 'May 2021 – May 2024', false, [added('Scrum Master', 'Jan 2022 – Jul 2025')]),
-  job('Data Engineer', 'BNP Paribas', 'Nov 2019 – 2021'),
+  job('Data Analyst', 'BNP Paribas', 'Nov 2019 – 2021'),
 ]
 
 describe('Work history', () => {
@@ -37,7 +37,7 @@ describe('Work history', () => {
     expect(years).toEqual([2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026])
     expect(rows).toBe(4)
     expect(bars.map(({ label, added, row }) => [label, added, row])).toEqual([
-      ['BNP Paribas', false, 0],
+      ['Data Analyst', false, 0],
       ['Data Engineer', false, 1],
       ['Senior Data Engineer', false, 2],
       ['Scrum Master', true, 3],

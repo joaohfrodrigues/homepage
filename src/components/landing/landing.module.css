@@ -248,8 +248,12 @@
     white-space: nowrap;
 }
 
+/* The shortest bar: its label takes two lines when the window is narrow. */
 .earlierBar {
+    padding-right: 2px;
     background: #a9c1f5;
+    line-height: 1.15;
+    white-space: normal;
 }
 
 .currentBar {

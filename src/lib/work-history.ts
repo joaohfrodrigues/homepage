@@ -70,7 +70,6 @@ const hasMonth = (date: string) => MONTHS.some((name) => date.startsWith(name))
 export function timeline(experience: Work['experience'], thisYear: number): Timeline {
   const endOfTime = thisYear + 1
   const oldestFirst = [...experience].reverse()
-  // Roles tell the current employer's jobs apart; an earlier job is best known by its company.
   const employer = experience[0]?.company
   const bars: TimelineBar[] = []
   let row = 0
@@ -86,7 +85,7 @@ export function timeline(experience: Work['experience'], thisYear: number): Time
     }
     const earlier = job.company !== employer
     bars.push({
-      label: earlier ? job.company : job.role,
+      label: job.role,
       start,
       end,
       added: false,
