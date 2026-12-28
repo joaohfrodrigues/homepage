@@ -13,9 +13,7 @@ test.describe('Landing page', () => {
     await expect(page).toHaveURL('/house')
     await expect(page.locator('canvas')).toBeVisible()
   })
-})
 
-test.describe('Landing page extras', () => {
   test('the button sorts the shapes, and works from the keyboard', async ({ page }) => {
     await page.goto('/')
     const toggle = page.getByRole('checkbox', { name: 'Sort the data' })
@@ -32,6 +30,7 @@ test.describe('Landing page extras', () => {
     const text = await response.text()
     expect(text).toContain('# João Rodrigues')
     expect(text).toContain('Senior Data Engineer, Critical TechWorks')
+    expect(text).toContain('Write-up: https://joaohfrodrigues.com/writing/projects/acultura-te')
   })
 
   test('fits a phone without scrolling sideways', async ({ page }) => {
@@ -67,9 +66,7 @@ test.describe('Reader mode', () => {
 
   test('the same pages opened inside the house are windows over it', async ({ page }) => {
     await page.goto('/house')
-    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({
-      timeout: 15_000,
-    })
+    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Explore the house' }).click()
     await page.getByRole('link', { name: 'About & work' }).click()
     await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()

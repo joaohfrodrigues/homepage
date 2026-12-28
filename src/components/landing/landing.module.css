@@ -195,8 +195,9 @@
 /* Columns of cells */
 
 .columns {
+    --columns: 4;
     display: grid;
-    grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     border-top: 1px solid var(--line);
     overflow: hidden;
 }
@@ -215,8 +216,9 @@
 /* Experience */
 
 .timeline {
+    --row-height: 48px;
     position: relative;
-    height: calc(var(--rows) * 48px + 64px);
+    height: calc(var(--rows) * var(--row-height) + 64px);
     border-top: 1px solid var(--line);
 }
 
@@ -238,6 +240,7 @@
 }
 
 .bar {
+    top: calc(44px + var(--row) * var(--row-height));
     display: flex;
     align-items: center;
     height: 40px;
@@ -272,7 +275,7 @@
 }
 
 .columns.jobs {
-    --columns: 3 !important;
+    --columns: 3;
 }
 
 /* The list reads newest first; beside the timeline it runs left to right in time. */
@@ -335,6 +338,10 @@
 .lead .wideTitle {
     font-size: clamp(2.125rem, 4vw, 3.375rem);
     line-height: 1;
+}
+
+.columns.otherProjects {
+    --columns: 2;
 }
 
 .project {
@@ -436,7 +443,7 @@
     }
 
     .columns {
-        --columns: 2 !important;
+        --columns: 2;
     }
 }
 
@@ -446,7 +453,7 @@
     }
 
     .columns.jobs {
-        --columns: 1 !important;
+        --columns: 1;
     }
 
     .job {
@@ -474,7 +481,7 @@
     }
 
     .columns:not(.facts) {
-        --columns: 1 !important;
+        --columns: 1;
     }
 
     .columns:not(.facts) > * + * {

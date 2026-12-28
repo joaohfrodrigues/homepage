@@ -56,4 +56,14 @@ describe('Work history', () => {
     expect(timeline(EXPERIENCE, 2026).bars[0].end).toBeCloseTo(2021 + 4 / 12)
     expect(timeline([job('Analyst', 'BNP Paribas', '2019 – 2021')], 2026).bars[0].end).toBe(2022)
   })
+
+  test('reads a period typed with a plain hyphen', () => {
+    const [bar] = timeline([job('Analyst', 'BNP Paribas', 'May 2021 - now')], 2026).bars
+    expect(bar.start).toBeCloseTo(2021 + 4 / 12)
+    expect(bar.end).toBe(2027)
+  })
+
+  test('adds no row for an added role without a date', () => {
+    expect(timeline([job('Engineer', 'Critical TechWorks', '2021 – now', true, [added('Scrum Master', '')])], 2026).rows).toBe(1)
+  })
 })

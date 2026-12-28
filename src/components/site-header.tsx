@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AUTHOR_NAME } from '@/lib/site-config'
 
 const LINKS = [
   { href: '/#experience', label: 'Experience' },
@@ -15,7 +16,7 @@ export function SiteHeader() {
     <header className="border-b border-(--line) px-3.5 sm:px-10">
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between border-x border-(--line) px-4.5 py-2 sm:px-8 sm:py-3">
         <Link href="/" className={`${LINK} text-lg font-bold`}>
-          João Rodrigues
+          {AUTHOR_NAME}
         </Link>
         <nav aria-label="Site" className="flex flex-wrap gap-x-3.5 sm:gap-x-7 sm:text-lg">
           {LINKS.map(({ href, label }) => (

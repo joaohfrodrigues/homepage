@@ -193,11 +193,7 @@ function Experience({ work }: { work: Work }) {
                 current && styles.currentBar,
                 added && styles.addedBar,
               )}
-              style={{
-                left: across(start - years[0]),
-                width: across(end - start),
-                top: 44 + row * 48,
-              }}
+              style={{ left: across(start - years[0]), width: across(end - start), '--row': row } as React.CSSProperties}
             >
               {added ? `+ ${label}` : label}
             </span>
@@ -267,7 +263,7 @@ function Projects({ projects }: { projects: Work['projects'] }) {
             <ProjectLinks project={lead} />
           </div>
         </article>
-        <div className={styles.columns} style={{ '--columns': 2 } as React.CSSProperties}>
+        <div className={cn(styles.columns, styles.otherProjects)}>
           {others.map((project) => (
             <article key={project.title} className={cn(styles.cell, styles.project)}>
               <div className={styles.shot}>

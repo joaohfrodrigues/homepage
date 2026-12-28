@@ -24,7 +24,13 @@ export async function GET() {
         ...addedRoles.map((added) => `  - Also ${added.role}, ${added.period}: ${added.outcome}`),
       ]) ?? [],
     ),
-    ...section('Projects', work?.projects.map(({ title, href, siteUrl, blurb }) => `- [${title}](${siteUrl || url(href)}): ${blurb}`) ?? []),
+    ...section(
+      'Projects',
+      work?.projects.map(({ title, href, siteUrl, blurb }) => {
+        const writeUp = siteUrl ? ` Write-up: ${url(href)}` : ''
+        return `- [${title}](${siteUrl || url(href)}): ${blurb}${writeUp}`
+      }) ?? [],
+    ),
     ...section('Skills', work?.stack.map(({ group, items }) => `- ${group}: ${items.join(', ')}`) ?? []),
     ...section('Education', work?.education.map(({ degree, school, period }) => `- ${degree}, ${school}, ${period}`) ?? []),
     ...section('Certifications', work?.certifications.map((certification) => `- ${certification}`) ?? []),

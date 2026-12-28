@@ -41,7 +41,9 @@ export async function getWork(): Promise<Work | null> {
   return {
     ...work,
     cvUrl: hasFile(work.cvUrl) ? work.cvUrl : '',
-    experience: work.experience.filter((job) => job.role),
+    experience: work.experience
+      .filter((job) => job.role)
+      .map((job) => ({ ...job, addedRoles: job.addedRoles.filter((added) => added.role) })),
     stack: work.stack
       .map(({ group, items }) => ({
         group,
