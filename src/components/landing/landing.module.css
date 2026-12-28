@@ -1,0 +1,570 @@
+/* The landing page: cells on a visible grid whose lines run to the page's edges. */
+
+.page {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+.page p,
+.page h3 {
+    text-wrap: pretty;
+}
+
+.band {
+    border-bottom: 1px solid var(--line);
+    padding: 0 40px;
+    scroll-margin-top: 1rem;
+}
+
+.inner {
+    position: relative;
+    max-width: 1360px;
+    margin: 0 auto;
+    border: solid var(--line);
+    border-width: 0 1px;
+}
+
+.page .sectionTitle,
+.claim,
+.wideTitle {
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.page .sectionTitle {
+    font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+    line-height: 1;
+    padding: 56px 32px 36px;
+}
+
+.itemTitle {
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.claim {
+    font-size: clamp(1.625rem, 2.9vw, 2.5rem);
+    line-height: 1.1;
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 28px 32px 36px;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.primary {
+    background: var(--link);
+    color: #fff;
+    box-shadow: none;
+}
+
+.button:hover {
+    background: var(--ink);
+    color: #fff;
+}
+
+/* Name */
+
+.hero {
+    padding: 44px 0 52px;
+    background:
+        linear-gradient(var(--line), var(--line)) 25% 0 / 1px 100% no-repeat,
+        linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+}
+
+.page .name {
+    font-size: min(14.2vw, 12.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    padding-left: 24px;
+}
+
+.name span {
+    display: block;
+}
+
+.hero .claim {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 50%;
+    padding: 56px 32px 0;
+}
+
+/* Sorter */
+
+.intro {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+}
+
+.introText {
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.sorter {
+    position: relative;
+    background: var(--link);
+    padding: 36px 36px 88px;
+}
+
+.tiles {
+    position: relative;
+    aspect-ratio: 14 / 6;
+}
+
+.tiles span {
+    position: absolute;
+    padding: 0.7%;
+    transform: var(--mixed);
+    transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.sortToggle {
+    position: absolute;
+    left: 36px;
+    bottom: 24px;
+    width: 46px;
+    height: 46px;
+    opacity: 0;
+}
+
+.sorter label {
+    position: absolute;
+    left: 36px;
+    bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 20px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sortToggle:checked ~ .tiles span {
+    transform: none;
+}
+
+.whenSorted,
+.sortToggle:checked ~ label .whenMixed {
+    display: none;
+}
+
+.sortToggle:checked ~ label .whenSorted {
+    display: inline;
+}
+
+.sortToggle:focus-visible ~ label {
+    outline: 3px solid #ffc72e;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tiles span {
+        transition: none;
+    }
+}
+
+/* Columns of cells */
+
+.columns {
+    --columns: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+}
+
+/* Every cell draws its left line; the first in each row hides it under the frame's. */
+.columns > * {
+    margin-left: -1px;
+    border-left: 1px solid var(--line);
+}
+
+.picture {
+    display: block;
+    padding: 8px 0 16px;
+}
+
+/* Experience */
+
+.timeline {
+    --row-height: 48px;
+    position: relative;
+    height: calc(var(--rows) * var(--row-height) + 64px);
+    border-top: 1px solid var(--line);
+}
+
+.timeline > * {
+    position: absolute;
+}
+
+.year {
+    top: 0;
+    bottom: 0;
+    padding: 10px;
+    border-left: 1px solid var(--line);
+    color: var(--quiet);
+    font-size: 1rem;
+}
+
+.year:first-child {
+    border-left: 0;
+}
+
+.bar {
+    top: calc(44px + var(--row) * var(--row-height));
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    background: #ffc72e;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* The shortest bar: its label takes two lines when the window is narrow. */
+.earlierBar {
+    padding-right: 2px;
+    background: #a9c1f5;
+    line-height: 1.15;
+    white-space: normal;
+}
+
+.currentBar {
+    background: var(--link);
+    color: #fff;
+}
+
+.addedBar {
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--link);
+}
+
+.when {
+    color: var(--quiet);
+    font-size: 1rem;
+}
+
+.columns.jobs {
+    --columns: 3;
+}
+
+/* The list reads newest first; beside the timeline it runs left to right in time. */
+.job {
+    order: var(--order);
+}
+
+.addedRoles {
+    display: grid;
+    gap: 20px;
+    margin-top: 8px;
+}
+
+.addedRoles h4 {
+    font-weight: 700;
+}
+
+.facts {
+    background: #fff;
+}
+
+.facts > * {
+    padding: 22px 32px 26px;
+}
+
+.facts dd {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.more {
+    display: flex;
+    border-top: 1px solid var(--line);
+    padding: 24px 32px;
+}
+
+/* Projects */
+
+.lead {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+.leadPicture {
+    display: grid;
+    align-items: center;
+    padding: 36px;
+    background: var(--ink);
+}
+
+.lead .cell {
+    justify-content: center;
+    gap: 20px;
+    padding: 36px 40px;
+}
+
+.lead .wideTitle {
+    font-size: clamp(2.125rem, 4vw, 3.375rem);
+    line-height: 1;
+}
+
+.columns.otherProjects {
+    --columns: 2;
+}
+
+.project {
+    gap: 16px;
+    padding-bottom: 44px;
+}
+
+.project .wideTitle {
+    font-size: 1.875rem;
+    line-height: 1.1;
+    margin-top: 8px;
+}
+
+.shot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    padding: 8%;
+    background: var(--link);
+}
+
+/* The living room, cropped out of the share image so there is one picture of the house to keep up to date. */
+.houseShot {
+    position: absolute;
+    left: -37.5%;
+    top: 0;
+    width: 237%;
+    max-width: none;
+    image-rendering: pixelated;
+}
+
+/* Photography */
+
+.photography {
+    height: 560px;
+    background:
+        linear-gradient(var(--line), var(--line)) 25% 0 / 1px 100% no-repeat,
+        linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat,
+        linear-gradient(var(--line), var(--line)) 75% 0 / 1px 100% no-repeat;
+}
+
+.photography img {
+    position: absolute;
+    object-fit: cover;
+}
+
+.largePhoto {
+    left: 50%;
+    top: 0;
+    width: 50%;
+    height: 400px;
+}
+
+.smallPhoto {
+    left: 25%;
+    bottom: 0;
+    width: 25%;
+    height: 210px;
+}
+
+.photographyText {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 50%;
+    padding: 0 32px;
+}
+
+.photographyText .sectionTitle {
+    padding: 56px 0 0;
+}
+
+.photographyText p {
+    align-self: flex-start;
+    background: var(--paper);
+}
+
+/* Contact */
+
+.contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 72px 32px;
+}
+
+.end {
+    height: 56px;
+}
+
+@media (max-width: 1100px) {
+    .intro,
+    .lead {
+        grid-template-columns: 1fr;
+    }
+
+    .columns {
+        --columns: 2;
+    }
+}
+
+@media (max-width: 900px) {
+    .timeline {
+        display: none;
+    }
+
+    .columns.jobs {
+        --columns: 1;
+    }
+
+    .job {
+        order: 0;
+    }
+
+    .jobs > * + * {
+        border-top: 1px solid var(--line);
+    }
+
+    .hero .claim {
+        position: static;
+        width: auto;
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 720px) {
+    .page {
+        font-size: 1.0625rem;
+    }
+
+    .band {
+        padding: 0 14px;
+    }
+
+    .columns:not(.facts) {
+        --columns: 1;
+    }
+
+    .columns:not(.facts) > * + * {
+        border-top: 1px solid var(--line);
+    }
+
+    .cell,
+    .lead .cell {
+        padding: 24px 18px 32px;
+    }
+
+    .facts > *,
+    .more {
+        padding: 18px;
+    }
+
+    .page .sectionTitle {
+        padding: 44px 18px 26px;
+    }
+
+    .hero {
+        padding: 28px 0 32px;
+        background: none;
+    }
+
+    .page .name {
+        font-size: 14.4vw;
+        padding-left: 12px;
+    }
+
+    .hero .claim {
+        padding: 28px 18px 0;
+    }
+
+    .sorter {
+        padding: 20px 18px 84px;
+    }
+
+    .sorter label,
+    .sortToggle {
+        left: 18px;
+        bottom: 20px;
+    }
+
+    .tiles span {
+        padding: 0.4%;
+    }
+
+    .picture {
+        max-width: 260px;
+    }
+
+    .leadPicture {
+        padding: 18px;
+    }
+
+    .photography {
+        height: auto;
+        background: none;
+    }
+
+    .photography img {
+        position: static;
+        width: 100%;
+        height: 240px;
+    }
+
+    .photography .smallPhoto {
+        width: 50%;
+        height: 130px;
+        margin-left: 50%;
+    }
+
+    .photographyText {
+        width: auto;
+        padding: 0 18px 28px;
+    }
+
+    .photographyText .sectionTitle {
+        padding: 36px 0 0;
+    }
+
+    .contact {
+        padding: 44px 18px;
+    }
+}

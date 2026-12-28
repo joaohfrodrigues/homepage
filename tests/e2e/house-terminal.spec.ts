@@ -73,7 +73,7 @@ test.describe('The workstation terminal', () => {
 
   test('three secrets earn the Root access sticker, and sudo is noted in the guestbook', async ({ page }) => {
     const panel = await openTerminal(page)
-    for (const command of ['sudo ls', 'sudo ls', 'sudo ls', 'cat cat', 'ping tejo']) {
+    for (const command of ['sudo ls', 'sudo ls', 'sudo ls', 'cat zeno', 'ping tejo']) {
       await page.keyboard.type(command)
       await page.keyboard.press('Enter')
     }

@@ -3,15 +3,40 @@ import { test, expect } from './fixtures'
 test.describe('Landing page', () => {
   test('shows the work without the game, and leads into the house', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Data Engineer')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('João Rodrigues')
+    await expect(page.getByRole('heading', { name: 'Senior Data Engineer' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Latest writing' })).toBeVisible()
     // The game only boots inside the house.
     await expect(page.locator('canvas')).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Enter the house' }).first().click()
+    await page.getByRole('link', { name: 'Play the game' }).click()
     await expect(page).toHaveURL('/house')
     await expect(page.locator('canvas')).toBeVisible()
+  })
+
+  test('the button sorts the shapes, and works from the keyboard', async ({ page }) => {
+    await page.goto('/')
+    const toggle = page.getByRole('checkbox', { name: 'Sort the data' })
+    await toggle.focus()
+    await page.keyboard.press('Space')
+    await expect(page.getByRole('checkbox', { name: 'Mix it up again' })).toBeChecked()
+  })
+
+  test('is also there as plain text', async ({ page, request }) => {
+    await page.goto('/')
+    await expect(page.locator('link[rel="alternate"][type="text/plain"]')).toHaveAttribute('href', /\/llms\.txt$/)
+    const response = await request.get('/llms.txt')
+    expect(response.headers()['content-type']).toContain('text/plain')
+    const text = await response.text()
+    expect(text).toContain('# João Rodrigues')
+    expect(text).toContain('Senior Data Engineer, Critical TechWorks')
+    expect(text).toContain('Write-up: https://joaohfrodrigues.com/writing/projects/acultura-te')
+  })
+
+  test('fits a phone without scrolling sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto('/')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 })
 
@@ -23,9 +48,9 @@ test.describe('Reader mode', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Part 1')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('canvas')).toHaveCount(0)
-    await page.getByRole('link', { name: 'Enter the house' }).click()
-    await expect(page).toHaveURL('/house')
-    await expect(page.locator('canvas')).toBeVisible()
+    await page.getByRole('link', { name: 'Projects', exact: true }).click()
+    await expect(page).toHaveURL('/#projects')
+    await expect(page.getByRole('heading', { name: 'Acultura-te', exact: true })).toBeInViewport()
   })
 
   test('the photo gallery is a plain page too, and a collection leads back to it', async ({ page }) => {

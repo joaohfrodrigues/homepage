@@ -122,7 +122,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onClose }: P
   return (
     <PanelWindow
       eyebrow="Bedroom · Wardrobe"
-      title={who === 'host' ? 'Dress the host' : 'Change outfit'}
+      title={who === 'host' ? 'Dress João' : 'Change outfit'}
       width="narrow"
       onClose={onClose}
     >
@@ -138,7 +138,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onClose }: P
                   setSaved(null)
                 }}
               >
-                {name === 'guest' ? 'You' : 'Host'}
+                {name === 'guest' ? 'You' : 'João'}
               </StyleButton>
             ))}
           </div>
@@ -151,7 +151,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onClose }: P
             height={CHAR_H}
             className="h-[128px] w-[256px]"
             style={{ imageRendering: 'pixelated' }}
-            aria-label={who === 'host' ? 'Preview of the host’s outfit' : 'Preview of your outfit'}
+            aria-label={who === 'host' ? 'Preview of João’s outfit' : 'Preview of your outfit'}
             role="img"
           />
         </div>
@@ -239,9 +239,9 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onClose }: P
           </div>
           <p className="mt-2 text-xs text-[#6d6359]" aria-live="polite">
             {saved === who
-              ? `Saved. This is ${who === 'host' ? 'the host’s' : 'your'} usual in this browser now.`
+              ? `Saved. This is ${who === 'host' ? 'João’s' : 'your'} usual in this browser now.`
               : who === 'host'
-                ? 'The host keeps this look until you leave, unless you set it as his default here.'
+                ? 'João keeps this look until you leave, unless you set it as his default here.'
                 : null}
           </p>
         </div>

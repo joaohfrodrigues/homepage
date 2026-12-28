@@ -34,7 +34,7 @@ export function AlbumCard({ collection, badge, showCount = true, priority = fals
         )}
       </div>
       <div>
-        <p className="font-pixel leading-tight text-[#2a2233] group-hover:text-[#8e2a20]">{collection.title}</p>
+        <p className="font-pixel leading-tight text-[#2a2233] group-hover:text-(--link)">{collection.title}</p>
         {showCount && (
           <p className="font-pixel text-xs uppercase tracking-widest text-[#6d6359]">
             {collection.totalPhotos} photos

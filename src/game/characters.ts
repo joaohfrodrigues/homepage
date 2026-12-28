@@ -43,7 +43,8 @@ export const OPTIONAL_PARTS: PartName[] = ['hat', 'face']
 export type Outfit = Record<PartName, string | null>
 
 export const LOOKS: Record<CharacterName, Outfit> = {
-  host: { skin: 'Body_07', hair: 'Hairstyle_08_05', outfit: 'Outfit_13_01', face: 'Accessory_12_Mustache_04', hat: null },
+  // João: grey cap, dark beard and a teal shirt.
+  host: { skin: 'Body_02', hair: 'Hairstyle_01_04', outfit: 'Outfit_17_01', face: 'Accessory_13_Beard_01', hat: 'Accessory_04_Snapback_04' },
   guest: { skin: 'Body_03', hair: 'Hairstyle_08_02', outfit: 'Outfit_04_01', face: null, hat: 'Accessory_04_Snapback_01' },
 }
 export const DEFAULT_OUTFIT: Outfit = LOOKS.guest

@@ -1,6 +1,7 @@
 import 'server-only'
 import { getAllCollections } from './photos'
 import { getWork } from './work'
+import { HOUSE_PATH } from './site-config'
 import { getPublishedArticles } from './articles'
 import { getProjects } from './projects'
 import type { WorkstationInfo } from '@/components/house/terminal-session'
@@ -16,8 +17,8 @@ export async function getHouseData(): Promise<HouseData> {
   const page = ({ slug, title }: { slug: string; title: string }) => ({ slug, title })
   return {
     workstation: work && {
-      // "This site" lists as this-site/, like a folder.
-      projects: work.projects.map(({ title, href }) => ({ name: title.toLowerCase().replace(/\s+/g, '-'), href })),
+      // The visitor is already in the house. "Home Server" lists as home-server/, like a folder.
+      projects: work.projects.filter(({ href }) => href !== HOUSE_PATH).map(({ title, href }) => ({ name: title.toLowerCase().replace(/\s+/g, '-'), href })),
       writing: {
         projects: projects.map((project) => ({
           ...page(project),

@@ -8,7 +8,8 @@ a plain HTML version for screen readers, crawlers and visitors without JavaScrip
 
 Writing (`/writing/**`), photography (`/photography/**`) and About (`/about`) have one source each
 but two looks. Reached from outside the house (the landing page, a shared link, a search result),
-they show as plain pages under the site header, and the game doesn't load. Opened from inside the
+they show as plain pages under the site header, and the game doesn't load. The `.site` class in
+`globals.css` swaps the pixel font, buttons and accent for the plain look. Opened from inside the
 house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks the look, and `isReaderPath`
 lists the pages. Once a visitor enters the house, every page opens over it for the rest of the
 visit.
@@ -30,7 +31,7 @@ A first visit opens a welcome card. It's skipped on deep links and remembered on
 | Room | What's there |
 | --- | --- |
 | Entrance hall | The guestbook, the post (leads to About) |
-| Living room | The host, the cat, and a record player with a synthesised lo-fi loop |
+| Living room | João, Zeno the cat, and a record player with a synthesised lo-fi loop |
 | Kitchen | Bica machine, and beer in the fridge |
 | Corridor | Trophy poster: leaderboards and the Hall of Fame |
 | Study | Workstation terminal (leads to About & work), camera (photography), bookshelves (writing) |
@@ -44,9 +45,9 @@ writing, photography and work, and Pi commands such as `docker ps` link the home
 article they come from. `help` doesn't list everything; finding three secret commands earns a
 sticker.
 
-The host and the cat are made-up characters: keep personal details about the site's owner out of the
-house, whose only link to them is the About page. The host gives a welcome on the first chat, then
-one tip per chat about something the visitor hasn't found yet (`hostTips` in `dialogues.ts`).
+João and Zeno, his cat, are characters here (`host` and `cat` in the code). Keep other personal
+details out of the house: it links to the About page for the rest. João gives a welcome on the first
+chat, then one tip per chat about something the visitor hasn't found yet (`hostTips` in `dialogues.ts`).
 
 ## Progress
 

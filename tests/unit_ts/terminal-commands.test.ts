@@ -104,7 +104,7 @@ describe('Secrets', () => {
 
   test('each egg is found once its command is typed', () => {
     expect(run('sudo make me a bica')).toMatchObject({ egg: 'bica', sound: 'steam' })
-    expect(run('cat cat')).toMatchObject({ egg: 'cat', sound: 'meow' })
+    expect(run('cat zeno')).toMatchObject({ egg: 'zeno', sound: 'meow' })
     expect(run('rm -rf /').egg).toBe('rm')
     expect(run('cat .plan').egg).toBe('plan')
     expect(run('ping tejo').egg).toBe('lisbon')

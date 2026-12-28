@@ -1,31 +1,45 @@
 import type { Work } from './work'
 
 /*
- * João's jobs read as stays at a company, not a list of roles: several roles
- * at one place are one stay, with its own start date. Kept apart from
- * `work.ts` (which reads the filesystem) so the house can use it client-side.
+ * Reading the Work content's periods ("May 2021 – now") as stays at a company
+ * and as bars on a timeline.
  */
+
+type Job = Work['experience'][number]
 
 /** Roles held in a row at one company, newest first, with the whole stay's period. */
 export interface Employer {
   company: string
   /** From the first role's start to the latest role's end, e.g. "May 2021 – now". */
   period: string
-  roles: Work['experience']
+  roles: Job[]
 }
 
-/** The current job, with when João joined the company as well as when he took this role. */
-export interface CurrentRole {
-  role: string
-  company: string
-  /** e.g. "May 2021". */
-  joined: string
-  /** e.g. "Jul 2025"; the same as `joined` when it's the only role there. */
-  roleSince: string
+/** One bar: `start` and `end` in years, so May 2021 is 2021.33. */
+export interface TimelineBar {
+  label: string
+  start: number
+  end: number
+  /** An added role, drawn in the last row: it can outlast the job it came with. */
+  added: boolean
+  /** A job at a previous company. */
+  earlier: boolean
+  current: boolean
+  row: number
 }
 
-const periodStart = (period: string) => period.split('–')[0].trim()
-const periodEnd = (period: string) => (period.split('–')[1] ?? period).trim()
+export interface Timeline {
+  years: number[]
+  bars: TimelineBar[]
+  rows: number
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** Either dash separates the dates, since a keyboard only has the short one. */
+const periodDates = (period: string) => period.split(/[–-]/).map((date) => date.trim())
+const periodStart = (period: string) => periodDates(period)[0]
+const periodEnd = (period: string) => periodDates(period)[1] ?? periodStart(period)
 
 /**
  * Groups consecutive roles at the same company (the Work content lists them
@@ -44,20 +58,45 @@ export function employers(experience: Work['experience']): Employer[] {
   }))
 }
 
-export function currentRole(experience: Work['experience']): CurrentRole | null {
-  const employer = employers(experience).find((group) => group.roles[0].current)
-  if (!employer) return null
-  const [now] = employer.roles
-  return {
-    role: now.role,
-    company: now.company,
-    joined: periodStart(employer.roles.at(-1)!.period),
-    roleSince: periodStart(now.period),
-  }
+/** "May 2021" as 2021.33; null when it has no year, like "now". */
+function toYears(date: string): number | null {
+  const year = date.match(/\d{4}/)
+  if (!year) return null
+  const month = MONTHS.findIndex((name) => date.startsWith(name))
+  return Number(year[0]) + Math.max(month, 0) / 12
 }
 
-/** The current job in a sentence: "X at Y since May 2021, in this role since Jul 2025". */
-export function describeCurrentRole({ role, company, joined, roleSince }: CurrentRole): string {
-  const at = `${role} at ${company} since ${joined}`
-  return roleSince === joined ? at : `${at}, in this role since ${roleSince}`
+const hasMonth = (date: string) => MONTHS.some((name) => date.startsWith(name))
+
+/** The jobs as bars, oldest first, one row each, with every added role sharing the last row. */
+export function timeline(experience: Work['experience'], thisYear: number): Timeline {
+  const endOfTime = thisYear + 1
+  const oldestFirst = [...experience].reverse()
+  const employer = experience[0]?.company
+  const bars: TimelineBar[] = []
+  let row = 0
+  oldestFirst.forEach((job, i) => {
+    const start = toYears(periodStart(job.period))
+    if (start === null) return
+    const endDate = periodEnd(job.period)
+    let end = toYears(endDate) ?? endOfTime
+    // An end with no month runs up to the next job, when that starts the same year.
+    if (!hasMonth(endDate) && end < endOfTime) {
+      const next = oldestFirst[i + 1] && toYears(periodStart(oldestFirst[i + 1].period))
+      end = next && Math.floor(next) === end ? next : end + 1
+    }
+    bars.push({ label: job.role, start, end, added: false, earlier: job.company !== employer, current: job.current, row: row++ })
+  })
+  const addedBars = oldestFirst
+    .flatMap((job) => job.addedRoles)
+    .flatMap(({ role, period }): TimelineBar[] => {
+      const start = toYears(periodStart(period))
+      if (start === null) return []
+      const end = toYears(periodEnd(period)) ?? endOfTime
+      return [{ label: role, start, end, added: true, earlier: false, current: false, row }]
+    })
+  if (addedBars.length > 0) row++
+  bars.push(...addedBars)
+  const firstYear = Math.floor(Math.min(thisYear, ...bars.map(({ start }) => start)))
+  return { years: Array.from({ length: endOfTime - firstYear }, (_, i) => firstYear + i), bars, rows: row }
 }

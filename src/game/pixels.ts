@@ -584,7 +584,7 @@ export function drawFocusArrow(ctx: Ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// The cat
+// Zeno, the tuxedo cat
 
 /** The cat faces down, up or side-on; the game flips side frames to face left. */
 export type Facing = 'down' | 'up' | 'side'
@@ -593,9 +593,9 @@ export const FACINGS: Facing[] = ['down', 'up', 'side']
 export const CAT_FRAMES = ['down-idle', 'down-a', 'down-b', 'up-idle', 'up-a', 'up-b', 'side-idle', 'side-a', 'side-b', 'sit'] as const
 export type CatFrame = (typeof CAT_FRAMES)[number]
 
-const CAT = { coat: '#b8652e', sheen: '#d98a4a', white: '#f4f1ea', eye: '#b7d35a', nose: '#e8a0a8' }
+const CAT = { coat: '#1f1d24', sheen: '#3a3742', white: '#f4f1ea', eye: '#b7d35a', nose: '#e8a0a8' }
 
-/** One 16x16 frame of the cat: ginger coat, white bib, muzzle and socks. Side frames face right. */
+/** One 16x16 frame of Zeno: black coat, white bib, muzzle and socks. Side frames face right. */
 export function drawCat(ctx: Ctx, ox: number, oy: number, frame: CatFrame, costume?: 'witch') {
   const r = (x: number, y: number, w: number, h: number, color: string) => rect(ctx, ox + x, oy + y, w, h, color)
   const [facing, step] = frame === 'sit' ? ['sit', 'idle'] : frame.split('-')

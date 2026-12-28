@@ -11,8 +11,8 @@ export function WelcomeCard({ onClose }: { onClose: () => void }) {
   return (
     <PanelWindow eyebrow="Welcome" title="Welcome to the house" width="narrow" onClose={onClose}>
       <p className="text-sm leading-relaxed">
-        A small game set in a Lisbon flat, drawn tile by tile. Walk around and try things: pull a coffee, play a record,
-        change your outfit. A few secrets are left for you to find.
+        A small game set in a Lisbon flat, drawn tile by tile. João and his cat, Zeno, are home. Walk around and try
+        things: pull a coffee, play a record, change your outfit. A few secrets are left for you to find.
       </p>
       <div className="mt-5 grid gap-3">
         <button

@@ -14,7 +14,7 @@ export type FsNode =
   | { kind: 'file'; name: string; href?: string; download?: boolean; text?: string; hidden?: boolean }
 
 /** Secrets the shell keeps; finding a few earns the Root access sticker. */
-export type TerminalEgg = 'sudo' | 'bica' | 'cat' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
+export type TerminalEgg = 'sudo' | 'bica' | 'zeno' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
 
 export type TerminalSound = 'bell' | 'meow' | 'steam'
 
@@ -85,7 +85,7 @@ const FORTUNES = [
   'It works on my Pi.',
   'Lisbon has seven hills, and every one of them is uphill.',
   'The best time to back up your photos was yesterday. The second best is before the SSD fills up.',
-  'The cat has read your code. The cat is not impressed.',
+  'Zeno has read your code. Zeno is not impressed.',
   'Saudade (n.): missing something you never had, like a passing test suite.',
   'If at first you don’t succeed, call it version 1.0.',
 ]
@@ -158,7 +158,7 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
           '- [x] teach the coffee machine to pour a perfect bica',
           '- [x] hide something in the wardrobe for people who know the old ways',
           '- [ ] fix the bathroom door (it just needs a shoulder)',
-          '- [ ] stop the cat walking across the keyboard',
+          '- [ ] stop Zeno walking across the keyboard',
         ].join('\n'),
       },
     ],
@@ -234,7 +234,7 @@ const WEATHER: Record<Weather, string> = {
   storm: 'Lisbon: ⚡ storm. The trams have given up for now.',
 }
 
-const CAT_ART = [' /\\_/\\', '( o.o )  meow.', ' > ^ <', '', 'The cat, who is in the living room, not in this computer.']
+const ZENO = [' /\\_/\\', '( o.o )  meow.', ' > ^ <', '', 'Zeno, who is in the living room, not in this computer.']
 
 /** The Pi's own commands, from the home server series; null if `command` isn't one. */
 function piCommand(command: string, args: string[], now: Date): TerminalOutput[] | null {
@@ -320,7 +320,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
     case 'pwd':
       return done([text(['/home/guest', ...state.cwd].join('/'))])
     case 'cat': {
-      if (args[0] === 'cat') return done([text(...CAT_ART)], { egg: 'cat', sound: 'meow' })
+      if (args[0] === 'zeno') return done([text(...ZENO)], { egg: 'zeno', sound: 'meow' })
       const found = shellFile(args[0], 'cat')
       if (typeof found === 'string') return done([text(found)], { sound: 'bell' })
       const { node } = found
@@ -405,7 +405,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
               'removing ~/photography … done',
               'removing ~/writing … done',
               'removing ~/work … done',
-              'removing the cat … permission denied (he’s a cat)',
+              'removing Zeno … permission denied (he’s a cat)',
               '',
               'Just kidding. Nothing was removed, and the backups are on the Pi anyway.',
             ),
@@ -413,7 +413,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
           { egg: 'rm' },
         )
       }
-      return done([text('rm: this is the host’s computer. Please don’t.')], { sound: 'bell' })
+      return done([text('rm: this is João’s computer. Please don’t.')], { sound: 'bell' })
     case 'vim':
     case 'vi':
       return { state: { ...state, vim: true }, output: [text('~', '~', '~', `"${args[0] ?? '[No Name]'}" — you’re in vim now. Good luck.`)] }
@@ -433,7 +433,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
     case 'date':
       return done([text(ctx.now.toString())])
     case 'pet':
-      if (args[0] === 'cat') return done([text('The cat is in the living room. He’d rather you came in person.')])
+      if (args[0] === 'zeno') return done([text('Zeno is in the living room. He’d rather you came in person.')])
       break
   }
 

@@ -18,7 +18,7 @@ export function buildMissionDialogue(key: MissionDialogueKey, stats: VisitorStat
     const mission = getMission(key.slice('mission-hint:'.length) as MissionId)
     const step = currentStep(stats, mission)
     return {
-      speaker: 'Host',
+      speaker: 'João',
       lines: [step ? step.hint : 'All sorted, thanks to you!'],
       choices: [{ label: 'Thanks!', kind: 'close' }],
     }

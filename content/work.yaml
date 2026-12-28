@@ -1,51 +1,63 @@
-headline: Senior Data Engineer & Product Owner · Lisbon
+headline: Senior Data Engineer · Lisbon
+claim: I build data products and lead the teams behind them.
 summary: >-
-  I'm a senior data engineer and technical lead with 5+ years delivering
-  cloud-native data pipelines in regulated banking and the automotive industry.
-  At Critical TechWorks (BMW Group) I helped grow our product from one team to
-  three, led technical hiring, and now own its roadmap as Product Owner. Outside
-  work I keep building: an AI-native cultural events platform, a self-hosted
-  home server, and this site.
+  I’m a Senior Data Engineer at Critical TechWorks (BMW Group) in Lisbon, and
+  Product Owner for my team. Thinking about data since 2019.
 availability: ''
 cvUrl: ''
 email: ''
+strengths:
+  - title: Data pipelines
+    text: >-
+      Building the ETL pipelines that feed data products, with Python, PySpark
+      and AWS.
+    picture: lakehouse
+  - title: Schema design
+    text: >-
+      Designing schemas that stay clear for the people and products using the
+      data.
+    picture: schema
+  - title: AI inside the pipeline
+    text: >-
+      Using language models as a pipeline step, to enrich and translate data.
+    picture: agents
+  - title: Teams that grow well
+    text: >-
+      Helping a product grow from one team to three, with technical interviews
+      and onboarding along the way.
+    picture: teams
 experience:
-  - role: Senior Data Engineer & Product Owner
-    company: Critical TechWorks · BMW Group
-    period: Jul 2025 – now
+  - role: Senior Data Engineer
+    company: Critical TechWorks (BMW Group)
+    period: May 2024 – now
     current: true
     outcome: >-
-      Lead product planning with BMW stakeholders, turning business requirements
-      into clear engineering deliverables and setting the architecture for new
-      API-first data surfaces. Mentor engineers on code quality and brought AI
-      agents into the team's daily work, automating technical documentation and
-      speeding up tech-debt fixes.
-  - role: Senior Data Engineer & Scrum Master
-    company: Critical TechWorks · BMW Group
-    period: May 2024 – Jul 2025
-    current: false
-    outcome: >-
-      Scaled the product from one to three cross-functional feature teams with
-      Large-Scale Scrum (LeSS). Led technical interviews for data engineering
-      hires, standardised onboarding, and taught internal Academy modules on
-      DevOps, CI/CD and GenAI.
+      Building data products on top of an AWS data platform, from schema design
+      to the pipelines behind them. Mentoring engineers and helping with
+      technical interviews.
+    addedRoles:
+      - role: Product Owner
+        period: Jul 2025 – now
+        outcome: Planning the roadmap with BMW stakeholders.
   - role: Data Engineer
-    company: Critical TechWorks · BMW Group
+    company: Critical TechWorks (BMW Group)
     period: May 2021 – May 2024
     current: false
     outcome: >-
-      Migrated decades of legacy data to an AWS streaming lakehouse (ECS, Glue,
-      Kinesis, Iceberg), reusing infrastructure through Terraform modules and
-      cutting costs significantly.
+      Moving legacy data to a streaming lakehouse on AWS, with pipelines built
+      on Kinesis, Glue and Apache Iceberg.
+    addedRoles:
+      - role: Scrum Master
+        period: Jan 2022 – Jul 2025
+        outcome: Helping the product grow from one team to three.
   - role: Data Engineer / Data Analyst
     company: BNP Paribas
-    period: 2019 – 2021
+    period: Nov 2019 – 2021
     current: false
     outcome: >-
-      Built ETL pipelines in a strictly regulated banking environment, in full
-      compliance with the European Banking Authority's stress-testing
-      frameworks. Processed large risk datasets with PySpark and Hive, and built
-      automated dashboards that put compliance KPIs in front of executives.
+      Building pipelines for European stress-testing rules, and dashboards for
+      compliance reporting.
+    addedRoles: []
 stack:
   - group: Data
     items: Python, SQL, PySpark, Apache Iceberg, Hive, PostgreSQL
@@ -58,25 +70,34 @@ stack:
   - group: Web
     items: TypeScript, Next.js, Supabase
 projects:
-  - title: acultura-te
+  - title: Acultura-te
     blurb: >-
-      A cultural feed and diary for the Lisbon area, built AI-native on free
-      hosting plans. A daily import turns listings from many sources into one
-      catalog with language models and embeddings, the home feed ranks events
-      in the browser, and a Telegram bot on a Raspberry Pi runs the back-office
-      with every change gated on human confirmation.
+      To know what’s on in Lisbon, you had to check many websites. Acultura-te
+      puts about 3,000 events in one place, updates them every morning and shows
+      each visitor the most relevant first. It runs by itself on free hosting
+      plans. Simple rules clean the listings, and a language model reads only
+      what the rules can’t.
+    picture: posters
     href: /writing/projects/acultura-te
-  - title: Home server
+    linkLabel: Read how it works
+    siteUrl: https://aculturate.pt
+  - title: Home Server
     blurb: >-
-      A Raspberry Pi 5 as media center, VPN gateway and secure tunnel, built to
-      set and forget, and shared as a short series.
+      A Raspberry Pi 5 that runs a dozen services at home, reachable from
+      anywhere without opening a port to the internet. It also starts
+      Acultura-te’s daily jobs on time.
+    picture: raspberry-pi
     href: /writing/projects/raspberry-pi
-  - title: This site
+    linkLabel: Read the setup guide
+    siteUrl: ''
+  - title: The House
     blurb: >-
-      A pixel-art Lisbon flat to walk around: Next.js and Phaser, hand-drawn sprites,
-      synthesised sound, a daily Python ETL from Unsplash, and shared scoreboards
-      on Redis.
-    href: /writing/how-this-site-works
+      A small pixel-art game that runs in the browser, built with Next.js and
+      Phaser. It has missions, sound made in code and shared leaderboards.
+    picture: house
+    href: /house
+    linkLabel: Play the game
+    siteUrl: ''
 education:
   - degree: M.Sc. Electrical and Computer Engineering
     school: Instituto Superior Técnico
