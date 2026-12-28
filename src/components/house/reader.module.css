@@ -1,0 +1,109 @@
+/* The (house) pages when read outside the house, on the landing page's grid (landing.module.css). */
+
+.header {
+    padding: 40px 32px 48px;
+}
+
+.trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    margin-bottom: 12px;
+    color: var(--quiet);
+}
+
+.trail a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--link);
+    font-weight: 600;
+    text-underline-offset: 4px;
+}
+
+.trail a:hover {
+    text-decoration: underline;
+}
+
+.title {
+    font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+    line-height: 0.95;
+    overflow-wrap: break-word;
+}
+
+.longTitle {
+    max-width: 22ch;
+    font-size: clamp(2rem, 4.4vw, 3.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.header .title {
+    letter-spacing: -0.035em;
+}
+
+.intro {
+    max-width: 38em;
+    margin-top: 24px;
+    font-size: 1.3125rem;
+    line-height: 1.45;
+}
+
+.body {
+    padding: 0 32px 56px;
+}
+
+/* An article: its facts in the first quarter of the grid, the text in the rest. */
+.article {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+}
+
+.facts {
+    padding: 44px 32px;
+}
+
+.text {
+    min-width: 0;
+    padding: 36px 48px 64px;
+    border-left: 1px solid var(--line);
+    background: #fff;
+}
+
+@media (max-width: 1100px) {
+    .article {
+        grid-template-columns: 1fr;
+    }
+
+    .facts {
+        padding-block: 20px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .text {
+        border-left: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .header {
+        padding: 20px 18px 32px;
+    }
+
+    .intro {
+        font-size: 1.1875rem;
+    }
+
+    .body {
+        padding: 0 18px 36px;
+    }
+
+    .facts {
+        padding-inline: 18px;
+    }
+
+    .text {
+        padding: 12px 18px 40px;
+    }
+}

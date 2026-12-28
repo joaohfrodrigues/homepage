@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { AUTHOR_NAME } from '@/lib/site-config'
 
-const LINKS = [
+export const SITE_LINKS = [
   { href: '/#experience', label: 'Experience' },
   { href: '/#projects', label: 'Projects' },
   { href: '/writing', label: 'Writing' },
@@ -19,7 +19,7 @@ export function SiteHeader() {
           {AUTHOR_NAME}
         </Link>
         <nav aria-label="Site" className="flex flex-wrap gap-x-3.5 sm:gap-x-7 sm:text-lg">
-          {LINKS.map(({ href, label }) => (
+          {SITE_LINKS.map(({ href, label }) => (
             <Link key={href} href={href} className={LINK}>
               {label}
             </Link>

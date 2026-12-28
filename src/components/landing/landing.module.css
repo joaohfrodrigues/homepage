@@ -143,7 +143,39 @@
     position: absolute;
     padding: 0.7%;
     transform: var(--mixed);
-    transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1);
+    transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) calc(var(--x) * 35ms);
+}
+
+/* Shapes pop in as the page opens, and the mixed ones drift until they're sorted. */
+.tiles svg {
+    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms)
+        backwards;
+}
+
+.tiles .drifting {
+    animation:
+        pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms) backwards,
+        drift calc(2.6s + var(--y) * 0.35s) ease-in-out calc(var(--x) * -0.7s) infinite alternate;
+}
+
+.sortToggle:checked ~ .tiles .drifting {
+    animation: none;
+}
+
+@keyframes pop {
+    from {
+        scale: 0;
+    }
+}
+
+@keyframes drift {
+    from {
+        translate: -8% 14%;
+    }
+
+    to {
+        translate: 8% -14%;
+    }
 }
 
 .sortToggle {
@@ -190,6 +222,16 @@
     .tiles span {
         transition: none;
     }
+
+    .tiles svg,
+    .tiles .drifting {
+        animation: none;
+    }
+
+    .scrollBar,
+    .toTop {
+        transition: none;
+    }
 }
 
 /* Columns of cells */
@@ -210,7 +252,16 @@
 
 .picture {
     display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
     padding: 8px 0 16px;
+}
+
+/* Each piece of a drawing grows from its own middle. */
+.page [data-animate='drawing'] svg * {
+    transform-box: fill-box;
+    transform-origin: center;
 }
 
 /* Experience */
@@ -436,6 +487,13 @@
     height: 56px;
 }
 
+/* Phones: a bar of links once the header is out of sight, and a button back to the top */
+
+.scrollBar,
+.toTop {
+    display: none;
+}
+
 @media (max-width: 1100px) {
     .intro,
     .lead {
@@ -534,6 +592,66 @@
         max-width: 260px;
     }
 
+    /* Clear of the bar when a link jumps here. */
+    .band {
+        scroll-margin-top: 48px;
+    }
+
+    .scrollBar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        padding: env(safe-area-inset-top) 20px 0;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        transform: translateY(-100%);
+        visibility: hidden;
+        transition:
+            transform 0.25s ease-out,
+            visibility 0.25s;
+    }
+
+    .scrollBar a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        border-block: 3px solid transparent;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .scrollBar a[aria-current] {
+        border-bottom-color: var(--link);
+        color: var(--link);
+    }
+
+    .toTop {
+        position: fixed;
+        right: 14px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        background: var(--ink);
+        color: #fff;
+        box-shadow: 0 0 0 2px var(--paper);
+        cursor: pointer;
+        transform: translateY(80px);
+        visibility: hidden;
+        transition:
+            transform 0.25s ease-out,
+            visibility 0.25s;
+    }
+
+    .shown {
+        transform: none;
+        visibility: visible;
+    }
+
     .leadPicture {
         padding: 18px;
     }
@@ -550,9 +668,7 @@
     }
 
     .photography .smallPhoto {
-        width: 50%;
-        height: 130px;
-        margin-left: 50%;
+        height: 180px;
     }
 
     .photographyText {

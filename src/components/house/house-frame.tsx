@@ -3,6 +3,9 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import type { HouseData } from '@/lib/house'
+import { Motion } from '@/components/landing/motion'
+import { ScrollControls } from '@/components/landing/scroll-controls'
+import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { HouseNavigationContext, ReaderModeContext } from './house-navigation'
 import { HouseShell } from './house-shell'
@@ -35,7 +38,11 @@ export function HouseFrame({ data, children }: { data: HouseData; children: Reac
       <HouseNavigationContext.Provider value={leaveTo}>
         <div className="site min-h-screen">
           <SiteHeader />
-          <main className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">{children}</main>
+          <ScrollControls />
+          {/* Each page has its own pictures to animate. */}
+          <Motion key={pathname} />
+          <main>{children}</main>
+          <SiteFooter />
         </div>
       </HouseNavigationContext.Provider>
     </ReaderModeContext.Provider>

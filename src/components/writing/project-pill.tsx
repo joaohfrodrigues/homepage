@@ -21,7 +21,7 @@ export function ProjectPill({ slug, title }: { slug: string; title: string }) {
   return (
     <Link
       href={`/writing/projects/${slug}`}
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium leading-none hover:opacity-80 transition-opacity ${PALETTE[paletteIndex(slug)]}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium leading-none hover:opacity-80 transition-opacity site:border-0 site:bg-transparent site:p-0 site:text-base site:font-semibold site:text-(--link) site:underline-offset-4 site:hover:underline ${PALETTE[paletteIndex(slug)]}`}
     >
       {title}
     </Link>

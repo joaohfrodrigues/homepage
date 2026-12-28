@@ -63,10 +63,12 @@ export function Sorter() {
                 width: `${100 / COLUMNS}%`,
                 height: `${100 / ROWS}%`,
                 '--mixed': mixed,
+                '--x': x,
+                '--y': y,
               } as React.CSSProperties
             }
           >
-            <svg viewBox="0 0 40 40">
+            <svg viewBox="0 0 40 40" className={mixed === 'none' ? undefined : styles.drifting}>
               <path d={shape.path} fill={shape.color} />
             </svg>
           </span>

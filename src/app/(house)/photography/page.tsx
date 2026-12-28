@@ -3,6 +3,7 @@ import { getPhotos, getAllCollections, computeAlbumBadges } from '@/lib/photos'
 import { GalleryClient } from '@/components/photography/gallery-client'
 import { AlbumCard } from '@/components/photography/album-card'
 import { HouseOverlay } from '@/components/house/house-overlay'
+import { PageSection } from '@/components/house/look'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 
 const description = 'Street and travel photography.'
@@ -26,24 +27,20 @@ export default async function PhotographyPage() {
   const badges = computeAlbumBadges(collections)
 
   return (
-    <HouseOverlay title="Photography">
-      <p className="text-[#6d6359]">{description}</p>
-
+    <HouseOverlay title="Photography" intro={<p className="text-(--quiet) site:text-(--ink)">{description}</p>}>
       {collections.length > 0 && (
-        <section className="mt-10" aria-label="Collections">
-          <h2 className="font-pixel mb-4 text-xl">Collections</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <PageSection title="Collections" flush>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 site:gap-0 site:overflow-hidden site:border-t site:border-(--line) site:sm:grid-cols-2 site:lg:grid-cols-5">
             {collections.map((col) => (
               <AlbumCard key={col.id} collection={col} badge={badges.get(col.id)} />
             ))}
           </div>
-        </section>
+        </PageSection>
       )}
 
-      <section className="mt-10" aria-label="All photos">
-        <h2 className="font-pixel mb-4 text-xl">All photos</h2>
+      <PageSection title="All photos">
         <GalleryClient initialPhotos={photos} initialHasMore={hasMore} />
-      </section>
+      </PageSection>
     </HouseOverlay>
   )
 }
