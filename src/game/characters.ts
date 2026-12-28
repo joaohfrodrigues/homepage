@@ -19,7 +19,7 @@ export const CHAR_HEADROOM = 6
 /** Frames per direction in each animation. */
 export const CHAR_FRAMES = 6
 
-export type CharacterName = 'joao' | 'guest'
+export type CharacterName = 'host' | 'guest'
 export type CharacterAnim = 'idle' | 'walk'
 export const CHARACTER_ANIMS: CharacterAnim[] = ['idle', 'walk']
 /** Directions in the order the pack's sheets lay them out. */
@@ -43,8 +43,7 @@ export const OPTIONAL_PARTS: PartName[] = ['hat', 'face']
 export type Outfit = Record<PartName, string | null>
 
 export const LOOKS: Record<CharacterName, Outfit> = {
-  // Grey cap, dark beard and a teal shirt, as in the About photo.
-  joao: { skin: 'Body_02', hair: 'Hairstyle_01_04', outfit: 'Outfit_17_01', face: 'Accessory_13_Beard_01', hat: 'Accessory_04_Snapback_04' },
+  host: { skin: 'Body_07', hair: 'Hairstyle_08_05', outfit: 'Outfit_13_01', face: 'Accessory_12_Mustache_04', hat: null },
   guest: { skin: 'Body_03', hair: 'Hairstyle_08_02', outfit: 'Outfit_04_01', face: null, hat: 'Accessory_04_Snapback_01' },
 }
 export const DEFAULT_OUTFIT: Outfit = LOOKS.guest
@@ -75,7 +74,7 @@ export function cleanOutfit(saved: unknown): Outfit {
   return outfit
 }
 
-/** A complete look made only of pieces the wardrobe offers, as the owner's saved look for João must be. */
+/** A complete look made only of pieces the wardrobe offers, as a saved look must be. */
 export function isOutfit(value: unknown): value is Outfit {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const look = value as Record<string, unknown>

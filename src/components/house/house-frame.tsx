@@ -13,7 +13,7 @@ import { HouseShell } from './house-shell'
  * page. Opened from inside the house, the same page is a window over it.
  */
 export function isReaderPath(pathname: string): boolean {
-  return pathname === '/about' || pathname === '/writing' || pathname.startsWith('/writing/')
+  return pathname === '/about' || ['/writing', '/photography'].some((root) => pathname === root || pathname.startsWith(`${root}/`))
 }
 
 /**

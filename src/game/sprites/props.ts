@@ -7,39 +7,7 @@
 import type { GridSprite } from '../grid-sprite'
 import type { PropName } from '../pixels'
 
-/** Two hiking boots by the door, laced in red, on their dark rubber soles. */
-const boots: GridSprite = {
-  keys: {
-    o: 'ink.1',
-    k: 'ink.0',
-    b: 'walnut.1',
-    m: 'walnut.2',
-    l: 'walnut.4',
-    r: 'red.2',
-    s: 'steel.0',
-    S: 'steel.2',
-  },
-  rows: [
-    '................',
-    '................',
-    '................',
-    '...oooo...oooo..',
-    '..okkkko.okkkko.',
-    '..olmmbo.olmmbo.',
-    '..olmmbo.olmmbo.',
-    '..omrrbo.omrrbo.',
-    '..olmmbo.olmmbo.',
-    '..omrrbo.omrrbo.',
-    '..olmmbo.olmmbo.',
-    '..omrrbo.omrrbo.',
-    '..ollmbo.ollmbo.',
-    '..sSSSSs.sSSSSs.',
-    '...ssss...ssss..',
-    '.,,,,,,,,,,,,,,.',
-  ],
-}
-
-/** The walnut coat stand: the hiking backpack on one hook, a rain jacket on the other. */
+/** The walnut coat stand: a backpack on one hook, a rain jacket on the other. */
 const coatstand: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -91,7 +59,7 @@ const coatstand: GridSprite = {
   ],
 }
 
-/** 1.8m tall: twice the height of the counters beside it. Covered in trip magnets and a note. */
+/** 1.8m tall: twice the height of the counters beside it. Covered in magnets and a note. */
 const fridge: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -525,71 +493,6 @@ const desk: GridSprite = {
 
 // --- Entrance hall and study -------------------------------------------------
 
-/** The hall opens into the living room, so the medals hang from a freestanding rail: three on their ribbons, a race bib, and the running shoes at its foot. */
-const medalstand: GridSprite = {
-  keys: {
-    o: 'ink.1',
-    H: 'walnut.4',
-    P: 'walnut.3',
-    w: 'walnut.2',
-    p: 'walnut.1',
-    Y: 'brass.3',
-    y: 'brass.2',
-    m: 'brass.1',
-    n: 'brass.0',
-    B: 'blue.4',
-    b: 'blue.0',
-    R: 'red.3',
-    r: 'red.1',
-    G: 'green.4',
-    g: 'green.1',
-    W: 'white.4',
-    X: 'white.2',
-    x: 'white.0',
-    K: 'ink.2',
-    S: 'blue.4',
-    s: 'blue.1',
-    N: 'navy.2',
-    L: 'white.3',
-    T: 'white.4',
-    t: 'white.1',
-  },
-  rows: [
-    '................',
-    'oooooooooooooooo',
-    'oHHHHHHHHHHHHHHo',
-    'owwwwwwwwwwwwwpo',
-    'oooooooooooooooo',
-    'oPBBbbRRrrGGggwo',
-    'oPBBbbRRrrGGggwo',
-    'oPBBbb.Rr.GGggwo',
-    'oPoBb..ooo.Ggowo',
-    'oPoBb.oYyyoGgowo',
-    'oPoBb.oyymoGgowo',
-    'oPoooooymnoooowo',
-    'oPoYyyoooooYyyoo',
-    'oPoyymo...oyymoo',
-    'oPoymno...oymnoo',
-    'oPoooooooooooowo',
-    'oPo.oRRRRRRo.owo',
-    'oPo.oWWWWWXo.owo',
-    'oPo.oWKWKKXo.owo',
-    'oPo.oWKWKXXo.owo',
-    'oPo.oXXXXXxo.owo',
-    'oPo.oooooooo.owo',
-    'oPoooooooooooowo',
-    'oPoPwwwwwwwwwowo',
-    'oPoooooooooooowo',
-    'oPoooo...ooooowo',
-    'ooSLLso.oSLLsowo',
-    'ooSsssNooSsssNoo',
-    'ooTTTTtooTTTTtoo',
-    'ooooooo..ooooooo',
-    ',,,,,,,,,,,,,,,,',
-    '................',
-  ],
-}
-
 /** A little walnut stand with the visitors' book open on it: a red ribbon marking the page, and a pen. */
 const guestbook: GridSprite = {
   keys: {
@@ -628,7 +531,7 @@ const guestbook: GridSprite = {
   ],
 }
 
-/** The pin map in its walnut frame, hung on a wire: the scene paints the trips inside it (MAP_WALL). */
+/** A map in its walnut frame, hung on a wire: the scene paints Europe inside it (MAP_WALL). */
 const wallmap: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -808,64 +711,6 @@ const camerastand: GridSprite = {
     '..Pp........Pp..',
     '.ooo........ooo.',
     '.,,,,,,,,,,,,,,.',
-  ],
-}
-
-/** An electronic kit from above: mesh pads on chrome rims and rubber cymbals on a black rack, the module lit, headphones left on the throne. */
-const drums: GridSprite = {
-  keys: {
-    o: 'ink.1',
-    r: 'steel.0',
-    R: 'steel.2',
-    C: 'steel.4',
-    c: 'steel.2',
-    h: 'steel.1',
-    M: 'steel.3',
-    n: 'steel.0',
-    K: 'ink.2',
-    q: 'ink.3',
-    b: 'steel.3',
-    N: 'navy.1',
-    v: 'navy.3',
-    e: 'green.5',
-    T: 'ink.2',
-    t: 'plum.3',
-    x: 'red.3',
-    X: 'red.1',
-  },
-  rows: [
-    '................................',
-    '....ooooo...............ooooo...',
-    '...ottqqqo...ooooooo...ottqqqo..',
-    '..otqKKKqqo..ovNNNNo..otqKKKqqo.',
-    '..oqKqqqKqo..oNNNNNo..oqKqqqKqo.',
-    '..oqKqbqKqo..orrrrro..oqKqbqKqo.',
-    '..oqKqqqKqo..oRRrero..oqKqqqKqo.',
-    '..oqqKKKqKoooooooooooooqqKKKqKo.',
-    '..ooqqqKKoRRRRRRRRRRRRRoqqqKKo..',
-    '..orooooorooooorrroooooroooooo..',
-    '..oRrooooooMhhoooooMhhoooooRro..',
-    '..oRro...oMhhhho.oMhhhho..oRro..',
-    '..oRro...ohhnhho.ohhnhho.ooooo..',
-    '..oRro...ohhhhho.ohhhhhoottqqqo.',
-    '..oRro...oohhhoo.oohhhootqKKKqqo',
-    '..oRro.oooooooooooooooooqKqqqKqo',
-    '..oRrooCMhhCooMMMMo....oqKqbqKqo',
-    '..oRroChhhhhcoMhhno..oooooqqqKqo',
-    '..oRroMhnhnhhoMnnno.ooMhhooKKqKo',
-    '..oRrohhhhhhhoMhhno.oMhhhhoqKKo.',
-    '..oRrohhnhnhhoMnnno.ohnhnhoooo..',
-    '..oRroChhhhhcoMhhno.ohhhhhoRro..',
-    '..oRroochhhcoonnnno.oohhhooRro..',
-    '..oooo.ooooo.oooooo..ooooooooo..',
-    '.,,,,,,.......obbo.......,,,,,,.',
-    '..............XXXXX.............',
-    '.............XtttTTX............',
-    '............ooTTTTToo...........',
-    '............xXTTTTTxX...........',
-    '............ooTTTTToo...........',
-    '.............oTTTTTo............',
-    '..............ooooo.............',
   ],
 }
 
@@ -1189,7 +1034,7 @@ const recordplayer: GridSprite = {
   ],
 }
 
-/** Zeno's felt mouse, tail and all, and his jingly ball. */
+/** The cat's felt mouse, tail and all, and his jingly ball. */
 const cattoy: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -1487,7 +1332,7 @@ const khob: GridSprite = {
   ],
 }
 
-/** Zeno's open litter tray: a blue tray of sand, so whatever he leaves in it (drawn by the scene) is plain to see. */
+/** The cat's open litter tray: a blue tray of sand, so whatever he leaves in it (drawn by the scene) is plain to see. */
 const litterbox: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -2086,7 +1931,7 @@ const pumpkin: GridSprite = {
   ],
 }
 
-/** A bunch of birthday balloons tied to a weight on the floor. */
+/** A bunch of party balloons tied to a weight on the floor. */
 const balloons: GridSprite = {
   keys: {
     o: 'ink.1',
@@ -2150,7 +1995,6 @@ export const GRID_PROPS: Record<PropName, GridSprite | GridSprite[]> = {
   bathmat,
   bolorei,
   bookshelfside: [bookshelfsideA, bookshelfsideB],
-  boots,
   cafechair,
   cafetable,
   camerastand,
@@ -2164,7 +2008,6 @@ export const GRID_PROPS: Record<PropName, GridSprite | GridSprite[]> = {
   console: hallConsole,
   desk,
   diningtable,
-  drums,
   floorlamp,
   fridge,
   garland,
@@ -2172,7 +2015,6 @@ export const GRID_PROPS: Record<PropName, GridSprite | GridSprite[]> = {
   kcounter: [kcounterA, kcounterB, kcounterC, kcounterB],
   khob,
   litterbox,
-  medalstand,
   nightstand,
   officechair,
   pumpkin,

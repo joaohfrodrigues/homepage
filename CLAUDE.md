@@ -49,9 +49,8 @@ than adding to them, and put new detail in the doc that owns the topic.
 | [README.md](./README.md) | Overview, quick start, testing, deploying, project structure, tech stack, docs index |
 | [docs/house.md](./docs/house.md) | The house's rooms, systems, URL previews and asset scripts |
 | [docs/drawing-the-house.md](./docs/drawing-the-house.md) | Grid sprites, the palette and art tools |
-| [docs/scoreboards.md](./docs/scoreboards.md) | Scoreboard and João's-look APIs |
-| [backend/README.md](./backend/README.md) | Pipelines, their CLI flags and workflows, the database |
-| [content/pages/README.md](./content/pages/README.md) | Adding a static page |
+| [docs/scoreboards.md](./docs/scoreboards.md) | Scoreboard API |
+| [backend/README.md](./backend/README.md) | The pipeline, its CLI flags and workflow, the database |
 | [tests/unit_tests/fixtures/README.md](./tests/unit_tests/fixtures/README.md) | Unsplash fixtures |
 | [.env.example](./.env.example) | Every environment variable |
 | This file | How work in the repo is done |

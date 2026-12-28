@@ -17,14 +17,14 @@ const get = (query: string) => new Request(`${URL_BASE}?${query}`)
 
 let players = 0
 /** A fresh browser each time, from its own IP so the rate limit stays out of the way. */
-function visitor(name: string, score: number, board = 'geoguess') {
+function visitor(name: string, score: number, board = 'bica') {
   players++
   return post({ board, player: `player-${String(players).padStart(12, '0')}`, name, score }, `198.51.100.${players}`)
 }
 
 describe('without a store', () => {
   test('boards read as offline', async () => {
-    const response = await listScores(get('board=geoguess'), null)
+    const response = await listScores(get('board=bica'), null)
     expect(response.status).toBe(503)
     expect(await response.json()).toMatchObject({ offline: true })
   })
@@ -40,25 +40,25 @@ describe('without a store', () => {
 describe('with a store', () => {
   test('a submission lands on the board in rank order', async () => {
     const store = memoryStore()
-    await submitScore(visitor('Ana', 3000), store)
-    await submitScore(visitor('Bruno', 4500), store)
-    const response = await submitScore(visitor('Carla', 3500), store)
+    await submitScore(visitor('Ana', 30), store)
+    await submitScore(visitor('Bruno', 45), store)
+    const response = await submitScore(visitor('Carla', 35), store)
     expect(response.status).toBe(201)
     const body = await response.json()
-    expect(body).toMatchObject({ improved: true, rank: 2, entry: { name: 'Carla', score: 3500 } })
+    expect(body).toMatchObject({ improved: true, rank: 2, entry: { name: 'Carla', score: 35 } })
     expect(body.entries.map((e: { name: string }) => e.name)).toEqual(['Bruno', 'Carla', 'Ana'])
 
-    const listed = await (await listScores(get('board=geoguess&limit=2'), store)).json()
+    const listed = await (await listScores(get('board=bica&limit=2'), store)).json()
     expect(listed.entries.map((e: { name: string }) => e.name)).toEqual(['Bruno', 'Carla'])
   })
 
   test('out-of-range scores, bad names and unknown boards are rejected with a reason', async () => {
     const store = memoryStore()
     for (const [body, field] of [
-      [{ board: 'geoguess', player: 'player-aaaaaaaaaaaa', name: 'Ana', score: 99999 }, 'score'],
+      [{ board: 'bica', player: 'player-aaaaaaaaaaaa', name: 'Ana', score: 999 }, 'score'],
       [{ board: 'bica', player: 'player-aaaaaaaaaaaa', name: 'Ana', score: 0 }, 'score'],
-      [{ board: 'geoguess', player: 'player-aaaaaaaaaaaa', name: '<b>hi</b>', score: 10 }, 'name'],
-      [{ board: 'geoguess', player: 'player-aaaaaaaaaaaa', name: 'sh1thead', score: 10 }, 'name'],
+      [{ board: 'bica', player: 'player-aaaaaaaaaaaa', name: '<b>hi</b>', score: 10 }, 'name'],
+      [{ board: 'bica', player: 'player-aaaaaaaaaaaa', name: 'sh1thead', score: 10 }, 'name'],
       [{ board: 'pong', player: 'player-aaaaaaaaaaaa', name: 'Ana', score: 10 }, 'board'],
       ['not json', 'body'],
     ] as const) {
@@ -107,7 +107,7 @@ describe('with a store', () => {
   test('floods from one IP are turned away', async () => {
     const store = memoryStore()
     const flood = (i: number) =>
-      submitScore(post({ board: 'geoguess', player: `player-flood${String(i).padStart(8, '0')}`, name: 'Spam', score: i }), store)
+      submitScore(post({ board: 'bica', player: `player-flood${String(i).padStart(8, '0')}`, name: 'Spam', score: i + 1 }), store)
     for (let i = 0; i < SUBMIT_LIMIT; i++) expect((await flood(i)).status).toBe(201)
     const response = await flood(SUBMIT_LIMIT)
     expect(response.status).toBe(429)
@@ -130,20 +130,20 @@ describe('moderation', () => {
   test('hides an entry behind the secret, and keeps it hidden on resubmission', async () => {
     const store = memoryStore()
     const player = 'player-eeeeeeeeeeee'
-    const { entry } = await (await submitScore(post({ board: 'geoguess', player, name: 'Rude', score: 4000 }), store)).json()
+    const { entry } = await (await submitScore(post({ board: 'bica', player, name: 'Rude', score: 40 }), store)).json()
 
-    expect((await moderateScore(moderate({ board: 'geoguess', id: entry.id, hidden: true }), store, undefined)).status).toBe(401)
-    expect((await moderateScore(moderate({ board: 'geoguess', id: entry.id, hidden: true }, 'wrong'), store, SECRET)).status).toBe(401)
-    expect((await moderateScore(moderate({ board: 'geoguess', id: 'nope', hidden: true }, SECRET), store, SECRET)).status).toBe(404)
-    const hidden = await moderateScore(moderate({ board: 'geoguess', id: entry.id, hidden: true }, SECRET), store, SECRET)
+    expect((await moderateScore(moderate({ board: 'bica', id: entry.id, hidden: true }), store, undefined)).status).toBe(401)
+    expect((await moderateScore(moderate({ board: 'bica', id: entry.id, hidden: true }, 'wrong'), store, SECRET)).status).toBe(401)
+    expect((await moderateScore(moderate({ board: 'bica', id: 'nope', hidden: true }, SECRET), store, SECRET)).status).toBe(404)
+    const hidden = await moderateScore(moderate({ board: 'bica', id: entry.id, hidden: true }, SECRET), store, SECRET)
     expect(await hidden.json()).toEqual({ id: entry.id, hidden: true })
 
-    const listed = async () => (await (await listScores(get('board=geoguess'), store)).json()).entries
+    const listed = async () => (await (await listScores(get('board=bica'), store)).json()).entries
     expect(await listed()).toEqual([])
-    await submitScore(post({ board: 'geoguess', player, name: 'Rude', score: 4500 }), store)
+    await submitScore(post({ board: 'bica', player, name: 'Rude', score: 45 }), store)
     expect(await listed()).toEqual([])
 
-    await moderateScore(moderate({ board: 'geoguess', id: entry.id, hidden: false }, SECRET), store, SECRET)
-    expect(await listed()).toMatchObject([{ id: entry.id, score: 4500 }])
+    await moderateScore(moderate({ board: 'bica', id: entry.id, hidden: false }, SECRET), store, SECRET)
+    expect(await listed()).toMatchObject([{ id: entry.id, score: 45 }])
   })
 })

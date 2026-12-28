@@ -1,6 +1,5 @@
 import type { Weather } from '@/lib/weather'
-import { AUTHOR_NAME } from '@/lib/site-config'
-import { workLinks, type TerminalHost, type TerminalLink, type TerminalOutput, type WorkstationInfo } from './terminal-session'
+import { WORK_LINK, type TerminalHost, type TerminalLink, type TerminalOutput, type WorkstationInfo } from './terminal-session'
 
 /*
  * The workstation's shell: the site as a home directory to `ls`, `cd` and
@@ -15,7 +14,7 @@ export type FsNode =
   | { kind: 'file'; name: string; href?: string; download?: boolean; text?: string; hidden?: boolean }
 
 /** Secrets the shell keeps; finding a few earns the Root access sticker. */
-export type TerminalEgg = 'sudo' | 'bica' | 'zeno' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
+export type TerminalEgg = 'sudo' | 'bica' | 'cat' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
 
 export type TerminalSound = 'bell' | 'meow' | 'steam'
 
@@ -70,7 +69,7 @@ const BOOTED = new Date('2026-01-13T09:00:00Z')
 
 /**
  * Lines already in the shell's history when the visitor sits down, so ↑ and
- * `history` turn up a few notes João left himself about the house.
+ * `history` turn up a few notes the host left about the house.
  */
 export const PLANTED_HISTORY = [
   'cat ~/.plan',
@@ -86,7 +85,7 @@ const FORTUNES = [
   'It works on my Pi.',
   'Lisbon has seven hills, and every one of them is uphill.',
   'The best time to back up your photos was yesterday. The second best is before the SSD fills up.',
-  'Zeno has read your code. Zeno is not impressed.',
+  'The cat has read your code. The cat is not impressed.',
   'Saudade (n.): missing something you never had, like a passing test suite.',
   'If at first you don’t succeed, call it version 1.0.',
 ]
@@ -108,23 +107,18 @@ const links = (...items: TerminalLink[]): TerminalOutput => ({ kind: 'links', li
 
 const page = (name: string, href: string): FsNode => ({ kind: 'file', name, href })
 
-/** The site as João's home directory on the Pi. */
+/** The site as a home directory on the Pi. */
 export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
-  const [work, cv] = workLinks(info)
   return {
     kind: 'dir',
     name: '~',
     children: [
-      { kind: 'file', name: 'about.md', href: '/about', text: `${AUTHOR_NAME}: ${info.headline}` },
+      { kind: 'file', name: 'about.md', href: '/about', text: 'Who built this house, and what they do for a living.' },
       {
         kind: 'dir',
         name: 'work',
         href: '/about',
-        children: [
-          ...(info.now ? [{ kind: 'file', name: 'now', text: info.now } as FsNode] : []),
-          page('work.html', work.href!),
-          ...(cv ? [{ kind: 'file', name: cv.label, href: cv.href, download: true } as FsNode] : []),
-        ],
+        children: [page('work.html', WORK_LINK.href)],
       },
       {
         kind: 'dir',
@@ -153,13 +147,7 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
         kind: 'dir',
         name: 'photography',
         href: '/photography',
-        children: info.trips.map((trip) => ({ kind: 'dir', name: trip.slug, href: `/photography/${trip.slug}`, children: [] })),
-      },
-      {
-        kind: 'dir',
-        name: 'hobbies',
-        href: '/hobbies',
-        children: info.hobbies.map((hobby) => ({ kind: 'dir', name: hobby.slug, href: `/hobbies/${hobby.slug}`, children: [] })),
+        children: info.albums.map((album) => ({ kind: 'dir', name: album.slug, href: `/photography/${album.slug}`, children: [] })),
       },
       {
         kind: 'file',
@@ -170,7 +158,7 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
           '- [x] teach the coffee machine to pour a perfect bica',
           '- [x] hide something in the wardrobe for people who know the old ways',
           '- [ ] fix the bathroom door (it just needs a shoulder)',
-          '- [ ] stop Zeno walking across the keyboard',
+          '- [ ] stop the cat walking across the keyboard',
         ].join('\n'),
       },
     ],
@@ -186,7 +174,7 @@ export function cwdLabel(cwd: string[]): string {
 function resolvePath(cwd: string[], path: string): string[] | null {
   let parts: string[]
   if (path === '~' || path.startsWith('~/')) parts = path.slice(1).split('/')
-  else if (path.startsWith('/home/joao')) parts = path.slice('/home/joao'.length).split('/')
+  else if (path.startsWith('/home/guest')) parts = path.slice('/home/guest'.length).split('/')
   else if (path.startsWith('/')) return null
   else parts = [...cwd, ...path.split('/')]
   const out: string[] = []
@@ -246,7 +234,7 @@ const WEATHER: Record<Weather, string> = {
   storm: 'Lisbon: ⚡ storm. The trams have given up for now.',
 }
 
-const ZENO = [' /\\_/\\', '( o.o )  meow.', ' > ^ <', '', 'Zeno, who is in the living room, not in this computer.']
+const CAT_ART = [' /\\_/\\', '( o.o )  meow.', ' > ^ <', '', 'The cat, who is in the living room, not in this computer.']
 
 /** The Pi's own commands, from the home server series; null if `command` isn't one. */
 function piCommand(command: string, args: string[], now: Date): TerminalOutput[] | null {
@@ -281,7 +269,7 @@ function piCommand(command: string, args: string[], now: Date): TerminalOutput[]
         links(PART.vpn),
       ]
     case 'tailscale':
-      return [text('100.101.12.7    homeserver   linux   -', '100.101.12.31   phone        iOS     active; direct'), links(PART.tunnel)]
+      return [text('100.101.12.7    homeserver   linux   -', '100.101.12.31   laptop       linux   active; direct'), links(PART.tunnel)]
     case 'lsblk':
       return [
         text('NAME          SIZE MOUNTPOINT', 'mmcblk0      29.7G', '└─mmcblk0p2    29G /', 'nvme0n1       932G', '└─nvme0n1p1   916G /media/storage'),
@@ -330,9 +318,9 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
       return { state: { ...state, cwd: found.parts }, output: [] }
     }
     case 'pwd':
-      return done([text(['/home/joao', ...state.cwd].join('/'))])
+      return done([text(['/home/guest', ...state.cwd].join('/'))])
     case 'cat': {
-      if (args[0] === 'zeno') return done([text(...ZENO)], { egg: 'zeno', sound: 'meow' })
+      if (args[0] === 'cat') return done([text(...CAT_ART)], { egg: 'cat', sound: 'meow' })
       const found = shellFile(args[0], 'cat')
       if (typeof found === 'string') return done([text(found)], { sound: 'bell' })
       const { node } = found
@@ -353,7 +341,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
       })
     }
     case 'whoami':
-      return done([text(state.host === 'pi' ? 'joao (on the Pi)' : 'joao')])
+      return done([text(state.host === 'pi' ? 'guest (on the Pi)' : 'guest')])
     case 'hostname':
       return done([text(state.host === 'pi' ? 'homeserver' : 'desk')])
     case 'echo':
@@ -403,7 +391,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
       if (tries < 3) return { state: next, output: [text('Nice try.')], sound: 'bell' }
       return {
         state: next,
-        output: [text('joao is not in the sudoers file. This incident will be reported.', '(It has been. Check the guestbook.)')],
+        output: [text('guest is not in the sudoers file. This incident will be reported.', '(It has been. Check the guestbook.)')],
         egg: 'sudo',
         reported: true,
         sound: 'bell',
@@ -417,7 +405,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
               'removing ~/photography … done',
               'removing ~/writing … done',
               'removing ~/work … done',
-              'removing Zeno … permission denied (he’s a cat)',
+              'removing the cat … permission denied (he’s a cat)',
               '',
               'Just kidding. Nothing was removed, and the backups are on the Pi anyway.',
             ),
@@ -425,7 +413,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
           { egg: 'rm' },
         )
       }
-      return done([text('rm: this is João’s computer. Please don’t.')], { sound: 'bell' })
+      return done([text('rm: this is the host’s computer. Please don’t.')], { sound: 'bell' })
     case 'vim':
     case 'vi':
       return { state: { ...state, vim: true }, output: [text('~', '~', '~', `"${args[0] ?? '[No Name]'}" — you’re in vim now. Good luck.`)] }
@@ -445,7 +433,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
     case 'date':
       return done([text(ctx.now.toString())])
     case 'pet':
-      if (args[0] === 'zeno') return done([text('Zeno is in the living room. He’d rather you came in person.')])
+      if (args[0] === 'cat') return done([text('The cat is in the living room. He’d rather you came in person.')])
       break
   }
 

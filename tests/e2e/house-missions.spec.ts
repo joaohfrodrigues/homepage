@@ -66,12 +66,12 @@ test.describe('Missions', () => {
     await expect(missions).toContainText('???')
     await page.keyboard.press('Escape')
 
-    // 1. Three tries of the handle start the mission. Only the third points the guest at João.
+    // 1. Three tries of the handle start the mission. Only the third points the guest at the host.
     for (let i = 1; i <= 3; i++) {
       await interact(page, 'bathroom')
       await readUntil(page, 'Leave it')
-      if (i < 3) await expect(dialogue(page)).not.toContainText('João')
-      else await expect(dialogue(page)).toContainText('Maybe João knows a trick.')
+      if (i < 3) await expect(dialogue(page)).not.toContainText('Host')
+      else await expect(dialogue(page)).toContainText('Maybe the host knows a trick.')
       await pick(page, 'Leave it')
       await expect(dialogue(page)).not.toBeVisible()
     }
@@ -80,8 +80,8 @@ test.describe('Missions', () => {
     await expect(missions).toContainText('1 of 5')
     await page.keyboard.press('Escape')
 
-    // 2. João knows the knack, for a price.
-    await interact(page, 'joao')
+    // 2. The host knows the knack, for a price.
+    await interact(page, 'host')
     await pick(page, 'The bathroom door won’t open')
     await expect(dialogue(page)).toContainText('the wood swells')
     await pick(page, 'Will do')
@@ -107,7 +107,7 @@ test.describe('Missions', () => {
     await page.keyboard.press('Escape')
 
     // 4. The bica buys the knack.
-    await interact(page, 'joao')
+    await interact(page, 'host')
     await pick(page, 'Here’s your bica')
     await expect(dialogue(page)).toContainText('here’s the knack')
     await pick(page, 'Will do')

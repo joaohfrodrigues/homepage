@@ -1,53 +1,39 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import ReactMarkdown from 'react-markdown'
 import { ArrowRight, FileText, Mail } from 'lucide-react'
 import { PersonJsonLd } from '@/components/person-jsonld'
-import { ProfilePhoto } from '@/components/profile-photo'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { InterviewButton } from '@/components/house/interview-card'
-import { getPage } from '@/lib/pages'
 import { getWork } from '@/lib/work'
 import { employers } from '@/lib/work-history'
 import { buildOpenGraphMetadata, GITHUB_URL, LINKEDIN_URL } from '@/lib/site-config'
 
-export function generateMetadata(): Metadata {
-  const page = getPage('about')
-  if (!page) return {}
-  return {
-    title: 'About',
-    description: page.description,
-    ...buildOpenGraphMetadata({ type: 'website', title: 'João Rodrigues', description: page.description, url: '/about', ownImage: true }),
-  }
+const description =
+  'João Rodrigues, senior data engineer and product owner in Lisbon: experience, side projects, stack and education.'
+
+export const metadata: Metadata = {
+  title: 'About',
+  description,
+  ...buildOpenGraphMetadata({ type: 'website', title: 'João Rodrigues', description, url: '/about', ownImage: true }),
 }
 
 const LINK = 'pixel-button pointer-coarse:min-h-11'
 
-/**
- * Who João is and what he does, in one place: the work first, for anyone
- * hiring, then life outside it (content/pages/about.md). /work redirects here.
- */
+/** João's work in one place, for anyone hiring (content/work.yaml). /work redirects here. */
 export default async function AboutPage() {
-  const page = getPage('about')
   const work = await getWork()
-  if (!page || !work) notFound()
+  if (!work) notFound()
 
   return (
-    <HouseOverlay eyebrow="Living room · João" title="About João">
+    <HouseOverlay eyebrow="Work" title="About João">
       <PersonJsonLd work={work} />
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <ProfilePhoto className="w-28 shrink-0 sm:mt-1 sm:w-36" />
-        <div>
-          <p className="font-pixel text-[#8e2a20]">{work.headline}</p>
-          {work.availability && (
-            <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
-              {work.availability}
-            </p>
-          )}
-          <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
-        </div>
-      </div>
+      <p className="font-pixel text-[#8e2a20]">{work.headline}</p>
+      {work.availability && (
+        <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
+          {work.availability}
+        </p>
+      )}
+      <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
 
       <nav aria-label="Contact" className="mt-5 flex flex-wrap gap-3">
         <a href={LINKEDIN_URL} className={`${LINK} bg-[#8e2a20] hover:bg-[#a5372b]`} target="_blank" rel="noopener noreferrer">
@@ -69,7 +55,6 @@ export default async function AboutPage() {
             Email
           </a>
         )}
-        <InterviewButton />
       </nav>
 
       {work.experience.length > 0 && (
@@ -189,25 +174,6 @@ export default async function AboutPage() {
           )}
         </section>
       )}
-
-      <section className="mt-10 border-t-4 border-[#2a2233] pt-6" aria-labelledby="about-outside">
-        <h2 id="about-outside" className="font-pixel mb-4 text-xl">
-          Outside work
-        </h2>
-        <div className="prose prose-neutral max-w-none">
-          <ReactMarkdown
-            components={{
-              // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
-              img: ({ node, ...props }: any) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img {...props} alt={props.alt ?? ''} className="w-full max-w-xs" />
-              ),
-            }}
-          >
-            {page.content}
-          </ReactMarkdown>
-        </div>
-      </section>
     </HouseOverlay>
   )
 }

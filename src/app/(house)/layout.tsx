@@ -14,7 +14,6 @@ export default async function HouseLayout({ children }: { children: React.ReactN
               <Link href="/">Home</Link>
               <Link href="/photography">Photography</Link>
               <Link href="/writing">Writing</Link>
-              <Link href="/hobbies">Hobbies</Link>
               <Link href="/about">About</Link>
             </nav>
           </div>

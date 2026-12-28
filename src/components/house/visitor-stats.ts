@@ -16,12 +16,6 @@ export interface VisitorStats {
   steps: number
   bicas: Record<BicaResult, number>
   bicaBestStreak: number
-  geoRounds: number
-  geoBest: number
-  geoGuesses: number
-  geoTotalKm: number
-  geoClosestKm: number | null
-  geoWorstKm: number | null
   chats: number
   /** Times the visitor tried the bathroom door while it was stuck (saved as `knocks` by older visits). */
   doorTries: number
@@ -29,7 +23,7 @@ export interface VisitorStats {
   scoops: number
   naps: number
   outfits: number
-  /** Times the Konami code was entered at the wardrobe; once is enough to dress João. */
+  /** Times the Konami code was entered at the wardrobe; once is enough to dress the host. */
   cheats: number
   /** Mission steps done, as `mission/step` (see `src/game/missions.ts`). */
   missionSteps: string[]
@@ -44,8 +38,6 @@ export interface VisitorStats {
   terminalEggs: string[]
   /** Times `sudo` was tried once too often, and so reported. */
   incidents: number
-  /** Times the recruiters' guided tour was followed to the end. */
-  interviews: number
 }
 
 function emptyStats(): VisitorStats {
@@ -56,13 +48,7 @@ function emptyStats(): VisitorStats {
     steps: 0,
     bicas: { perfect: 0, good: 0, under: 0, over: 0 },
     bicaBestStreak: 0,
-    geoRounds: 0,
-    geoBest: 0,
-    geoGuesses: 0,
-    geoTotalKm: 0,
-    geoClosestKm: null,
-    geoWorstKm: null,
-    chats: 0,
+                chats: 0,
     doorTries: 0,
     pets: 0,
     scoops: 0,
@@ -76,7 +62,6 @@ function emptyStats(): VisitorStats {
     paracetamols: 0,
     terminalEggs: [],
     incidents: 0,
-    interviews: 0,
   }
 }
 
@@ -233,11 +218,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first-sip', title: 'First sip', hint: 'Pull your first bica.', earned: (s) => totalBicas(s) >= 1 },
   { id: 'caffeine', title: 'Caffeine problem', hint: 'Pull ten bicas.', earned: (s) => totalBicas(s) >= 10 },
   { id: 'barista', title: 'Barista', hint: 'Three perfect bicas in a row.', earned: (s) => s.bicaBestStreak >= 3 },
-  { id: 'cartographer', title: 'Cartographer', hint: 'Guess a fridge photo within 50 km.', earned: (s) => s.geoClosestKm !== null && s.geoClosestKm < 50 },
-  { id: 'globetrotter', title: 'Globetrotter', hint: 'Score 4000 in one round of fridge magnets.', earned: (s) => s.geoBest >= 4000 },
   { id: 'couch-to-1k', title: 'Couch to 1K', hint: 'Walk a kilometre around the flat.', earned: (s) => metresWalked(s) >= 1000 },
-  { id: 'chatterbox', title: 'Chatterbox', hint: 'Talk to João five times.', earned: (s) => s.chats >= 5 },
-  { id: 'cat-person', title: 'Cat person', hint: 'Pet Zeno five times.', earned: (s) => s.pets >= 5 },
+  { id: 'chatterbox', title: 'Chatterbox', hint: 'Talk to the host five times.', earned: (s) => s.chats >= 5 },
+  { id: 'cat-person', title: 'Cat person', hint: 'Pet the cat five times.', earned: (s) => s.pets >= 5 },
   { id: 'night-owl', title: 'Night owl', hint: 'Nap until evening.', earned: (s) => s.naps >= 1 },
   { id: 'fashion-week', title: 'Fashion week', hint: 'Change outfit five times.', earned: (s) => s.outfits >= 5 },
   { id: 'cheat-code', title: 'Cheat code', hint: 'The wardrobe has a secret, if you know the old ways.', earned: (s) => s.cheats >= 1 },
@@ -247,5 +230,4 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'never-again', title: 'Never again', hint: 'Find something for the morning after.', earned: (s) => s.paracetamols >= 1 },
   { id: 'wired', title: 'Wired', hint: 'Find out what too many bicas too fast does.', earned: (s) => s.overdoses >= 1 },
   { id: 'root-access', title: 'Root access', hint: 'The workstation answers more than help lets on. Find three of its secrets.', earned: (s) => s.terminalEggs.length >= 3 },
-  { id: 'hired', title: 'Hired?', hint: 'Let João show you round his work, start to finish.', earned: (s) => s.interviews >= 1 },
 ]

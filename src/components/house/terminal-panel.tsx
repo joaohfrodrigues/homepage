@@ -76,7 +76,7 @@ function MatrixRain({ onDone }: { onDone: () => void }) {
     canvas.height = canvas.offsetHeight
     const size = 14
     const drops = Array.from({ length: Math.ceil(canvas.width / size) }, () => Math.random() * -20)
-    const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿ01ZENOBICA'
+    const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿ01CATBICA'
     let frame = 0
     const timer = window.setInterval(() => {
       ctx.fillStyle = 'rgba(15, 26, 20, 0.2)'
@@ -96,7 +96,7 @@ function MatrixRain({ onDone }: { onDone: () => void }) {
 
 /**
  * The study workstation: a terminal on the desk monitor, logged into the Pi at
- * the end of the desk. The session João left on screen links the About page;
+ * the end of the desk. The session the host left on screen links the About page;
  * from there the visitor can `ls`, `cd` and `open` their way round the site,
  * run the home server series' commands, or look for what `help` leaves out.
  */
@@ -106,7 +106,7 @@ export function TerminalPanel({ info, weather, onClose }: Props) {
   const [entries, setEntries] = useState<TerminalEntry[]>(() => workstationSession(info))
   const [shell, setShell] = useState(INITIAL_STATE)
   const [input, setInput] = useState('')
-  // Commands typed so far, oldest first, starting with João's own; ↑ and ↓ step through them.
+  // Commands typed so far, oldest first, starting with the host's own; ↑ and ↓ step through them.
   const [history, setHistory] = useState(() => [...PLANTED_HISTORY, ...workstationSession(info).map((entry) => entry.command)])
   const [recall, setRecall] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
@@ -244,7 +244,7 @@ export function TerminalPanel({ info, weather, onClose }: Props) {
                   <span className="text-[#a69cba]">:</span>
                 ) : (
                   <>
-                    <span className="text-[#e8c95a]">joao@{shell.host}</span>
+                    <span className="text-[#e8c95a]">guest@{shell.host}</span>
                     <span className="text-[#a69cba]">:{cwdLabel(shell.cwd)}$&nbsp;</span>
                   </>
                 )}

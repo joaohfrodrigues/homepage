@@ -17,6 +17,9 @@ export function SiteHeader() {
         <Link href="/writing" className="hidden hover:underline underline-offset-4 sm:inline">
           Writing
         </Link>
+        <Link href="/photography" className="hidden hover:underline underline-offset-4 sm:inline">
+          Photography
+        </Link>
         <Link href={HOUSE_PATH} className={BUTTON}>
           Enter the house
         </Link>

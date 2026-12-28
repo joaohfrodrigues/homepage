@@ -43,10 +43,6 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-function formatKm(km: number): string {
-  return Math.round(km).toLocaleString('en-GB')
-}
-
 /** Metres under a kilometre, then kilometres to one decimal. */
 function distance(metres: number): { value: string; unit: string } {
   return metres < 1000 ? { value: String(metres), unit: 'm' } : { value: (metres / 1000).toFixed(1), unit: 'km' }
@@ -221,33 +217,11 @@ export function GuestbookPanel({ onReset, onHallOfFame, onClose }: Props) {
           )}
         </Section>
 
-        <Section title="Fridge magnets">
-          <div className="grid grid-cols-2 gap-3">
-            <Stat value={stats.geoBest} label="best score (of 5000)" />
-            <Stat value={stats.geoRounds} label={stats.geoRounds === 1 ? 'round played' : 'rounds played'} />
-            <Stat
-              value={stats.geoClosestKm === null ? '—' : formatKm(stats.geoClosestKm)}
-              unit={stats.geoClosestKm === null ? undefined : 'km'}
-              label="closest guess"
-            />
-            <Stat
-              value={stats.geoGuesses > 0 ? formatKm(stats.geoTotalKm / stats.geoGuesses) : '—'}
-              unit={stats.geoGuesses > 0 ? 'km' : undefined}
-              label="off, on average"
-            />
-          </div>
-          {stats.geoWorstKm !== null && stats.geoWorstKm > 500 && (
-            <p className="mt-3 text-xs text-[#6d6359]">
-              Worst guess: <Num>{formatKm(stats.geoWorstKm)} km</Num> off. Happens to the best of us.
-            </p>
-          )}
-        </Section>
-
         <Section title="Odds and ends">
           <div className="grid grid-cols-2 gap-3">
-            <Stat value={stats.chats} label="chats with João" />
+            <Stat value={stats.chats} label="chats with the host" />
             <Stat value={stats.doorTries} label="tries of the stuck bathroom door" />
-            <Stat value={stats.pets} label="pets for Zeno" />
+            <Stat value={stats.pets} label="pets for the cat" />
             <Stat value={stats.scoops} label="litter boxes scooped" />
             <Stat value={stats.naps} label="naps until evening" />
             <Stat value={stats.outfits} label="outfit changes" />

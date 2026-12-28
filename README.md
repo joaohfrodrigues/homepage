@@ -1,30 +1,28 @@
 # joaohfrodrigues.com
 
-João Rodrigues' personal site: photography, writing, work and hobbies. The home page (`/`) is a
-plain landing page with his work, projects and latest writing; from there, *Enter the house* opens
-a pixel-art Lisbon flat (`/house`) you walk around, where each room leads to part of the site.
+João Rodrigues' site: work, projects, writing and photography. The home page (`/`) is a plain
+landing page; from there, *Enter the house* opens a pixel-art Lisbon flat (`/house`) you walk around,
+a small game of its own.
 
 ## How it fits together
 
 - **Site** (`src/`) — Next.js 16 (App Router, TypeScript, Tailwind) on Vercel. Content lives in
     `content/` as Markdown/YAML, edited through Keystatic CMS at `/keystatic`.
 - **The house** (`src/game/`, `src/components/house/`) — a Phaser scene with React panels on top.
-    Every page under `src/app/(house)/` opens inside it, except that writing and About read as plain
-    pages when reached from outside the house. See [docs/house.md](./docs/house.md).
+    Every page under `src/app/(house)/` opens inside it, except that writing, photography and
+    About read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
 - **Landing page** (`src/app/page.tsx`) — the front door, built from the Work content and the
     articles; it never boots the game.
-- **About page** (`/about`) — who João is and his work, in one page (`/work` redirects there).
-    The work half is the Keystatic `work` singleton (`content/work.yaml`); the rest is
-    `content/pages/about.md`. Roles in a row at one company show as one stay, dated from joining.
+- **About page** (`/about`) — João's work in one page (`/work` redirects there), from the Keystatic
+    `work` singleton (`content/work.yaml`). Roles in a row at one company show as one stay, dated from joining.
     The CV and email are off while `cvUrl` and `email` are empty; the CV only shows if its file
     exists under `public/`.
-- **Data pipelines** (`backend/`) — Python jobs that run daily in GitHub Actions and commit their
-    output: Unsplash photos into `data/photos.db`, Plex watch history into `content/watch-items/`.
-    The site never calls those APIs at request time. See [backend/README.md](./backend/README.md).
+- **Data pipeline** (`backend/`) — a Python job that runs daily in GitHub Actions and commits
+    Unsplash photos into `data/photos.db`. The site never calls that API at request time. See [backend/README.md](./backend/README.md).
 - **Scoreboards** (`src/lib/scores/`) — the only thing visitors write to: opt-in names and scores
     in Upstash Redis. See [docs/scoreboards.md](./docs/scoreboards.md).
 
-API routes in `src/app/api/`: `photos`, `scores`, `house/joao`, `weather` (Lisbon's sky from
+API routes in `src/app/api/`: `photos`, `scores`, `weather` (Lisbon's sky from
 Open-Meteo, cached 30 min) and `keystatic`.
 
 ## Quick start
@@ -42,14 +40,14 @@ No environment variables are needed. Without Upstash the scoreboards show as off
 bun run lint && bun run typecheck && bun run build
 ```
 
-For the Python pipelines: `pip install '.[dev]'`, then see [backend/README.md](./backend/README.md).
+For the Python pipeline: `pip install '.[dev]'`, then see [backend/README.md](./backend/README.md).
 
 ## Testing
 
 ```bash
 bun run test:unit    # Bun unit tests (tests/unit_ts)
 npx playwright test  # end-to-end (tests/e2e); never touches Upstash or Open-Meteo
-pytest               # pipelines and database (tests/unit_tests)
+pytest               # pipeline and database (tests/unit_tests)
 ```
 
 Playwright builds the site (`next build`) and serves it with `next start` on port 3100, so it
@@ -73,9 +71,9 @@ CI (`.github/workflows/dev.yaml`) runs the pre-commit hooks, pytest, the Bun uni
 
 ## Deploying
 
-The site runs on Vercel, which redeploys on every commit, so each pipeline commit triggers a
+The site runs on Vercel, which redeploys on every commit, so each photo update triggers a
 redeploy. Import the repo (settings in `vercel.json`) and add the variables from `.env.example`,
-including `SCORES_ADMIN_SECRET` and `HOUSE_OWNER_SECRET`. The Keystatic variables are needed for
+including `SCORES_ADMIN_SECRET`. The Keystatic variables are needed for
 the build itself to pass. For the scoreboards, add **Upstash for Redis** from the Vercel
 Marketplace, which sets its URL and token.
 
@@ -84,16 +82,15 @@ After moving hosts, update the Keystatic GitHub OAuth app's callback URL to the 
 ## Project structure
 
 ```text
-.github/workflows/  dev.yaml (CI), etl.yaml (photos), plex-etl.yaml (watch history)
-backend/            Python pipelines, SQLite schema and API clients
-content/            Keystatic content: articles, projects, hobbies, events, gear, pages,
-                    watch-items, work.yaml
+.github/workflows/  dev.yaml (CI), etl.yaml (photos)
+backend/            Python pipeline, SQLite schema and API client
+content/            Keystatic content: articles, projects, work.yaml
 data/photos.db      photo database written by the Unsplash pipeline
 docs/               house, sprite and scoreboard guides
 public/house/       character and furniture atlases, sounds, world-map outlines
 scripts/            house asset generators; scripts/sprites/ holds the sprite tools
 src/app/            pages: (house)/ inside the house, api/, keystatic/
-src/components/     React components: house/, photography/, writing/, hobby-feed/, ui/
+src/components/     React components: house/, photography/, writing/, ui/
 src/game/           Phaser scene, floor plan, furniture, palette, characters, missions
 src/lib/            data access and utilities; scores/ for the scoreboards
 tests/              unit_ts/ (Bun), e2e/ (Playwright), unit_tests/ (pytest),
@@ -103,7 +100,7 @@ tests/              unit_ts/ (Bun), e2e/ (Playwright), unit_tests/ (pytest),
 ## Tech stack
 
 Next.js 16, React 19, Phaser 4, Tailwind 4, Keystatic, Bun · SQLite (`better-sqlite3`) · Upstash
-Redis · Unsplash, Plex, TMDB, Open-Meteo · Web Audio API for the house's sound · Playwright, Bun
+Redis · Unsplash, Open-Meteo · Web Audio API for the house's sound · Playwright, Bun
 test, pytest, Ruff · Vercel, GitHub Actions. Characters, plants, rugs, the bed and the trophy
 poster come from LimeZu's [Modern Interiors](https://limezu.itch.io/moderninteriors); the rest of
 the furniture is drawn in code.
@@ -112,9 +109,8 @@ the furniture is drawn in code.
 
 - [docs/house.md](./docs/house.md) — what's in the house and where its code lives
 - [docs/drawing-the-house.md](./docs/drawing-the-house.md) — grid sprites, palette and art tools
-- [docs/scoreboards.md](./docs/scoreboards.md) — scoreboard and João's-look APIs
-- [backend/README.md](./backend/README.md) — pipelines and database
-- [content/pages/README.md](./content/pages/README.md) — adding a static page
+- [docs/scoreboards.md](./docs/scoreboards.md) — scoreboard API
+- [backend/README.md](./backend/README.md) — pipeline and database
 - [tests/unit_tests/fixtures/README.md](./tests/unit_tests/fixtures/README.md) — Unsplash fixtures
 - [CLAUDE.md](./CLAUDE.md) — working rules for the repo, including the documentation standard
 

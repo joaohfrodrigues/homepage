@@ -12,8 +12,6 @@ const FULL: Partial<VisitorStats> = {
   steps: 2000,
   bicas: { perfect: 10, good: 0, under: 0, over: 0 },
   bicaBestStreak: 3,
-  geoClosestKm: 10,
-  geoBest: 4000,
   chats: 5,
   pets: 5,
   doorTries: 3,
@@ -24,8 +22,7 @@ const FULL: Partial<VisitorStats> = {
   paracetamols: 1,
   overdoses: 1,
   cheats: 1,
-  terminalEggs: ['sudo', 'zeno', 'lisbon'],
-  interviews: 1,
+  terminalEggs: ['sudo', 'cat', 'lisbon'],
 }
 
 /** One sticker short: never overdosed on bicas. */

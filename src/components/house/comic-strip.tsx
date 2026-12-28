@@ -9,7 +9,7 @@ export type ComicId = 'cheers' | 'doze' | 'wake'
 
 interface Panel {
   /** A close-up of someone's head, in the look they wear in the house. */
-  who?: { character: 'guest' | 'joao'; facing: Direction; eyesClosed?: boolean }
+  who?: { character: 'guest' | 'host'; facing: Direction; eyesClosed?: boolean }
   bubble?: string
   /** Sound-effect lettering across the panel. */
   sfx?: string
@@ -24,7 +24,7 @@ const STRIPS: Record<ComicId, { label: string; panels: Panel[] }> = {
     label: 'Saúde!',
     panels: [
       { who: { character: 'guest', facing: 'right' }, bubble: 'Saúde!', tone: '#f2c14e' },
-      { who: { character: 'joao', facing: 'left' }, bubble: 'Saúde!', tone: '#7fc4b8' },
+      { who: { character: 'host', facing: 'left' }, bubble: 'Saúde!', tone: '#7fc4b8' },
       { bottles: true, sfx: 'CLINK!', tone: '#e86a4f' },
     ],
   },
@@ -40,7 +40,7 @@ const STRIPS: Record<ComicId, { label: string; panels: Panel[] }> = {
     label: 'Waking up',
     panels: [
       { sfx: '…', tone: '#141019' },
-      { who: { character: 'joao', facing: 'down' }, bubble: 'Hey. Hey! You alive?', tone: '#9ec1e0' },
+      { who: { character: 'host', facing: 'down' }, bubble: 'Hey. Hey! You alive?', tone: '#9ec1e0' },
       { who: { character: 'guest', facing: 'down', eyesClosed: true }, bubble: 'Ughhh…', tone: '#f2d38a' },
     ],
   },
@@ -207,7 +207,7 @@ function Portrait({
       width={CHAR_W}
       height={HEAD_H}
       role="img"
-      aria-label={character === 'guest' ? 'You' : 'João'}
+      aria-label={character === 'guest' ? 'You' : 'Host'}
       className="absolute bottom-0 left-1/2 w-[88%] -translate-x-1/2"
       style={{ imageRendering: 'pixelated' }}
     />

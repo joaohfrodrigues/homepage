@@ -6,12 +6,3 @@ export function formatDate(iso: string): string {
     day: 'numeric',
   })
 }
-
-/** "Jul 2026" — for hobby/gear feed dates. Empty input yields null. */
-export function formatMonthYear(dateOnly: string): string | null {
-  if (!dateOnly) return null
-  return new Date(`${dateOnly}T00:00:00`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-  })
-}

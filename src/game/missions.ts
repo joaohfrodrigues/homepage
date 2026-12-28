@@ -17,7 +17,7 @@ export interface MissionStep {
   id: string
   /** What to do, shown in the guestbook once the step is reached. */
   title: string
-  /** A nudge, shown in the guestbook and given by João while this is the step to do. */
+  /** A nudge, shown in the guestbook and given by the host while this is the step to do. */
   hint: string
   stat?: (stats: VisitorStats) => boolean
   event?: MissionEvent
@@ -33,7 +33,7 @@ export interface MissionStep {
 export interface Mission {
   id: MissionId
   title: string
-  /** João's choice for a hint while the mission is under way. */
+  /** The host's choice for a hint while the mission is under way. */
   ask: string
   steps: MissionStep[]
   /** What finishing it gives: part of the house opens and/or a sticker (an `ACHIEVEMENTS` id). */
@@ -54,13 +54,13 @@ export const MISSIONS: Mission[] = [
       },
       {
         id: 'ask',
-        title: 'Ask João about the door',
-        hint: 'João must know how to get that door open.',
+        title: 'Ask the host about the door',
+        hint: 'The host must know how to get that door open.',
         prompt: {
-          at: 'joao',
+          at: 'host',
           choice: 'The bathroom door won’t open',
           reply: {
-            speaker: 'João',
+            speaker: 'Host',
             lines: [
               'Ah, that door. It’s older than me, and the wood swells whenever it’s damp, so it jams in the frame.',
               'There’s a knack to it. But a trade secret like that costs a bica. A perfect one.',
@@ -70,20 +70,20 @@ export const MISSIONS: Mission[] = [
       },
       {
         id: 'bica',
-        title: 'Pull João a perfect bica',
-        hint: 'João won’t give up the knack for less than a perfect bica: nine bar, right in the gold.',
+        title: 'Pull the host a perfect bica',
+        hint: 'The host won’t give up the knack for less than a perfect bica: nine bar, right in the gold.',
         event: 'perfect-bica',
-        feedback: 'João will want this one. Take it to him.',
+        feedback: 'The host will want this one. Take it to him.',
       },
       {
         id: 'deliver',
-        title: 'Take the bica to João',
-        hint: 'João is waiting for his bica.',
+        title: 'Take the bica to the host',
+        hint: 'The host is waiting for his bica.',
         prompt: {
-          at: 'joao',
+          at: 'host',
           choice: 'Here’s your bica',
           reply: {
-            speaker: 'João',
+            speaker: 'Host',
             lines: [
               'Perfeito. Okay, here’s the knack.',
               'Lift the handle right up, then put your shoulder into the top corner of the door. That’s where it sticks.',

@@ -42,11 +42,11 @@ const entry = (id: string, score: number, at: string) => ({ id, name: id, score,
 describe('the Redis store', () => {
   test('lists by score, earlier entries first on a tie', async () => {
     const store = redisStore(fakeRedis())
-    await store.put(BOARDS.geoguess, entry('late', 4000, '2026-10-02T00:00:00Z'))
-    await store.put(BOARDS.geoguess, entry('early', 4000, '2026-10-01T00:00:00Z'))
-    await store.put(BOARDS.geoguess, entry('top', 4800, '2026-10-03T00:00:00Z'))
-    expect((await store.top(BOARDS.geoguess, 10)).map((e) => e.id)).toEqual(['top', 'early', 'late'])
-    expect((await store.top(BOARDS.geoguess, 1)).map((e) => e.id)).toEqual(['top'])
+    await store.put(BOARDS.bica, entry('late', 40, '2026-10-02T00:00:00Z'))
+    await store.put(BOARDS.bica, entry('early', 40, '2026-10-01T00:00:00Z'))
+    await store.put(BOARDS.bica, entry('top', 48, '2026-10-03T00:00:00Z'))
+    expect((await store.top(BOARDS.bica, 10)).map((e) => e.id)).toEqual(['top', 'early', 'late'])
+    expect((await store.top(BOARDS.bica, 1)).map((e) => e.id)).toEqual(['top'])
   })
 
   test('hides and shows entries without losing them', async () => {
@@ -64,8 +64,8 @@ describe('the Redis store', () => {
 })
 
 test('rank values keep whole scores apart from the tie-break', () => {
-  const a = rankValue(BOARDS.geoguess, entry('a', 4999, '2030-01-01T00:00:00Z'))
-  const b = rankValue(BOARDS.geoguess, entry('b', 5000, '2020-01-01T00:00:00Z'))
-  expect(Math.floor(a)).toBe(4999)
+  const a = rankValue(BOARDS.bica, entry('a', 99, '2030-01-01T00:00:00Z'))
+  const b = rankValue(BOARDS.bica, entry('b', 100, '2020-01-01T00:00:00Z'))
+  expect(Math.floor(a)).toBe(99)
   expect(b).toBeGreaterThan(a)
 })

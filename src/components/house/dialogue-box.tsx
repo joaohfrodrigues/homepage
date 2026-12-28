@@ -86,7 +86,7 @@ export function DialogueBox({ dialogue, onChoose, onClose, touch = false }: Prop
       <div
         ref={boxRef}
         role="dialog"
-        aria-label={dialogue.speaker ? `Talking to ${dialogue.speaker}` : 'Notice'}
+        aria-label={dialogue.speaker ? `Talking to the ${dialogue.speaker.toLowerCase()}` : 'Notice'}
         tabIndex={-1}
         onKeyDown={onKeyDown}
         onClick={showChoices ? undefined : advance}
@@ -123,7 +123,6 @@ export function DialogueBox({ dialogue, onChoose, onClose, touch = false }: Prop
                   ▸
                 </span>
                 {choice.label}
-                {choice.kind === 'external' && <span aria-hidden>↗</span>}
               </button>
             ))}
           </div>

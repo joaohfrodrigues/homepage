@@ -427,8 +427,6 @@ export function drawSideDoorway(ctx: Ctx, ox: number, oy: number, left: FloorKin
 export type PropName =
   | 'console'
   | 'coatstand'
-  | 'boots'
-  | 'medalstand'
   | 'guestbook'
   | 'bookshelfside'
   | 'wallmap'
@@ -436,7 +434,6 @@ export type PropName =
   | 'officechair'
   | 'floorlamp'
   | 'camerastand'
-  | 'drums'
   | 'chimney'
   | 'tv'
   | 'recordplayer'
@@ -471,8 +468,6 @@ export type PropName =
 export const PROP_SIZES: Record<PropName, { w: number; h: number }> = {
   console: { w: 16, h: 32 }, // 0.5m deep × 1m long, against the side wall
   coatstand: { w: 16, h: 32 },
-  boots: { w: 16, h: 16 },
-  medalstand: { w: 16, h: 32 }, // a freestanding rail: medals and bib above, running shoes at its foot
   guestbook: { w: 16, h: 16 }, // a little stand with the visitors' book open on it
   bookshelfside: { w: 16, h: 32 }, // 1m of shelving along a side wall, seen from above
   wallmap: { w: 48, h: 32 }, // 1.5m × 1m pin map
@@ -480,7 +475,6 @@ export const PROP_SIZES: Record<PropName, { w: number; h: number }> = {
   officechair: { w: 16, h: 16 },
   floorlamp: { w: 16, h: 32 },
   camerastand: { w: 16, h: 32 },
-  drums: { w: 32, h: 32 }, // an electronic kit is about 1m × 1m
   chimney: { w: 64, h: 32 }, // a 2m terracotta chimney breast
   tv: { w: 64, h: 48 }, // 55" screen over a 2m media unit
   recordplayer: { w: 16, h: 32 }, // a 1m sideboard along a side wall with the turntable on top
@@ -514,7 +508,7 @@ export const PROP_SIZES: Record<PropName, { w: number; h: number }> = {
   balloons: { w: 16, h: 32 },
 }
 
-/** Where the scene paints the trip map inside the wall map's frame, in prop pixels. */
+/** Where the scene paints the map inside the wall map's frame, in prop pixels. */
 export const MAP_WALL = { x: 3, y: 4, w: 42, h: 24 }
 /** Status LEDs on the Pi's disk enclosure, blinked by the scene. */
 export const DESK_LEDS = [
@@ -590,18 +584,18 @@ export function drawFocusArrow(ctx: Ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// Zeno, the tuxedo cat
+// The cat
 
-/** Zeno faces down, up or side-on; the game flips side frames to face left. */
+/** The cat faces down, up or side-on; the game flips side frames to face left. */
 export type Facing = 'down' | 'up' | 'side'
 export const FACINGS: Facing[] = ['down', 'up', 'side']
 
 export const CAT_FRAMES = ['down-idle', 'down-a', 'down-b', 'up-idle', 'up-a', 'up-b', 'side-idle', 'side-a', 'side-b', 'sit'] as const
 export type CatFrame = (typeof CAT_FRAMES)[number]
 
-const CAT = { coat: '#1f1d24', sheen: '#3a3742', white: '#f4f1ea', eye: '#b7d35a', nose: '#e8a0a8' }
+const CAT = { coat: '#b8652e', sheen: '#d98a4a', white: '#f4f1ea', eye: '#b7d35a', nose: '#e8a0a8' }
 
-/** One 16x16 frame of Zeno: black coat, white bib, muzzle and socks. Side frames face right. */
+/** One 16x16 frame of the cat: ginger coat, white bib, muzzle and socks. Side frames face right. */
 export function drawCat(ctx: Ctx, ox: number, oy: number, frame: CatFrame, costume?: 'witch') {
   const r = (x: number, y: number, w: number, h: number, color: string) => rect(ctx, ox + x, oy + y, w, h, color)
   const [facing, step] = frame === 'sit' ? ['sit', 'idle'] : frame.split('-')
@@ -692,7 +686,7 @@ export function drawCat(ctx: Ctx, ox: number, oy: number, frame: CatFrame, costu
   }
 }
 
-/** A 7x6 heart that floats up when Zeno is petted. */
+/** A 7x6 heart that floats up when the cat is petted. */
 export function drawHeart(ctx: Ctx) {
   const rows = ['.kk.kk.', 'krrkrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...']
   rows.forEach((row, y) => {
@@ -716,7 +710,7 @@ export function drawPoop(ctx: Ctx) {
   }
 }
 
-/** Three wavy fumes, 9x8, that rise off Zeno's litter box until it's cleaned. */
+/** Three wavy fumes, 9x8, that rise off the cat's litter box until it's cleaned. */
 export function drawStink(ctx: Ctx) {
   const rows = ['.g..g..g.', 'g..g..g..', '.g..g..g.', '..g..g..g', '.g..g..g.', 'g..g..g..', '.g..g..g.', '..g..g..g']
   rows.forEach((row, y) => {

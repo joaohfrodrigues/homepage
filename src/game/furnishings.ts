@@ -29,13 +29,13 @@ export interface Furnishings {
   decor: Decor[]
   interactables: Interactable[]
   npcStart: Point
-  /** João wanders inside this rectangle when nobody is talking to him. */
+  /** The host wanders inside this rectangle when nobody is talking to him. */
   npcArea: { x: number; y: number; w: number; h: number }
   /** Solid furniture people can still step onto: the sofa's seat, so whoever wakes on it can get up. */
   seats: Point[]
-  zeno: {
+  cat: {
     start: Point
-    /** Furniture that's solid for people but that Zeno happily walks on. */
+    /** Furniture that's solid for people but that the cat happily walks on. */
     perches: Point[]
     /** Favourite places he trots off to and sits in for a while. */
     spots: Point[]
@@ -107,7 +107,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   // Two street windows either side of a terracotta chimney breast; the TV hangs on
   // it, so the sofa faces the soft north light rather than having it behind the screen.
   prop('chimney', 4, 1, false)
-  topicItem('watching', prop('tv', 4, 1))
+  interactables.push({ id: 'tv', label: 'TV', tiles: prop('tv', 4, 1), action: { type: 'dialogue', id: 'tv' } })
   prop('coffeetable', 5, 4)
   // It faces the TV, so its seat is the top row, its back the bottom one.
   const seats = prop('sofa', 4, 5).filter((tile) => tile.y === 5)
@@ -142,7 +142,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   })
   interactables.push({
     id: 'fridge',
-    label: 'Fridge — magnets, and something cold',
+    label: 'Fridge — something cold',
     tiles: prop('fridge', 3, 12),
     action: { type: 'dialogue', id: 'fridge' },
   })
@@ -152,17 +152,16 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   prop('kcounter', 1, 17)
   interactables.push({
     id: 'litterbox',
-    label: 'Clean Zeno’s litter box',
+    label: 'Clean the cat’s litter box',
     tiles: prop('litterbox', 5, 17),
     action: { type: 'dialogue', id: 'litterbox-clean' },
   })
 
   // --- Entrance hall (1.5 × 3.5m), open to the living room ------------------------
-  topicItem('running', prop('medalstand', 7, 11))
   prop('console', 7, 13)
   interactables.push({
     id: 'letterbox',
-    label: 'Post on the console — get in touch',
+    label: 'Post on the console',
     tiles: [{ x: 7, y: 13 }],
     action: { type: 'dialogue', id: 'letterbox' },
     cue: { x: 4, y: 9, w: 9, h: 6 },
@@ -174,7 +173,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
     action: { type: 'panel', panel: 'directory' },
     cue: { x: 4, y: 16, w: 9, h: 11 },
   })
-  topicItem('hiking', [...prop('coatstand', 9, 13), ...prop('boots', 9, 15)])
+  prop('coatstand', 9, 13)
   interactables.push({
     id: 'guestbook',
     label: 'Guestbook — your visit so far',
@@ -267,7 +266,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   // --- Study (3 × 3.5m) ---------------------------------------------------------
   // Entered from the end of the corridor, so its whole north wall is free for
   // the map and the desk.
-  topicItem('trips', prop('wallmap', 16, 9))
+  prop('wallmap', 16, 9)
   // The workstation: its terminal is logged into the Pi at the end of the desk
   // and links the About page, where the work lives. The
   // home server series itself lives on the bookshelves.
@@ -280,7 +279,6 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   prop('officechair', 20, 12, false)
   topicItem('writing', [...prop('bookshelfside', 21, 13), ...prop('bookshelfside', 21, 15)])
   prop('floorlamp', 16, 13)
-  topicItem('drums', prop('drums', 16, 15))
   topicItem('camera', prop('camerastand', 19, 16))
   limezu('pottedTree', 21, 17)
 
@@ -299,7 +297,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
     limezu('sprig', 20, 2, false)
   } else if (season === 'halloween') {
     prop('pumpkin', 9, 17)
-  } else if (season === 'newyear' || season === 'birthday') {
+  } else if (season === 'newyear') {
     garlands()
     prop('balloons', 5, 8)
   }
@@ -310,7 +308,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
     npcStart: { x: 6, y: 8 },
     npcArea: { x: 2, y: 3, w: 8, h: 8 },
     seats,
-    zeno: {
+    cat: {
       start: { x: 6, y: 9 },
       perches: [
         ...seats,

@@ -6,7 +6,7 @@ free to use, including commercially, with no attribution required. The
 licence doesn't allow redistributing the files on their own, unchanged; they
 are here only as part of this site.
 
-- zeno-meow.mp3  Zeno's meow when he's petted
+- cat-meow.mp3   the cat's meow when he's petted
 - beer.mp3       a Super Bock opening
 - coffee.mp3     the coffee machine pulling a bica
 - seagull.mp3    a gull over the rooftops (trimmed to its first long call)

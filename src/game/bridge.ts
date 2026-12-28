@@ -7,7 +7,6 @@ export type PanelId =
   | 'directory'
   | 'wardrobe'
   | 'bica'
-  | 'geoguess'
   | 'guestbook'
   | 'recordplayer'
   | 'leaderboards'
@@ -20,7 +19,7 @@ export type InteractAction =
   | { type: 'panel'; panel: PanelId }
 
 export type DialogueId =
-  | 'joao'
+  | 'host'
   | 'letterbox'
   | 'front-door'
   | 'bed'
@@ -28,10 +27,11 @@ export type DialogueId =
   | 'bathroom'
   | 'cabinet'
   | 'balcony'
-  | 'zeno'
+  | 'cat'
   | 'litterbox-clean'
   | 'litterbox-dirty'
   | 'fridge'
+  | 'tv'
 
 /** What a temporary effect on the guest comes from; each source has at most one going. */
 export type EffectSource = 'caffeine' | 'beer' | 'hangover'
@@ -63,7 +63,7 @@ export interface PlayerEffect {
   ms: number
 }
 
-/** Something the directory can take the guest to: an interactable's id, or João himself. */
+/** Something the directory can take the guest to: an interactable's id, or the host himself. */
 export type VisitTarget = string
 
 /** The interactable the player is facing or hovering, shown in the HUD. */
@@ -93,7 +93,7 @@ interface GameEvents {
 
 interface UiEvents {
   teleport: RoomId
-  /** Stand the guest next to an item (or João), facing it; answered with `arrived`. */
+  /** Stand the guest next to an item (or the host), facing it; answered with `arrived`. */
   visit: VisitTarget
   inputEnabled: boolean
   /** Whether a page or panel window sits over the house. */
@@ -112,8 +112,8 @@ interface UiEvents {
   /** Lisbon's sky through the windows and on the balcony. */
   weather: Weather
   outfit: Outfit
-  /** João in a new look: the owner's, or one picked in the wardrobe after the Konami code. */
-  joaoLook: Outfit
+  /** The host in a new look, picked in the wardrobe after the Konami code. */
+  hostLook: Outfit
   /** Everything missions have opened so far; anything left out is (or goes back to being) shut. */
   unlocks: UnlockId[]
   /** Start (or, with null, end) an effect on the guest. */

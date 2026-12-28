@@ -54,7 +54,7 @@ export function skyAt(date: Date): Sky {
   return { night, warmth: smooth(rising * setting), moon: moonAge(date) }
 }
 
-/** Whether the house counts as at night: lamps on, the moon in the HUD, João's night-time lines. */
+/** Whether the house counts as at night: lamps on, the moon in the HUD, the host's night-time lines. */
 export function isNight(sky: Sky): boolean {
   return sky.night >= 0.5
 }

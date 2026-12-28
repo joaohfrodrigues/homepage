@@ -6,12 +6,12 @@ a plain HTML version for screen readers, crawlers and visitors without JavaScrip
 
 ## Reader mode
 
-Writing (`/writing/**`) and About (`/about`) have one source each but two looks. Reached from
-outside the house (the landing page, a shared link, a search result), they show as plain pages
-under the site header, and the game doesn't load. Opened from inside the house, they're windows
-over it. `HouseFrame` (`house-frame.tsx`) picks the look, and `isReaderPath` lists the pages. Once a
-visitor enters the house, every page opens over it for the rest of the visit. Any other deep link,
-such as `/photography`, still boots the house.
+Writing (`/writing/**`), photography (`/photography/**`) and About (`/about`) have one source each
+but two looks. Reached from outside the house (the landing page, a shared link, a search result),
+they show as plain pages under the site header, and the game doesn't load. Opened from inside the
+house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks the look, and `isReaderPath`
+lists the pages. Once a visitor enters the house, every page opens over it for the rest of the
+visit.
 
 ## Playing
 
@@ -23,36 +23,30 @@ thing walks to it; a second tap uses it.
 Back always closes the top layer. Pages have real URLs, and panels, dialogue and the lightbox each
 push a history entry while open (`useHistoryLayer` in `house-navigation.tsx`).
 
-A first visit opens a welcome card asking who's visiting: a friend goes straight in, the curious
-get shortcuts, and *Here to hire* offers the About page or the interview. It's skipped on deep links
-and remembered once dismissed.
-
-The interview is an optional one-minute tour for recruiters, also offered on the About page and by
-João when asked about work. It moves the guest to four stops (the desk, the Pi, the bookshelves,
-João), each with a card built from the Work content (`interview.ts`); a stop whose project isn't
-in `content/work.yaml` drops out. It ends on LinkedIn and GitHub only, never the CV or email.
+A first visit opens a welcome card. It's skipped on deep links and remembered once dismissed.
 
 ## Rooms
 
 | Room | What's there |
 | --- | --- |
-| Entrance hall | Running and hiking kit, the guestbook, the contact note |
-| Living room | TV (film and series), João, and a record player with a synthesised lo-fi loop |
-| Kitchen | Bica machine, and the fridge: a photo-location guessing game, and beer |
+| Entrance hall | The guestbook, the post (leads to About) |
+| Living room | The host, the cat, and a record player with a synthesised lo-fi loop |
+| Kitchen | Bica machine, and beer in the fridge |
 | Corridor | Trophy poster: leaderboards and the Hall of Fame |
-| Study | Workstation terminal (leads to About & work), wall map (photography), bookshelves (writing), camera, drums |
+| Study | Workstation terminal (leads to About & work), camera (photography), bookshelves (writing) |
 | Bedroom | Wardrobe (outfits), bed (nap), balcony |
 | Bathroom | Locked until its mission is done; the cabinet holds paracetamol |
 
 The study's workstation is a shell logged into the Raspberry Pi. It opens on a scripted session
 (`terminal-session.ts`, built from the Work content) and then takes commands
 (`terminal-commands.ts`): the site is the home directory, so `ls`, `cd`, `cat` and `open` browse
-writing, photography, hobbies and work, and Pi commands such as `docker ps` link the home-server
+writing, photography and work, and Pi commands such as `docker ps` link the home-server
 article they come from. `help` doesn't list everything; finding three secret commands earns a
 sticker.
 
-João introduces himself on the first chat, then gives one tip per chat about something the visitor
-hasn't found yet (`joaoTips` in `dialogues.ts`).
+The host and the cat are made-up characters: keep personal details about the site's owner out of the
+house, whose only link to them is the About page. The host gives a welcome on the first chat, then
+one tip per chat about something the visitor hasn't found yet (`hostTips` in `dialogues.ts`).
 
 ## Progress
 
@@ -79,13 +73,13 @@ The house follows Lisbon's clock and sun (`src/lib/sun.ts`, computed, no API): d
 the windows, blue dusk, and at night only the visible lamps and screens are lit (`lighting.ts`).
 Lisbon's real weather (`/api/weather`) greys the glass and brings rain or lightning
 (`weather-layer.ts`). Seasonal decorations (`seasons.ts`) appear for Christmas, Santos Populares,
-Halloween, New Year and João's birthday.
+Halloween and New Year.
 
 Preview any of these with URL parameters:
 
 - `?time=21:15` (Lisbon time)
 - `?weather=clear|cloudy|rain|storm`
-- `?season=xmas|santos|halloween|newyear|birthday|none`
+- `?season=xmas|santos|halloween|newyear|none`
 
 ## Software rendering
 

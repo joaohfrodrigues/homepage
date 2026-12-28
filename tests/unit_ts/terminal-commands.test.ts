@@ -11,16 +11,12 @@ import {
 import type { TerminalOutput, WorkstationInfo } from '../../src/components/house/terminal-session'
 
 const INFO: WorkstationInfo = {
-  headline: 'Senior Data Engineer · Lisbon',
-  now: 'Senior Data Engineer at Somewhere, since 2025',
   projects: [{ name: 'home-server', href: '/writing/projects/raspberry-pi' }],
-  cvUrl: '/files/cv.pdf',
   writing: {
     projects: [{ slug: 'raspberry-pi', title: 'Home server', articles: [{ slug: 'part-1', title: 'Part 1' }] }],
     articles: [{ slug: 'how-this-site-works', title: 'How this site works' }],
   },
-  trips: [{ slug: 'italy-2025', title: 'Italy · 2025' }],
-  hobbies: [{ slug: 'running', title: 'Running' }],
+  albums: [{ slug: 'italy-2025', title: 'Italy · 2025' }],
 }
 
 const CTX: ShellContext = {
@@ -49,7 +45,7 @@ const hrefs = (output: TerminalOutput[]) => output.flatMap((o) => (o.kind === 'l
 describe('Getting around the site', () => {
   test('ls lists the sections as folders that link their pages, hiding dotfiles', () => {
     const { output } = run('ls')
-    expect(printed(output)).toBe('about.md work/ projects/ writing/ photography/ hobbies/')
+    expect(printed(output)).toBe('about.md work/ projects/ writing/ photography/')
     expect(hrefs(output)).toContain('/photography')
     expect(printed(run('ls -a').output)).toContain('.plan')
   })
@@ -60,13 +56,13 @@ describe('Getting around the site', () => {
     const { output } = run('cd writing', 'ls')
     expect(printed(output)).toBe('raspberry-pi/ how-this-site-works.md')
     expect(hrefs(run('cd writing/raspberry-pi', 'ls').output)).toEqual(['/writing/projects/raspberry-pi/part-1'])
-    expect(run('cd writing', 'cd ..', 'pwd').output).toEqual([{ kind: 'text', text: '/home/joao' }])
+    expect(run('cd writing', 'cd ..', 'pwd').output).toEqual([{ kind: 'text', text: '/home/guest' }])
   })
 
   test('open takes a file or folder to its page, with or without the .md', () => {
     expect(run('open photography/italy-2025').effect).toEqual({ type: 'open', href: '/photography/italy-2025', download: false })
     expect(run('cd writing', 'open how-this-site-works').effect).toMatchObject({ href: '/writing/how-this-site-works' })
-    expect(run('open ~/work/cv.pdf').effect).toEqual({ type: 'open', href: '/files/cv.pdf', download: true })
+    expect(run('open ~/work/work.html').effect).toMatchObject({ href: '/about' })
   })
 
   test('says what went wrong, and rings the bell', () => {
@@ -108,7 +104,7 @@ describe('Secrets', () => {
 
   test('each egg is found once its command is typed', () => {
     expect(run('sudo make me a bica')).toMatchObject({ egg: 'bica', sound: 'steam' })
-    expect(run('cat zeno')).toMatchObject({ egg: 'zeno', sound: 'meow' })
+    expect(run('cat cat')).toMatchObject({ egg: 'cat', sound: 'meow' })
     expect(run('rm -rf /').egg).toBe('rm')
     expect(run('cat .plan').egg).toBe('plan')
     expect(run('ping tejo').egg).toBe('lisbon')

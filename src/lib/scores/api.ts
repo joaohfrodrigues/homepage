@@ -27,7 +27,7 @@ function clientIp(request: Request): string {
   return forwarded || request.headers.get('x-real-ip') || 'unknown'
 }
 
-/** `GET ?board=geoguess&limit=10`: the board's top entries. */
+/** `GET ?board=bica&limit=10`: the board's top entries. */
 export async function listScores(request: Request, store: ScoreStore | null): Promise<Response> {
   const params = new URL(request.url).searchParams
   const board = getBoard(params.get('board') ?? '')

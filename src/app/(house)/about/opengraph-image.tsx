@@ -6,7 +6,7 @@ import { AUTHOR_NAME } from '@/lib/site-config'
 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const alt = 'João Rodrigues, data engineer in Lisbon, beside a window onto his pixel-art house'
+export const alt = 'João Rodrigues, data engineer in Lisbon, beside a window onto a pixel-art house'
 
 const INK = '#2a2233'
 const PAPER = '#f4ecd8'
@@ -41,7 +41,7 @@ export default async function Image() {
         </div>
         <div style={{ display: 'flex', flex: 1, padding: '48px 48px 48px 0' }}>
           <div style={{ display: 'flex', flex: 1, border: `8px solid ${PAPER}`, overflow: 'hidden' }}>
-            {/* The snapshot at 1.25×, framed on João and Zeno, above its own caption. */}
+            {/* The snapshot at 1.25×, framed on the host and the cat, above its own caption. */}
             <img
               src={`data:image/png;base64,${house.toString('base64')}`}
               alt=""

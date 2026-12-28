@@ -26,14 +26,12 @@ function stickersEarned(stats: VisitorStats): number {
  * Fame that's the full set of stickers, or nothing until they have it.
  */
 const LOCAL_BEST: Record<BoardId, (stats: VisitorStats) => number> = {
-  geoguess: (stats) => stats.geoBest,
   bica: (stats) => stats.bicaBestStreak,
   [HALL]: (stats) => (stickersEarned(stats) === ACHIEVEMENTS.length ? ACHIEVEMENTS.length : 0),
 }
 
 /** Where to find each game, for a visitor who hasn't played it yet. */
 const WHERE: Partial<Record<BoardId, string>> = {
-  geoguess: 'the fridge in the kitchen',
   bica: 'the coffee machine in the kitchen',
 }
 
@@ -115,8 +113,8 @@ export function ScoresPanel({ onClose }: Props) {
   return (
     <PanelWindow eyebrow="Corridor · Trophy poster" title="Leaderboards" onClose={onClose}>
       <p className="mb-4 text-sm text-[#6d6359]">
-        The best visitors at the kitchen games, and the Hall of Fame of everyone who collected every sticker. Beat your own
-        best at the fridge or the coffee machine to put your name up.
+        The best visitors at the coffee machine, and the Hall of Fame of everyone who collected every sticker. Beat your own
+        best to put your name up.
       </p>
       <TabBar
         id={id}

@@ -19,7 +19,7 @@ import {
   type UnlockId,
 } from './layout'
 import { LIMEZU_FURNITURE_URL, drawLimezu, limezuRect } from './limezu-furniture'
-import { fitView, isOnMap, projectToMap } from './map-projection'
+import { europeView } from './map-projection'
 import { LAND_URL, renderMap, type LandData } from './world-map'
 import { WeatherLayer } from './weather-layer'
 import { Exterior } from './exterior'
@@ -67,19 +67,17 @@ import {
   type CharacterName,
   type Outfit,
 } from './characters'
-import type { Trip } from '@/lib/photos'
 import type { Season } from './seasons'
 
 export interface HouseSceneConfig {
   bridge: HouseBridge
-  trips: Trip[]
   startRoom: RoomId
   fontFamily: string
   /** Lisbon's light when the house opens. */
   sky: Sky
   outfit: Outfit
-  /** João's look: the owner's, or one this browser picked in the wardrobe. */
-  joaoLook: Outfit
+  /** The host's look: the code's, or one this browser picked in the wardrobe. */
+  hostLook: Outfit
   /** What missions have opened up already. */
   unlocks: UnlockId[]
   /** Holiday decorations to put up, if any. */
@@ -125,16 +123,16 @@ const DOOR_SHUT = 0
 const DOOR_OPEN_FRAME = DOOR_POSES.length - 1
 const DOOR_OPEN = 'bathroom-door-open'
 const DOOR_RATTLE = 'bathroom-door-rattle'
-const ZENO_STEP_MS = 300
-const ZENO_TICK_MS = 380
-/** Zeno gives up on a favourite spot that's further than this many steps away. */
-const ZENO_MAX_TRIP = 40
+const CAT_STEP_MS = 300
+const CAT_TICK_MS = 380
+/** The cat gives up on a favourite spot that's further than this many steps away. */
+const CAT_MAX_TRIP = 40
 /** How far he'll chase the toy after batting it before losing interest. */
-const ZENO_MAX_CHASE = 6
+const CAT_MAX_CHASE = 6
 const TOY_SLIDE_MS = 120
 /** Gaps between his games with the toy, and between litter box visits. */
-const ZENO_PLAY_GAP_MS: [number, number] = [60_000, 120_000]
-const ZENO_LITTER_GAP_MS: [number, number] = [120_000, 240_000]
+const CAT_PLAY_GAP_MS: [number, number] = [60_000, 120_000]
+const CAT_LITTER_GAP_MS: [number, number] = [120_000, 240_000]
 /** Gap between an effect's camera-shake bursts, and between jitters of the guest. */
 const SHAKE_GAP_MS = 1100
 const JITTER_MS = 70
@@ -148,20 +146,20 @@ const BLUR_DRIFT_MS = 1100
  */
 const SOFTWARE_FPS = 30
 const SOFTWARE_COVERED_FPS = 5
-/** People leave chairs to visitors and cats; João stays off them. */
+/** People leave chairs to visitors and cats; the host stays off them. */
 const CHAIR_PROPS = new Set<PropName>(['chair', 'chairup', 'officechair', 'cafechair'])
 
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min)
 
 interface Walker {
   sprite: Phaser.GameObjects.Sprite
-  who: CharacterName | 'zeno'
+  who: CharacterName | 'cat'
   tile: Point
   facing: Direction
   moving: boolean
 }
 
-type Target = { kind: 'object'; object: Interactable } | { kind: 'npc' } | { kind: 'zeno' }
+type Target = { kind: 'object'; object: Interactable } | { kind: 'npc' } | { kind: 'cat' }
 
 const key = (p: Point) => `${p.x},${p.y}`
 
@@ -186,24 +184,24 @@ export class HouseScene extends Phaser.Scene {
     }
   >()
   private npcOutline!: Phaser.GameObjects.Sprite
-  private zeno!: Walker
-  private zenoOutline!: Phaser.GameObjects.Sprite
-  /** Tiles Zeno can stand on that people can't: the sofa, the bed, his litter box. */
-  private zenoPerches = new Set<string>()
-  private zenoPath: Point[] = []
-  private zenoRestUntil = 0
+  private cat!: Walker
+  private catOutline!: Phaser.GameObjects.Sprite
+  /** Tiles the cat can stand on that people can't: the sofa, the bed, his litter box. */
+  private catPerches = new Set<string>()
+  private catPath: Point[] = []
+  private catRestUntil = 0
   /** True while he's on his way to one of his spots, so he settles there on arrival. */
-  private zenoOnTrip = false
+  private catOnTrip = false
   /** In a game with his toy, and how many more pounces he has in him. */
-  private zenoPlaying = false
-  private zenoChases = 0
+  private catPlaying = false
+  private catChases = 0
   private toy!: Phaser.GameObjects.Image
   private toyTile!: Point
-  private zenoNextPlayAt = 0
-  private zenoNextLitterAt = 0
-  private zenoLitterTrip = false
+  private catNextPlayAt = 0
+  private catNextLitterAt = 0
+  private catLitterTrip = false
   /** Busy in his litter box: not to be petted. */
-  private zenoInBox = false
+  private catInBox = false
   private litterDirty = false
   private stink!: Phaser.GameObjects.Image
   private poop!: Phaser.GameObjects.Image
@@ -278,7 +276,7 @@ export class HouseScene extends Phaser.Scene {
     this.bakeHouse()
     this.addBathroomDoor()
     this.bakeCharacters()
-    this.bakeZeno()
+    this.bakeCat()
     this.buildCollision()
     this.addAmbience()
 
@@ -294,14 +292,14 @@ export class HouseScene extends Phaser.Scene {
     const start = getRoom(this.cfg.startRoom).spawn
     this.player = this.addWalker('guest', start, this.spawnFacing(this.cfg.startRoom))
     const npcStart = this.furnishings.npcStart
-    this.npc = this.addWalker('joao', npcStart, 'down')
+    this.npc = this.addWalker('host', npcStart, 'down')
     this.npcLabel = this.add
-      .text(0, 0, 'João', this.textStyle('#f4ecd8', '#2a2233'))
+      .text(0, 0, 'Host', this.textStyle('#f4ecd8', '#2a2233'))
       .setOrigin(0.5, 1)
       .setDepth(34)
     this.syncNpcLabel()
     this.npcOutline = this.add
-      .sprite(this.npc.sprite.x, this.npc.sprite.y, 'house-chars-outline', 'joao-down-idle-0')
+      .sprite(this.npc.sprite.x, this.npc.sprite.y, 'house-chars-outline', 'host-down-idle-0')
       .setOrigin(0.5, 1)
       .setVisible(false)
 
@@ -309,18 +307,18 @@ export class HouseScene extends Phaser.Scene {
     this.setupInput()
     this.setupBridge()
 
-    const zeno = this.furnishings.zeno
-    zeno.perches.forEach((tile) => this.zenoPerches.add(key(tile)))
-    this.zeno = this.addWalker('zeno', zeno.start, 'down', 'house-zeno')
-    this.zenoOutline = this.add
-      .sprite(this.zeno.sprite.x, this.zeno.sprite.y, 'house-zeno-outline', 'zeno-down-idle')
+    const cat = this.furnishings.cat
+    cat.perches.forEach((tile) => this.catPerches.add(key(tile)))
+    this.cat = this.addWalker('cat', cat.start, 'down', 'house-cat')
+    this.catOutline = this.add
+      .sprite(this.cat.sprite.x, this.cat.sprite.y, 'house-cat-outline', 'cat-down-idle')
       .setOrigin(0.5, 1)
       .setVisible(false)
 
     // His first visit to the litter box comes within a minute or so, so visitors get to see it.
-    this.zenoNextPlayAt = this.time.now + between([30_000, 60_000])
-    this.zenoNextLitterAt = this.time.now + between([40_000, 80_000])
-    const box = zeno.litterBox
+    this.catNextPlayAt = this.time.now + between([30_000, 60_000])
+    this.catNextLitterAt = this.time.now + between([40_000, 80_000])
+    const box = cat.litterBox
     this.stink = this.add
       .image(box.x * TILE + 4, box.y * TILE - 2, 'litter-stink')
       .setOrigin(0, 1)
@@ -335,16 +333,16 @@ export class HouseScene extends Phaser.Scene {
       this.tweens.add({ targets: this.stink, y: this.stink.y - 2, alpha: 0.5, duration: 900, yoyo: true, repeat: -1 })
     }
 
-    this.toyTile = { ...zeno.toy }
+    this.toyTile = { ...cat.toy }
     this.toy = this.add
-      .image(this.toyTile.x * TILE, this.toyTile.y * TILE, 'zeno-toy')
+      .image(this.toyTile.x * TILE, this.toyTile.y * TILE, 'cat-toy')
       .setOrigin(0, 0)
       .setDepth(2)
 
     this.time.addEvent({ delay: 1800, loop: true, callback: () => this.wanderNpc() })
-    this.time.addEvent({ delay: ZENO_TICK_MS, loop: true, callback: () => this.tickZeno() })
+    this.time.addEvent({ delay: CAT_TICK_MS, loop: true, callback: () => this.tickCat() })
 
-    const lit = [this.houseBase, this.player.sprite, this.npc.sprite, this.zeno.sprite, this.toy, this.poop]
+    const lit = [this.houseBase, this.player.sprite, this.npc.sprite, this.cat.sprite, this.toy, this.poop]
     if (this.bathroomDoor) lit.push(this.bathroomDoor)
     // The lit shader is most of a frame's cost on the CPU; there the lamps keep their tints instead.
     if (!this.softwareRender) this.lighting.useShaderLights(lit)
@@ -376,7 +374,7 @@ export class HouseScene extends Phaser.Scene {
       if (dir && this.isWalkable(next.x, next.y)) {
         this.tryStep(dir)
       } else {
-        // Something (usually João) stepped into the way — give up on the walk.
+        // Something (usually the host) stepped into the way — give up on the walk.
         this.path = []
         this.pendingTarget = null
       }
@@ -457,26 +455,14 @@ export class HouseScene extends Phaser.Scene {
     texture.refresh()
   }
 
-  /** The trip map in its frame on the study wall, one pin per trip. */
+  /** The map of Europe in its frame on the study wall. */
   private drawWallMap(ctx: CanvasRenderingContext2D) {
     const frame = this.propAt('wallmap')
     if (!frame) return
     const land = this.cache.json.get('world-land') as LandData | undefined
     const ox = frame.x * TILE + MAP_WALL.x
     const oy = frame.y * TILE + MAP_WALL.y
-    const firstStops = this.cfg.trips.map((trip) => trip.stops[0]).filter((stop) => stop && isOnMap(stop.lat, stop.lon))
-    // Framed around every trip, like the full-size travel map.
-    const view = fitView(firstStops, MAP_WALL.w / MAP_WALL.h)
-    if (land) ctx.putImageData(renderMap(land, view, MAP_WALL.w, MAP_WALL.h), ox, oy)
-    for (const stop of firstStops) {
-      const pos = projectToMap(stop.lat, stop.lon, view)
-      const px = ox + Math.round(pos.x * (MAP_WALL.w - 1))
-      const py = oy + Math.round(pos.y * (MAP_WALL.h - 1))
-      ctx.fillStyle = '#2a2233'
-      ctx.fillRect(px - 1, py - 1, 3, 3)
-      ctx.fillStyle = '#e04434'
-      ctx.fillRect(px, py, 1, 1)
-    }
+    if (land) ctx.putImageData(renderMap(land, europeView(MAP_WALL.w / MAP_WALL.h), MAP_WALL.w, MAP_WALL.h), ox, oy)
   }
 
   /** Every frame of a person's sheet: direction, animation and frame index, in atlas order. */
@@ -489,13 +475,13 @@ export class HouseScene extends Phaser.Scene {
   }
 
   private bakeCharacters() {
-    const who: CharacterName[] = ['guest', 'joao']
+    const who: CharacterName[] = ['guest', 'host']
     const atlas = this.textures.get('house-characters').getSourceImage() as HTMLImageElement
     const frames = this.characterFrames()
     const texture = this.textures.createCanvas('house-chars', frames.length * CHAR_W, who.length * CHAR_H)!
     const ctx = texture.getContext()
     who.forEach((name, row) => {
-      const look = name === 'guest' ? this.cfg.outfit : this.cfg.joaoLook
+      const look = name === 'guest' ? this.cfg.outfit : this.cfg.hostLook
       frames.forEach((f, col) => {
         drawCharacter(ctx, atlas, col * CHAR_W, row * CHAR_H, look, f.direction, f.anim, f.frame)
         texture.add(`${name}-${f.name}`, 0, col * CHAR_W, row * CHAR_H, CHAR_W, CHAR_H)
@@ -503,10 +489,10 @@ export class HouseScene extends Phaser.Scene {
     })
     texture.refresh()
 
-    // Matching outline frames (1px larger each side) for João's focus cue.
+    // Matching outline frames (1px larger each side) for the host's focus cue.
     const outlines = this.textures.createCanvas('house-chars-outline', frames.length * (CHAR_W + 2), CHAR_H + 2)!
-    frames.forEach((f, col) => outlines.add(`joao-${f.name}`, 0, col * (CHAR_W + 2), 0, CHAR_W + 2, CHAR_H + 2))
-    this.paintJoaoOutlines(this.cfg.joaoLook)
+    frames.forEach((f, col) => outlines.add(`host-${f.name}`, 0, col * (CHAR_W + 2), 0, CHAR_W + 2, CHAR_H + 2))
+    this.paintHostOutlines(this.cfg.hostLook)
 
     // A walk cycle covers two steps; the idle loop is a slow breath.
     for (const name of who) {
@@ -523,11 +509,11 @@ export class HouseScene extends Phaser.Scene {
     }
   }
 
-  /** Zeno's frames, his matching outlines for the focus cue, and his walk cycles. */
-  private bakeZeno() {
-    const sheet = this.textures.createCanvas('house-zeno', CAT_FRAMES.length * TILE, TILE)!
+  /** The cat's frames, his matching outlines for the focus cue, and his walk cycles. */
+  private bakeCat() {
+    const sheet = this.textures.createCanvas('house-cat', CAT_FRAMES.length * TILE, TILE)!
     const OUT = TILE + 2
-    const outlines = this.textures.createCanvas('house-zeno-outline', CAT_FRAMES.length * OUT, OUT)!
+    const outlines = this.textures.createCanvas('house-cat-outline', CAT_FRAMES.length * OUT, OUT)!
     const frame = document.createElement('canvas')
     frame.width = TILE
     frame.height = TILE
@@ -536,24 +522,24 @@ export class HouseScene extends Phaser.Scene {
     const costume = this.cfg.season === 'halloween' ? 'witch' : undefined
     CAT_FRAMES.forEach((name, i) => {
       drawCat(sheet.getContext(), i * TILE, 0, name, costume)
-      sheet.add(`zeno-${name}`, 0, i * TILE, 0, TILE, TILE)
+      sheet.add(`cat-${name}`, 0, i * TILE, 0, TILE, TILE)
       frameCtx.clearRect(0, 0, TILE, TILE)
       drawCat(frameCtx, 0, 0, name, costume)
       outlines.getContext().drawImage(traceSilhouette(frame).outline, i * OUT, 0)
-      outlines.add(`zeno-${name}`, 0, i * OUT, 0, OUT, OUT)
+      outlines.add(`cat-${name}`, 0, i * OUT, 0, OUT, OUT)
     })
     sheet.refresh()
     outlines.refresh()
     for (const facing of FACINGS) {
       this.anims.create({
-        key: `zeno-walk-${facing}`,
-        frames: ['a', 'idle', 'b', 'idle'].map((step) => ({ key: 'house-zeno', frame: `zeno-${facing}-${step}` })),
+        key: `cat-walk-${facing}`,
+        frames: ['a', 'idle', 'b', 'idle'].map((step) => ({ key: 'house-cat', frame: `cat-${facing}-${step}` })),
         frameRate: 12,
         repeat: -1,
       })
     }
     // His toy lives outside the baked house so it can move.
-    const toy = this.textures.createCanvas('zeno-toy', TILE, TILE)!
+    const toy = this.textures.createCanvas('cat-toy', TILE, TILE)!
     drawProp(toy.getContext(), 0, 0, 'cattoy')
     toy.refresh()
     const poop = this.textures.createCanvas('litter-poop', TILE, TILE)!
@@ -562,7 +548,7 @@ export class HouseScene extends Phaser.Scene {
     const stink = this.textures.createCanvas('litter-stink', 9, 8)!
     drawStink(stink.getContext())
     stink.refresh()
-    const heart = this.textures.createCanvas('zeno-heart', 7, 6)!
+    const heart = this.textures.createCanvas('cat-heart', 7, 6)!
     drawHeart(heart.getContext())
     heart.refresh()
   }
@@ -613,11 +599,11 @@ export class HouseScene extends Phaser.Scene {
       const corridor = getRoom('corridor')
       this.placeGuest(corridor.spawn, corridor.spawnFacing)
     }
-    if (shut(this.zeno.tile)) {
-      const start = this.furnishings.zeno.start
-      this.zenoPath = []
-      this.zeno.tile = { ...start }
-      this.zeno.sprite.setPosition(start.x * TILE + TILE / 2, (start.y + 1) * TILE).setDepth(10 + start.y / 100)
+    if (shut(this.cat.tile)) {
+      const start = this.furnishings.cat.start
+      this.catPath = []
+      this.cat.tile = { ...start }
+      this.cat.sprite.setPosition(start.x * TILE + TILE / 2, (start.y + 1) * TILE).setDepth(10 + start.y / 100)
     }
     this.updateHint()
   }
@@ -829,7 +815,7 @@ export class HouseScene extends Phaser.Scene {
 
   /**
    * Passing out after one too many: a slow fade to black, and the guest comes
-   * to on the living-room sofa in the morning, with João standing over them.
+   * to on the living-room sofa in the morning, with the host standing over them.
    */
   private doze() {
     const sofa = this.propAt('sofa')
@@ -865,18 +851,18 @@ export class HouseScene extends Phaser.Scene {
     const texture = this.textures.get('house-chars') as Phaser.Textures.CanvasTexture
     const atlas = this.textures.get('house-characters').getSourceImage() as HTMLImageElement
     const ctx = texture.getContext()
-    // The guest is the first row of the sheet, João the second.
+    // The guest is the first row of the sheet, the host the second.
     const y = name === 'guest' ? 0 : CHAR_H
     ctx.clearRect(0, y, texture.width, CHAR_H)
     this.characterFrames().forEach((f, col) => {
       drawCharacter(ctx, atlas, col * CHAR_W, y, look, f.direction, f.anim, f.frame)
     })
     texture.refresh()
-    if (name === 'joao') this.paintJoaoOutlines(look)
+    if (name === 'host') this.paintHostOutlines(look)
   }
 
-  /** Traces João's focus-cue outlines from his look, frame by frame. */
-  private paintJoaoOutlines(look: Outfit) {
+  /** Traces the host's focus-cue outlines from his look, frame by frame. */
+  private paintHostOutlines(look: Outfit) {
     const outlines = this.textures.get('house-chars-outline') as Phaser.Textures.CanvasTexture
     const atlas = this.textures.get('house-characters').getSourceImage() as HTMLImageElement
     const frame = document.createElement('canvas')
@@ -982,7 +968,7 @@ export class HouseScene extends Phaser.Scene {
       cue.sparkle.setVisible(this.inputEnabled && !isFocused && this.isNear(id))
     }
     this.npcOutline.setVisible(target?.kind === 'npc')
-    this.zenoOutline.setVisible(target?.kind === 'zeno')
+    this.catOutline.setVisible(target?.kind === 'cat')
     this.focusArrow.setVisible(target !== null)
   }
 
@@ -1019,9 +1005,9 @@ export class HouseScene extends Phaser.Scene {
         .setAlpha(still ? 1 : 0.75 + 0.25 * wave)
       arrowX = sprite.x
       arrowY = sprite.y - CHAR_H + CHAR_HEADROOM - 10
-    } else if (target?.kind === 'zeno') {
-      const sprite = this.zeno.sprite
-      this.zenoOutline
+    } else if (target?.kind === 'cat') {
+      const sprite = this.cat.sprite
+      this.catOutline
         .setPosition(sprite.x, sprite.y + 1)
         .setFrame(sprite.frame.name)
         .setFlipX(sprite.flipX)
@@ -1048,7 +1034,7 @@ export class HouseScene extends Phaser.Scene {
 
   private addWalker(who: Walker['who'], tile: Point, facing: Direction, texture = 'house-chars'): Walker {
     const sprite = this.add
-      .sprite(tile.x * TILE + TILE / 2, (tile.y + 1) * TILE, texture, who === 'zeno' ? 'zeno-down-idle' : `${who}-down-idle-0`)
+      .sprite(tile.x * TILE + TILE / 2, (tile.y + 1) * TILE, texture, who === 'cat' ? 'cat-down-idle' : `${who}-down-idle-0`)
       .setOrigin(0.5, 1)
       .setDepth(10 + tile.y / 100)
     const walker: Walker = { sprite, who, tile: { ...tile }, facing, moving: false }
@@ -1056,15 +1042,15 @@ export class HouseScene extends Phaser.Scene {
     return walker
   }
 
-  /** Zeno's side frames face right and flip for left; people have a frame set per direction. */
+  /** The cat's side frames face right and flip for left; people have a frame set per direction. */
   private spriteFacing(direction: Direction): Facing {
     return direction === 'left' || direction === 'right' ? 'side' : direction
   }
 
   private setIdle(walker: Walker) {
-    if (walker.who === 'zeno') {
+    if (walker.who === 'cat') {
       walker.sprite.stop()
-      walker.sprite.setFrame(`zeno-${this.spriteFacing(walker.facing)}-idle`)
+      walker.sprite.setFrame(`cat-${this.spriteFacing(walker.facing)}-idle`)
       walker.sprite.setFlipX(walker.facing === 'left')
     } else if (this.reducedMotion) {
       walker.sprite.stop()
@@ -1095,15 +1081,15 @@ export class HouseScene extends Phaser.Scene {
     return !this.occupied(x, y, self)
   }
 
-  /** Free for Zeno: floor, plus the furniture he's allowed on. */
-  private zenoCanWalk(x: number, y: number): boolean {
+  /** Free for the cat: floor, plus the furniture he's allowed on. */
+  private catCanWalk(x: number, y: number): boolean {
     const k = key({ x, y })
-    if (this.solid.has(k) && !this.zenoPerches.has(k)) return false
-    return !this.occupied(x, y, this.zeno)
+    if (this.solid.has(k) && !this.catPerches.has(k)) return false
+    return !this.occupied(x, y, this.cat)
   }
 
   private occupied(x: number, y: number, self?: Walker): boolean {
-    return [this.player, this.npc, this.zeno].some(
+    return [this.player, this.npc, this.cat].some(
       (walker) => walker && walker !== self && walker.tile.x === x && walker.tile.y === y,
     )
   }
@@ -1142,8 +1128,8 @@ export class HouseScene extends Phaser.Scene {
     walker.moving = true
     walker.tile = { ...target }
     const anim =
-      walker.who === 'zeno' ? `zeno-walk-${this.spriteFacing(walker.facing)}` : `${walker.who}-walk-${walker.facing}`
-    if (walker.who === 'zeno') walker.sprite.setFlipX(walker.facing === 'left')
+      walker.who === 'cat' ? `cat-walk-${this.spriteFacing(walker.facing)}` : `${walker.who}-walk-${walker.facing}`
+    if (walker.who === 'cat') walker.sprite.setFlipX(walker.facing === 'left')
     if (walker.sprite.anims.currentAnim?.key !== anim || !walker.sprite.anims.isPlaying) {
       walker.sprite.play(anim)
     }
@@ -1229,7 +1215,7 @@ export class HouseScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------------------
-  // João
+  // The host
 
   private wanderNpc() {
     if (this.npc.moving || this.npcTalking || !this.inputEnabled) return
@@ -1258,128 +1244,128 @@ export class HouseScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------------------
-  // Zeno
+  // The cat
 
   /**
    * One beat of cat: keep walking to a favourite spot if he's on his way to one,
    * otherwise sit down for a while, set off for a spot, or trot about, mostly in
    * a straight line, stopping now and then to think about it.
    */
-  private tickZeno() {
-    const zeno = this.zeno
-    if (zeno.moving || !this.inputEnabled || this.pendingTarget?.kind === 'zeno') return
-    if (this.time.now < this.zenoRestUntil) return
+  private tickCat() {
+    const cat = this.cat
+    if (cat.moving || !this.inputEnabled || this.pendingTarget?.kind === 'cat') return
+    if (this.time.now < this.catRestUntil) return
 
-    if (this.zenoPath.length > 0) {
-      const next = this.zenoPath.shift()!
-      const direction = this.directionTo(zeno.tile, next)
-      if (direction && this.zenoCanWalk(next.x, next.y)) {
-        this.stepZeno(direction)
+    if (this.catPath.length > 0) {
+      const next = this.catPath.shift()!
+      const direction = this.directionTo(cat.tile, next)
+      if (direction && this.catCanWalk(next.x, next.y)) {
+        this.stepCat(direction)
       } else {
-        this.zenoPath = []
-        this.zenoPlaying = false
-        if (this.zenoLitterTrip) {
-          this.zenoLitterTrip = false
-          this.zenoNextLitterAt = this.time.now + 5000
+        this.catPath = []
+        this.catPlaying = false
+        if (this.catLitterTrip) {
+          this.catLitterTrip = false
+          this.catNextLitterAt = this.time.now + 5000
         }
       }
       return
     }
 
     const now = this.time.now
-    if (now >= this.zenoNextLitterAt && this.goToLitterBox()) return
+    if (now >= this.catNextLitterAt && this.goToLitterBox()) return
 
     // A cat's afternoon: mostly ambling about in short, wandering bursts, with
     // plenty of stopping to look around, the odd sit-down, a trip to a favourite
     // spot, and only now and then a game with the toy.
     const roll = Math.random()
     if (roll < 0.07) {
-      this.restZeno(3000, 9000, true)
+      this.restCat(3000, 9000, true)
     } else if (roll < 0.14) {
-      if (!this.goToSpot()) this.restZeno(500, 1500, false)
-    } else if (roll < 0.16 && now >= this.zenoNextPlayAt) {
-      if (!this.playWithToy()) this.restZeno(500, 1500, false)
+      if (!this.goToSpot()) this.restCat(500, 1500, false)
+    } else if (roll < 0.16 && now >= this.catNextPlayAt) {
+      if (!this.playWithToy()) this.restCat(500, 1500, false)
     } else if (roll < 0.3) {
       // Look around without going anywhere.
       const directions = Object.keys(DELTAS) as Direction[]
-      this.face(zeno, directions[Math.floor(Math.random() * directions.length)])
-      this.restZeno(400, 1400, false)
+      this.face(cat, directions[Math.floor(Math.random() * directions.length)])
+      this.restCat(400, 1400, false)
     } else if (roll < 0.45) {
-      this.restZeno(600, 2600, false)
+      this.restCat(600, 2600, false)
     } else {
       const directions = (Object.keys(DELTAS) as Direction[]).filter((d) =>
-        this.zenoCanWalk(zeno.tile.x + DELTAS[d].x, zeno.tile.y + DELTAS[d].y),
+        this.catCanWalk(cat.tile.x + DELTAS[d].x, cat.tile.y + DELTAS[d].y),
       )
       if (directions.length === 0) return
-      const ahead = directions.includes(zeno.facing) && Math.random() < 0.35
-      this.stepZeno(ahead ? zeno.facing : directions[Math.floor(Math.random() * directions.length)])
+      const ahead = directions.includes(cat.facing) && Math.random() < 0.35
+      this.stepCat(ahead ? cat.facing : directions[Math.floor(Math.random() * directions.length)])
     }
   }
 
   private goToSpot(): boolean {
-    const spots = this.furnishings.zeno.spots
+    const spots = this.furnishings.cat.spots
     const spot = spots[Math.floor(Math.random() * spots.length)]
-    const path = this.findPath([spot], this.zeno.tile, (x, y) => this.zenoCanWalk(x, y))
-    if (!path || path.length === 0 || path.length > ZENO_MAX_TRIP) return false
-    this.zenoPath = path
-    this.zenoOnTrip = true
+    const path = this.findPath([spot], this.cat.tile, (x, y) => this.catCanWalk(x, y))
+    if (!path || path.length === 0 || path.length > CAT_MAX_TRIP) return false
+    this.catPath = path
+    this.catOnTrip = true
     return true
   }
 
   private goToLitterBox(): boolean {
-    const path = this.findPath([this.furnishings.zeno.litterBox], this.zeno.tile, (x, y) => this.zenoCanWalk(x, y))
+    const path = this.findPath([this.furnishings.cat.litterBox], this.cat.tile, (x, y) => this.catCanWalk(x, y))
     if (!path || path.length === 0) {
       // Blocked for now (someone's in the way): try again shortly.
-      this.zenoNextLitterAt = this.time.now + 5000
+      this.catNextLitterAt = this.time.now + 5000
       return false
     }
-    this.zenoPath = path
-    this.zenoOnTrip = false
-    this.zenoPlaying = false
-    this.zenoLitterTrip = true
+    this.catPath = path
+    this.catOnTrip = false
+    this.catPlaying = false
+    this.catLitterTrip = true
     return true
   }
 
   /** A few seconds sat in the open tray, then out he hops and leaves it for cleaning. */
   private enterLitterBox() {
-    this.zenoLitterTrip = false
-    this.zenoInBox = true
-    this.restZeno(0, 0, true)
-    this.zenoRestUntil = Infinity
+    this.catLitterTrip = false
+    this.catInBox = true
+    this.restCat(0, 0, true)
+    this.catRestUntil = Infinity
     this.updateHint()
     this.time.delayedCall(between([3500, 6000]), () => {
-      this.zenoInBox = false
+      this.catInBox = false
       this.litterDirty = true
       this.poop.setVisible(true)
       this.stink.setVisible(true)
-      this.zeno.facing = 'down'
-      this.setIdle(this.zeno)
-      this.zenoNextLitterAt = this.time.now + between(ZENO_LITTER_GAP_MS)
+      this.cat.facing = 'down'
+      this.setIdle(this.cat)
+      this.catNextLitterAt = this.time.now + between(CAT_LITTER_GAP_MS)
       // Hop straight out onto the floor, so the box is free to be cleaned.
       const out = (Object.keys(DELTAS) as Direction[]).find((d) => {
-        const t = { x: this.zeno.tile.x + DELTAS[d].x, y: this.zeno.tile.y + DELTAS[d].y }
-        return this.zenoCanWalk(t.x, t.y) && !this.zenoPerches.has(key(t))
+        const t = { x: this.cat.tile.x + DELTAS[d].x, y: this.cat.tile.y + DELTAS[d].y }
+        return this.catCanWalk(t.x, t.y) && !this.catPerches.has(key(t))
       })
-      this.zenoRestUntil = 0
-      if (out) this.stepZeno(out)
+      this.catRestUntil = 0
+      if (out) this.stepCat(out)
       this.updateHint()
     })
   }
 
-  private stepZeno(direction: Direction) {
-    const zeno = this.zeno
-    const target = { x: zeno.tile.x + DELTAS[direction].x, y: zeno.tile.y + DELTAS[direction].y }
-    zeno.facing = direction
+  private stepCat(direction: Direction) {
+    const cat = this.cat
+    const target = { x: cat.tile.x + DELTAS[direction].x, y: cat.tile.y + DELTAS[direction].y }
+    cat.facing = direction
     // Walking into his toy always sends it skittering on ahead.
     if (target.x === this.toyTile.x && target.y === this.toyTile.y) this.batToy(direction)
-    this.moveWalker(zeno, target, ZENO_STEP_MS, () => {
-      this.setIdle(zeno)
-      if (this.zenoLitterTrip && this.zenoPath.length === 0) {
+    this.moveWalker(cat, target, CAT_STEP_MS, () => {
+      this.setIdle(cat)
+      if (this.catLitterTrip && this.catPath.length === 0) {
         this.enterLitterBox()
-      } else if (this.zenoOnTrip && this.zenoPath.length === 0) {
-        this.zenoOnTrip = false
-        this.restZeno(5000, 12000, true)
-      } else if (this.zenoPlaying && this.zenoPath.length === 0) {
+      } else if (this.catOnTrip && this.catPath.length === 0) {
+        this.catOnTrip = false
+        this.restCat(5000, 12000, true)
+      } else if (this.catPlaying && this.catPath.length === 0) {
         this.chaseToy()
       }
       this.updateHint()
@@ -1388,27 +1374,27 @@ export class HouseScene extends Phaser.Scene {
 
   /** Go and find the toy, if it's not too far, for a game of bat-and-chase. */
   private playWithToy(): boolean {
-    const path = this.findPath([this.toyTile], this.zeno.tile, (x, y) => this.zenoCanWalk(x, y))
-    if (!path || path.length === 0 || path.length > ZENO_MAX_TRIP) return false
-    this.zenoPath = path
-    this.zenoOnTrip = false
-    this.zenoPlaying = true
-    this.zenoChases = 1 + Math.floor(Math.random() * 3)
-    this.zenoNextPlayAt = this.time.now + between(ZENO_PLAY_GAP_MS)
+    const path = this.findPath([this.toyTile], this.cat.tile, (x, y) => this.catCanWalk(x, y))
+    if (!path || path.length === 0 || path.length > CAT_MAX_TRIP) return false
+    this.catPath = path
+    this.catOnTrip = false
+    this.catPlaying = true
+    this.catChases = 1 + Math.floor(Math.random() * 3)
+    this.catNextPlayAt = this.time.now + between(CAT_PLAY_GAP_MS)
     return true
   }
 
   /** After a swat, pounce after the toy, or sit down once he's had enough. */
   private chaseToy() {
     const path =
-      this.zenoChases > 0 ? this.findPath([this.toyTile], this.zeno.tile, (x, y) => this.zenoCanWalk(x, y)) : null
-    if (path && path.length > 0 && path.length <= ZENO_MAX_CHASE) {
-      this.zenoChases--
-      this.zenoPath = path
+      this.catChases > 0 ? this.findPath([this.toyTile], this.cat.tile, (x, y) => this.catCanWalk(x, y)) : null
+    if (path && path.length > 0 && path.length <= CAT_MAX_CHASE) {
+      this.catChases--
+      this.catPath = path
       return
     }
-    this.zenoPlaying = false
-    this.restZeno(3000, 7000, true)
+    this.catPlaying = false
+    this.restCat(3000, 7000, true)
   }
 
   /**
@@ -1440,7 +1426,7 @@ export class HouseScene extends Phaser.Scene {
       return
     }
     // The swat lands halfway through his step.
-    this.tweens.add({ targets: this.toy, x, y, delay: ZENO_STEP_MS / 2, duration: TOY_SLIDE_MS * tiles, ease: 'Quad.easeOut' })
+    this.tweens.add({ targets: this.toy, x, y, delay: CAT_STEP_MS / 2, duration: TOY_SLIDE_MS * tiles, ease: 'Quad.easeOut' })
   }
 
   /** Plain open floor: not a doorway, not under furniture, not under anyone's feet. */
@@ -1449,32 +1435,32 @@ export class HouseScene extends Phaser.Scene {
   }
 
   /** Stay put for a while, sitting down properly if `sit`. */
-  private restZeno(minMs: number, maxMs: number, sit: boolean) {
-    this.zenoRestUntil = this.time.now + minMs + Math.random() * (maxMs - minMs)
+  private restCat(minMs: number, maxMs: number, sit: boolean) {
+    this.catRestUntil = this.time.now + minMs + Math.random() * (maxMs - minMs)
     if (!sit) return
-    const sprite = this.zeno.sprite
+    const sprite = this.cat.sprite
     sprite.stop()
-    sprite.setFrame('zeno-sit')
-    const facing = this.zeno.facing
+    sprite.setFrame('cat-sit')
+    const facing = this.cat.facing
     sprite.setFlipX(facing === 'left' || (facing !== 'right' && Math.random() < 0.5))
   }
 
   /** Petting: he turns to the visitor, sits, and a heart floats up. */
-  private petZeno() {
+  private petCat() {
     const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' }
-    this.zenoPath = []
-    this.zenoOnTrip = false
-    this.zenoPlaying = false
-    if (this.zenoLitterTrip) {
-      this.zenoLitterTrip = false
-      this.zenoNextLitterAt = this.time.now + 15_000
+    this.catPath = []
+    this.catOnTrip = false
+    this.catPlaying = false
+    if (this.catLitterTrip) {
+      this.catLitterTrip = false
+      this.catNextLitterAt = this.time.now + 15_000
     }
-    if (Math.abs(this.zeno.tile.x - this.player.tile.x) + Math.abs(this.zeno.tile.y - this.player.tile.y) === 1) {
-      this.zeno.facing = opposite[this.player.facing]
+    if (Math.abs(this.cat.tile.x - this.player.tile.x) + Math.abs(this.cat.tile.y - this.player.tile.y) === 1) {
+      this.cat.facing = opposite[this.player.facing]
     }
-    this.restZeno(6000, 10000, true)
+    this.restCat(6000, 10000, true)
     const heart = this.add
-      .image(this.zeno.sprite.x, this.zeno.sprite.y - TILE, 'zeno-heart')
+      .image(this.cat.sprite.x, this.cat.sprite.y - TILE, 'cat-heart')
       .setOrigin(0.5, 1)
       .setDepth(33)
     if (this.reducedMotion) {
@@ -1496,12 +1482,12 @@ export class HouseScene extends Phaser.Scene {
 
   private targetAt(tile: Point): Target | null {
     if (this.npc.tile.x === tile.x && this.npc.tile.y === tile.y) return { kind: 'npc' }
-    if (!this.zenoInBox && this.zeno.tile.x === tile.x && this.zeno.tile.y === tile.y) return { kind: 'zeno' }
+    if (!this.catInBox && this.cat.tile.x === tile.x && this.cat.tile.y === tile.y) return { kind: 'cat' }
     const object = this.objectsByTile.get(key(tile))
     return object ? { kind: 'object', object } : null
   }
 
-  /** Like targetAt, but João's head (which pokes into the tile above him) counts too. */
+  /** Like targetAt, but the host's head (which pokes into the tile above him) counts too. */
   private pointerTargetAt(tile: Point): Target | null {
     if (this.npc.tile.x === tile.x && this.npc.tile.y === tile.y + 1) return { kind: 'npc' }
     return this.targetAt(tile)
@@ -1514,13 +1500,13 @@ export class HouseScene extends Phaser.Scene {
 
   private targetTiles(target: Target): Point[] {
     if (target.kind === 'npc') return [this.npc.tile]
-    if (target.kind === 'zeno') return [this.zeno.tile]
+    if (target.kind === 'cat') return [this.cat.tile]
     return target.object.tiles
   }
 
   private targetLabel(target: Target): string {
-    if (target.kind === 'npc') return 'Talk to João'
-    if (target.kind === 'zeno') return 'Pet Zeno'
+    if (target.kind === 'npc') return 'Talk to the host'
+    if (target.kind === 'cat') return 'Pet the cat'
     return target.object.label
   }
 
@@ -1542,10 +1528,10 @@ export class HouseScene extends Phaser.Scene {
         this.face(this.npc, opposite[this.player.facing])
       }
       this.npcTalking = true
-      action = { type: 'dialogue', id: 'joao' }
-    } else if (target.kind === 'zeno') {
-      this.petZeno()
-      action = { type: 'dialogue', id: 'zeno' }
+      action = { type: 'dialogue', id: 'host' }
+    } else if (target.kind === 'cat') {
+      this.petCat()
+      action = { type: 'dialogue', id: 'cat' }
     } else if (target.object.id === 'litterbox') {
       action = { type: 'dialogue', id: this.litterDirty ? 'litterbox-dirty' : 'litterbox-clean' }
       this.litterDirty = false
@@ -1649,14 +1635,14 @@ export class HouseScene extends Phaser.Scene {
   }
 
   /**
-   * Stands the guest beside an interactable (or João), facing it, then tells
+   * Stands the guest beside an interactable (or the host), facing it, then tells
    * React they've arrived so it can open the matching page or panel. Of the
    * free tiles around it, one in the item's own room and below it comes first,
    * so the guest faces up at it like a visitor walking in.
    */
   private visit(targetId: VisitTarget) {
     const target: Target | null =
-      targetId === 'joao'
+      targetId === 'host'
         ? { kind: 'npc' }
         : (() => {
             const object = this.interactables().find((o) => o.id === targetId)
@@ -1693,7 +1679,7 @@ export class HouseScene extends Phaser.Scene {
     this.path = []
     this.pendingTarget = null
     const move = () => {
-      // Shoo João out of the way if he's standing on the spot.
+      // Shoo the host out of the way if he's standing on the spot.
       if (this.npc.tile.x === spot.x && this.npc.tile.y === spot.y) {
         const free = this.neighbours([spot]).find((t) => this.isWalkable(t.x, t.y, this.npc))
         if (free) {
@@ -1702,14 +1688,14 @@ export class HouseScene extends Phaser.Scene {
           this.syncNpcLabel()
         }
       }
-      // Zeno too: he just jumps aside.
-      if (this.zeno.tile.x === spot.x && this.zeno.tile.y === spot.y && !this.zeno.moving && !this.zenoInBox) {
-        const free = this.neighbours([spot]).find((t) => this.zenoCanWalk(t.x, t.y))
+      // The cat too: he just jumps aside.
+      if (this.cat.tile.x === spot.x && this.cat.tile.y === spot.y && !this.cat.moving && !this.catInBox) {
+        const free = this.neighbours([spot]).find((t) => this.catCanWalk(t.x, t.y))
         if (free) {
-          this.zeno.tile = free
-          this.zeno.sprite.setPosition(free.x * TILE + TILE / 2, (free.y + 1) * TILE).setDepth(10 + free.y / 100)
-          this.zenoPath = []
-          this.zenoPlaying = false
+          this.cat.tile = free
+          this.cat.sprite.setPosition(free.x * TILE + TILE / 2, (free.y + 1) * TILE).setDepth(10 + free.y / 100)
+          this.catPath = []
+          this.catPlaying = false
         }
       }
       this.player.tile = { ...spot }
@@ -1797,7 +1783,7 @@ export class HouseScene extends Phaser.Scene {
         this.lighting.setWeather(weather)
       }),
       ui.on('outfit', (outfit) => this.repaintCharacter('guest', outfit)),
-      ui.on('joaoLook', (look) => this.repaintCharacter('joao', look)),
+      ui.on('hostLook', (look) => this.repaintCharacter('host', look)),
       ui.on('unlocks', (unlocks) => this.setUnlocks(unlocks)),
       ui.on('effect', ({ source, effect }) => this.setEffect(source, effect)),
       ui.on('doze', () => this.doze()),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CHARACTERS_URL,
   CHAR_H,
@@ -27,8 +27,6 @@ interface Props {
   onChange: (who: CharacterName, look: Outfit) => void
   /** Makes the current look this browser's usual. */
   onSetUsual: (who: CharacterName) => void
-  /** Dresses João for every visitor with the owner's pass; resolves with a problem, or null once saved. */
-  onPublish: (pass: string) => Promise<string | null>
   onClose: () => void
 }
 
@@ -40,7 +38,7 @@ const TABS: { part: PartName; label: string }[] = [
   { part: 'skin', label: 'Skin' },
 ]
 const PREVIEW: Direction[] = ['down', 'right', 'up', 'left']
-/** ↑ ↑ ↓ ↓ ← → ← → B A, which opens João's side of the wardrobe. */
+/** ↑ ↑ ↓ ↓ ← → ← → B A, which opens the host's side of the wardrobe. */
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 
 const sameLook = (a: Outfit, b: Outfit) => (Object.keys(PARTS) as PartName[]).every((part) => a[part] === b[part])
@@ -71,10 +69,9 @@ function useKonamiCode(onEntered: () => void) {
 
 /**
  * The bedroom wardrobe: dress the visitor from the game's own character pieces.
- * After the Konami code it dresses João too, and his owner can save that look
- * for every visitor.
+ * After the Konami code it dresses the host too.
  */
-export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, onClose }: Props) {
+export function WardrobePanel({ looks, usual, onChange, onSetUsual, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [atlas, setAtlas] = useState<HTMLImageElement | null>(null)
   const [tab, setTab] = useState<PartName>('hair')
@@ -86,7 +83,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, o
     sfx.powerUp()
     updateStats((stats) => stats.cheats++)
     setUnlocked(true)
-    setWho('joao')
+    setWho('host')
   })
 
   useEffect(() => {
@@ -125,14 +122,14 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, o
   return (
     <PanelWindow
       eyebrow="Bedroom · Wardrobe"
-      title={who === 'joao' ? 'Dress João' : 'Change outfit'}
+      title={who === 'host' ? 'Dress the host' : 'Change outfit'}
       width="narrow"
       onClose={onClose}
     >
       <div className="flex flex-col items-center gap-5">
         {unlocked && (
           <div role="group" aria-label="Who to dress" className="flex gap-2">
-            {(['guest', 'joao'] as const).map((name) => (
+            {(['guest', 'host'] as const).map((name) => (
               <StyleButton
                 key={name}
                 selected={who === name}
@@ -141,7 +138,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, o
                   setSaved(null)
                 }}
               >
-                {name === 'guest' ? 'You' : 'João'}
+                {name === 'guest' ? 'You' : 'Host'}
               </StyleButton>
             ))}
           </div>
@@ -154,7 +151,7 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, o
             height={CHAR_H}
             className="h-[128px] w-[256px]"
             style={{ imageRendering: 'pixelated' }}
-            aria-label={who === 'joao' ? 'Preview of João’s outfit' : 'Preview of your outfit'}
+            aria-label={who === 'host' ? 'Preview of the host’s outfit' : 'Preview of your outfit'}
             role="img"
           />
         </div>
@@ -242,66 +239,14 @@ export function WardrobePanel({ looks, usual, onChange, onSetUsual, onPublish, o
           </div>
           <p className="mt-2 text-xs text-[#6d6359]" aria-live="polite">
             {saved === who
-              ? `Saved. This is ${who === 'joao' ? 'João’s' : 'your'} usual in this browser now.`
-              : who === 'joao'
-                ? 'João keeps this look until you leave, unless you set it as his default here.'
+              ? `Saved. This is ${who === 'host' ? 'the host’s' : 'your'} usual in this browser now.`
+              : who === 'host'
+                ? 'The host keeps this look until you leave, unless you set it as his default here.'
                 : null}
           </p>
         </div>
-
-        {who === 'joao' && <OwnerForm onPublish={onPublish} />}
       </div>
     </PanelWindow>
-  )
-}
-
-/** The owner's pass, to save João's look for everyone. Nothing is sent until the button is pressed. */
-function OwnerForm({ onPublish }: Pick<Props, 'onPublish'>) {
-  const inputId = useId()
-  const [pass, setPass] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
-
-  return (
-    <details className="w-full border-t-2 border-dashed border-[#2a2233] pt-3">
-      <summary className="font-pixel cursor-pointer text-sm">Are you João?</summary>
-      <form
-        className="mt-3"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          if (!pass) return
-          setBusy(true)
-          const problem = await onPublish(pass)
-          setBusy(false)
-          if (problem) return setMessage({ ok: false, text: problem })
-          sfx.chime()
-          setPass('')
-          setMessage({ ok: true, text: 'Saved. Every visitor sees João in this look now (give it a minute).' })
-        }}
-      >
-        <label htmlFor={inputId} className="mb-2 block text-sm">
-          Enter the house pass to dress João like this for every visitor.
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <input
-            id={inputId}
-            type="password"
-            value={pass}
-            onChange={(e) => setPass(e.target.value)}
-            autoComplete="current-password"
-            placeholder="House pass"
-            aria-invalid={message?.ok === false}
-            className="min-w-0 flex-1 basis-40 border-2 border-[#2a2233] bg-[#fbf6ea] px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-[#c9a227]"
-          />
-          <button type="submit" className="pixel-button" disabled={busy || !pass}>
-            {busy ? 'Saving…' : 'Save for everyone'}
-          </button>
-        </div>
-        <p className="mt-2 text-xs text-[#6d6359]" aria-live="polite">
-          {message?.text}
-        </p>
-      </form>
-    </details>
   )
 }
 

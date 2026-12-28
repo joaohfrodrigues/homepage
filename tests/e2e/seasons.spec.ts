@@ -40,7 +40,6 @@ test.describe('Seasons', () => {
     expect(seasonalDecor('santos')).toEqual(expect.arrayContaining(['sardines', 'sprig', 'garland']))
     expect(seasonalDecor('halloween')).toEqual(['pumpkin'])
     expect(seasonalDecor('newyear')).toEqual(expect.arrayContaining(['balloons']))
-    expect(seasonalDecor('birthday')).toEqual(expect.arrayContaining(['balloons']))
   })
 
   for (const season of SEASONS) {
@@ -50,7 +49,7 @@ test.describe('Seasons', () => {
       await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'))
       await page.goto(`/house?season=${season}`)
       await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
-      await expect(page.getByText('João’s house')).toBeVisible()
+      await expect(page.getByText('The house', { exact: true }).first()).toBeVisible()
       // The dev server exposes the game for poking at; check the scene got the season.
       const config = await page.evaluate(() => {
         const game = (window as unknown as { __house?: { scene: { getScene: (key: string) => unknown } } }).__house
