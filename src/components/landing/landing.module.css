@@ -148,7 +148,8 @@
 
 /* Shapes pop in as the page opens, and the mixed ones drift until they're sorted. */
 .tiles svg {
-    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms) backwards;
+    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms)
+        backwards;
 }
 
 .tiles .drifting {
