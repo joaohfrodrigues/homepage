@@ -12,7 +12,6 @@ const SEA = [127, 176, 201]
 const SEA_DARK = [111, 160, 188]
 const LAND = [233, 217, 166]
 const COAST = [92, 70, 50]
-export const SEA_CSS = '#7fb0c9'
 
 const SUPERSAMPLE = 8
 /** Share of a pixel's samples that must be land for it to count as land. */
@@ -58,27 +57,13 @@ function decode(land: LandData): Ring[] {
   return rings
 }
 
-let landPromise: Promise<LandData> | null = null
-
-/** Fetch the land outlines once per page. */
-export function loadLand(): Promise<LandData> {
-  landPromise ??= fetch(LAND_URL).then((res) => {
-    if (!res.ok) throw new Error(`world map: ${res.status}`)
-    return res.json() as Promise<LandData>
-  })
-  landPromise.catch(() => {
-    landPromise = null
-  })
-  return landPromise
-}
-
 let scratch: HTMLCanvasElement | null = null
 
 /**
  * Rasterize the view as `width` x `height` pixel art: land is filled at 8x,
  * then each pixel is land or sea by a hard threshold so the coastline stays
  * crisp, land touching the sea gets an outline, and the sea a sparse dither
- * anchored to the world so it doesn't swim when the view pans.
+ * anchored to the world.
  */
 export function renderMap(land: LandData, view: MapView, width: number, height: number): ImageData {
   const sw = width * SUPERSAMPLE

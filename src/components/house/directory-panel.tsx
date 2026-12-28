@@ -18,7 +18,6 @@ interface Props {
   onTeleport: (room: RoomId) => void
   /** Stands the guest at `target`, then runs `then` (opening its page or panel). */
   onVisit: (target: VisitTarget, then: () => void) => void
-  onContact: () => void
   onPanel: (panel: PanelId) => void
   onToggleNight: () => void
   onClose: () => void
@@ -107,7 +106,7 @@ const isLink = (cell: string) => cell === 'D' || cell === 'd'
  * house. Subjects come first, so nobody needs the floor plan to find photos;
  * picking one walks the guest to its item before the page opens.
  */
-export function DirectoryPanel({ currentRoom, night, unlocks, onTeleport, onVisit, onContact, onPanel, onToggleNight, onClose }: Props) {
+export function DirectoryPanel({ currentRoom, night, unlocks, onTeleport, onVisit, onPanel, onToggleNight, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -119,17 +118,7 @@ export function DirectoryPanel({ currentRoom, night, unlocks, onTeleport, onVisi
     const t = TOPICS.find((candidate) => candidate.id === id)!
     return { key: t.id, title: t.title, room: t.room, item: t.item, target: t.id, href: t.href }
   }
-  // About and Work are one page, so it gets one entry, at João rather than the workstation.
-  const about: Entry = { key: 'about', title: 'About & work', room: 'living', item: 'João', target: 'joao', href: '/about' }
-  const contact: Entry = { key: 'contact', title: 'Contact', room: 'hall', item: 'The post', target: 'letterbox', open: onContact }
-  const geoguess: Entry = {
-    key: 'geoguess',
-    title: 'Where was this taken?',
-    room: 'kitchen',
-    item: 'Fridge magnets',
-    target: 'fridge',
-    open: () => onPanel('geoguess'),
-  }
+  const about: Entry = { key: 'about', title: 'About & work', room: 'hall', item: 'The post', target: 'letterbox', href: '/about' }
   const bica: Entry = { key: 'bica', title: 'Pull a bica', room: 'kitchen', item: 'Coffee machine', target: 'coffee', open: () => onPanel('bica') }
   const leaderboards: Entry = {
     key: 'leaderboards',
@@ -167,8 +156,6 @@ export function DirectoryPanel({ currentRoom, night, unlocks, onTeleport, onVisi
   const subjects: Entry[] = [
     about,
     ...TOPICS.filter((t) => t.id !== 'work').map((t) => topic(t.id)),
-    contact,
-    geoguess,
     bica,
     leaderboards,
     guestbook,

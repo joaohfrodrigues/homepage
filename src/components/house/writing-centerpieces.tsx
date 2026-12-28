@@ -4,8 +4,7 @@ import type { ProjectSummary } from '@/lib/projects'
 
 /*
  * Pixel centrepieces for the study's writing: the bookshelves (the /writing
- * index) and the desk monitor (a project page, and the workstation). Like the
- * travel map, they sit above the existing article lists rather than replacing them.
+ * index) and the desk monitor (a project page, and the workstation). They sit above the existing article lists rather than replacing them.
  */
 
 const SPINES = ['#8e2f35', '#2f5f63', '#c9a227', '#3f6b8a', '#6b4a7a', '#4f7a3a']
@@ -89,7 +88,7 @@ export function Terminal({ children }: { children: React.ReactNode }) {
 export function Prompt({ host, cwd = '~', command }: { host: string; cwd?: string; command?: string }) {
   return (
     <p>
-      <span className="text-[#e8c95a]">joao@{host}</span>
+      <span className="text-[#e8c95a]">guest@{host}</span>
       <span className="text-[#a69cba]">:{cwd}$ </span>
       {command ?? <span className="inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-[#7fd1b9]" aria-hidden />}
     </p>

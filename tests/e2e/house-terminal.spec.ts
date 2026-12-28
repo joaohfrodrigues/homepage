@@ -33,7 +33,7 @@ test.describe('The workstation terminal', () => {
     await page.keyboard.press('Tab')
     await expect(prompt).toHaveValue('cd writing/')
     await page.keyboard.press('Enter')
-    await expect(panel.getByText('joao@pi:~/writing$')).toBeVisible()
+    await expect(panel.getByText('guest@pi:~/writing$')).toBeVisible()
 
     await page.keyboard.type('ls')
     await page.keyboard.press('Enter')
@@ -73,7 +73,7 @@ test.describe('The workstation terminal', () => {
 
   test('three secrets earn the Root access sticker, and sudo is noted in the guestbook', async ({ page }) => {
     const panel = await openTerminal(page)
-    for (const command of ['sudo ls', 'sudo ls', 'sudo ls', 'cat zeno', 'ping tejo']) {
+    for (const command of ['sudo ls', 'sudo ls', 'sudo ls', 'cat cat', 'ping tejo']) {
       await page.keyboard.type(command)
       await page.keyboard.press('Enter')
     }

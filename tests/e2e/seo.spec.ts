@@ -31,7 +31,7 @@ test.describe('SEO', () => {
   })
 
   test('pages without a cover share the fingerprinted house snapshot', async ({ page, request }) => {
-    await page.goto('/hobbies')
+    await page.goto('/writing')
     const image = page.locator('meta[property="og:image"]')
     await expect(image).toHaveAttribute('content', /\/_next\/static\/media\/og-image\.[^/]+\.png$/)
     const path = new URL((await image.getAttribute('content'))!).pathname
@@ -44,6 +44,12 @@ test.describe('SEO', () => {
     await page.goto('/work')
     await expect(page).toHaveURL('/about')
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/about\/opengraph-image/)
+  })
+
+  test('removed pages and files answer 404', async ({ request }) => {
+    for (const path of ['/hobbies', '/hobbies/watching', '/files/joao-rodrigues-cv.pdf']) {
+      expect((await request.get(path)).status()).toBe(404)
+    }
   })
 
   test('favicon route responds with a PNG', async ({ request }) => {

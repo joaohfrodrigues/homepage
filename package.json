@@ -24,13 +24,11 @@
         "better-sqlite3": "^13.2.0",
         "blurhash": "^2.0.5",
         "clsx": "^2.1.1",
-        "gray-matter": "^4.0.3",
         "lucide-react": "^1.90.0",
         "next": "^16.5.1",
         "phaser": "4.3.0",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
-        "react-markdown": "^10.1.0",
         "react-photo-album": "^3.6.1",
         "tailwind-merge": "^3.7.3"
     },

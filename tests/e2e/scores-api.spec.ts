@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test'
 // Every request here is rejected before it reaches a store, so this runs the
 // same with or without Upstash configured, and never writes to a real board.
 test.describe('Scores API validation', () => {
-  const valid = { board: 'geoguess', player: 'e2e-player-0123456789', name: 'Ana', score: 3200 }
+  const valid = { board: 'bica', player: 'e2e-player-0123456789', name: 'Ana', score: 32 }
 
   for (const [label, body, field] of [
-    ['an out-of-range score', { ...valid, score: 5001 }, 'score'],
+    ['an out-of-range score', { ...valid, score: 101 }, 'score'],
     ['a fractional score', { ...valid, score: 10.5 }, 'score'],
     ['a one-letter name', { ...valid, name: 'A' }, 'name'],
     ['a name with markup', { ...valid, name: '<b>Ana</b>' }, 'name'],
@@ -29,14 +29,14 @@ test.describe('Scores API validation', () => {
   })
 
   test('a board reads as a list, or as offline when no store is set up', async ({ request }) => {
-    const response = await request.get('/api/scores?board=geoguess')
+    const response = await request.get('/api/scores?board=bica')
     const body = await response.json()
     if (response.status() === 503) expect(body.offline).toBe(true)
     else expect(Array.isArray(body.entries)).toBe(true)
   })
 
   test('moderation is shut without the secret', async ({ request }) => {
-    const response = await request.post('/api/scores/moderate', { data: { board: 'geoguess', id: 'x', hidden: true } })
+    const response = await request.post('/api/scores/moderate', { data: { board: 'bica', id: 'x', hidden: true } })
     expect(response.status()).toBe(401)
   })
 })

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { MapPin } from 'lucide-react'
-import { getCollectionBySlug, getCollectionPhotos, getAllCollections, getTrips } from '@/lib/photos'
+import { getCollectionBySlug, getCollectionPhotos, getAllCollections } from '@/lib/photos'
 import { GalleryClient } from '@/components/photography/gallery-client'
 import { HouseOverlay } from '@/components/house/house-overlay'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
@@ -45,21 +44,11 @@ export default async function CollectionPage({ params }: Props) {
     sort: 'recent',
   })
 
-  const stops = getTrips().find((trip) => trip.slug === slug)?.stops ?? []
-
   return (
-    <HouseOverlay title={collection.title} back={{ href: '/photography', label: 'Travel map' }}>
+    <HouseOverlay title={collection.title} back={{ href: '/photography', label: 'Photography' }}>
       {collection.description && <p className="mb-2 text-[#6d6359]">{collection.description}</p>}
-      <p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6d6359]">
-        <span>
-          <span className="font-pixel">{collection.totalPhotos}</span> photos
-        </span>
-        {stops.length > 0 && (
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <MapPin size={14} className="text-[#c0392b]" aria-hidden />
-            {stops.map((stop) => stop.name).filter(Boolean).join(' · ')}
-          </span>
-        )}
+      <p className="mb-6 text-sm text-[#6d6359]">
+        <span className="font-pixel">{collection.totalPhotos}</span> photos
       </p>
 
       <GalleryClient

@@ -4,11 +4,9 @@ import path from 'path'
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   outputFileTracingIncludes: {
-    // /hobbies renders dynamically (it reads searchParams for the category
-    // filter), so Keystatic's reader hits these content files via fs at
-    // request time in the Lambda. Vercel's file tracer can't see that
-    // dynamic read, so without this they're pruned from the deployment and
-    // every hobby card comes back empty in production.
+    // The photo database and Keystatic's content are read via fs, which
+    // Vercel's file tracer can't see; without this they'd be pruned from the
+    // deployment for anything rendered at request time.
     '/**': ['./data/photos.db', './content/**'],
   },
   // Require better-sqlite3 at runtime (native module, not bundled) under both

@@ -36,10 +36,10 @@ function reachableFromFrontDoor(season: Season | null, unlocks?: Set<UnlockId>):
   return reachable(getRoom('hall').spawn, (p) => onFloor(p, unlocks) && !solid.has(key(p)))
 }
 
-/** Every tile Zeno can get to: the floor, plus the furniture he's allowed on. */
-function reachableByZeno(season: Season | null): Set<string> {
+/** Every tile the cat can get to: the floor, plus the furniture he's allowed on. */
+function reachableByCat(season: Season | null): Set<string> {
   const solid = solidFurniture(season)
-  const { start, perches } = furnishHouse(season).zeno
+  const { start, perches } = furnishHouse(season).cat
   const perch = new Set(perches.map(key))
   return reachable(start, (p) => onFloor(p) && (!solid.has(key(p)) || perch.has(key(p))))
 }
@@ -91,9 +91,9 @@ for (const season of [null, ...SEASONS]) {
       expect(stranded).toEqual([])
     })
 
-    test('Zeno can reach all his favourite spots, his toy and his litter box', () => {
-      const reachable = reachableByZeno(season)
-      const { spots, toy, litterBox } = furnishHouse(season).zeno
+    test('The cat can reach all his favourite spots, his toy and his litter box', () => {
+      const reachable = reachableByCat(season)
+      const { spots, toy, litterBox } = furnishHouse(season).cat
       const missed = [...spots, toy, litterBox].filter((spot) => !reachable.has(key(spot)))
       expect(missed).toEqual([])
     })

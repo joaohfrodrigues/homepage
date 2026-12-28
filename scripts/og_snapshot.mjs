@@ -32,7 +32,15 @@ await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'
 // Always the everyday look, even if the snapshot is taken in December.
 await page.goto(new URL('/house?season=none', BASE).href);
 await page.locator('canvas').waitFor({ timeout: 30_000 });
-await page.getByText('João’s house').waitFor();
+await page.getByText('The house', { exact: true }).first().waitFor();
+
+// Always in daylight, even if the snapshot is taken after dark in Lisbon.
+await page.getByLabel(/^(Day|Night)$/).waitFor();
+if (await page.getByLabel('Night').isVisible()) {
+    await page.keyboard.press('m');
+    await page.getByRole('button', { name: /^Wake up/ }).click();
+    await page.getByLabel('Day').waitFor();
+}
 
 await page.keyboard.press('m');
 await page.getByRole('button', { name: 'Go to the living room' }).click();
@@ -55,7 +63,7 @@ await page.evaluate(() => {
         'background:rgb(42 34 51 / 0.92);box-shadow:0 6px 0 #120e18;color:#f4ecd8';
     card.innerHTML =
         '<div style="font-size:52px;line-height:1.05">João Rodrigues</div>' +
-        '<div style="font-size:24px;margin-top:6px;color:#e8c95a">Photography · Writing · Hobbies</div>';
+        '<div style="font-size:24px;margin-top:6px;color:#e8c95a">Data engineering · Projects · Writing</div>';
     document.body.append(card);
 });
 await page.evaluate(() => document.fonts.ready);

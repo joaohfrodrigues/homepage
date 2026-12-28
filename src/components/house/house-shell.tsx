@@ -9,7 +9,6 @@ import { getRoom, type RoomId, type UnlockId } from '@/game/layout'
 import { completeStep, missionEvent, unlocksOf } from '@/game/missions'
 import { DEFAULT_OUTFIT, LOOKS, cleanOutfit, isOutfit, type CharacterName, type Outfit } from '@/game/characters'
 import { currentSeason } from '@/game/seasons'
-import { getHobbyTopic } from '@/game/topics'
 import type { HouseData } from '@/lib/house'
 import { HOUSE_PATH } from '@/lib/site-config'
 import { isNight, nextSun, offsetToLisbonTime, skyAt, type Sky } from '@/lib/sun'
@@ -20,11 +19,8 @@ import { ComicStrip, type ComicId } from './comic-strip'
 import { DialogueBox } from './dialogue-box'
 import { buildDialogue, type Binge, type DialogueChoice, type DialogueKey } from './dialogues'
 import { DirectoryPanel } from './directory-panel'
-import { GeoGuessPanel } from './geoguess-panel'
 import { GuestbookPanel } from './guestbook-panel'
 import { HouseNavigationContext, openPage, useHistoryLayer } from './house-navigation'
-import { InterviewCard, InterviewContext } from './interview-card'
-import { tourStops } from './interview'
 import { HALL } from './leaderboard'
 import { saveTab, ScoresPanel } from './scores-panel'
 import {
@@ -61,7 +57,7 @@ import { WelcomeCard } from './welcome-card'
 
 const OUTFIT_KEY = 'house:outfit'
 /** Looks this browser set as the usual with the wardrobe's "Set as new default". */
-const USUAL_KEYS: Record<CharacterName, string> = { guest: 'house:outfit-usual', joao: 'house:joao-usual' }
+const USUAL_KEYS: Record<CharacterName, string> = { guest: 'house:outfit-usual', host: 'house:host-usual' }
 /** Set once a visitor has dismissed the first-visit welcome card. */
 const WELCOMED_KEY = 'house:welcomed'
 
@@ -118,17 +114,6 @@ function readSavedLook(key: string): Outfit | null {
   }
 }
 
-/** João's look as the site's owner set it for everyone, or null for the one in the code. */
-async function fetchOwnerLook(): Promise<Outfit | null> {
-  try {
-    const response = await fetch('/api/house/joao')
-    const { look } = (await response.json()) as { look: unknown }
-    return isOutfit(look) ? look : null
-  } catch {
-    return null
-  }
-}
-
 interface Props {
   data: HouseData
   children: React.ReactNode
@@ -136,12 +121,7 @@ interface Props {
 
 /** Which room to drop the visitor in when they land on a deep link. */
 function startRoomFor(pathname: string): RoomId {
-  if (pathname.startsWith('/hobbies/')) {
-    const topic = getHobbyTopic(pathname.slice('/hobbies/'.length))
-    if (topic) return topic.room
-  }
   if (pathname.startsWith('/photography') || pathname.startsWith('/writing')) return 'study'
-  if (pathname.startsWith('/about')) return 'living'
   return 'hall'
 }
 
@@ -169,9 +149,6 @@ export function HouseShell({ data, children }: Props) {
   const [panel, setPanel] = useState<PanelId | null>(null)
   // Between a directory pick and the guest reaching its item, which then opens a page or panel.
   const [visiting, setVisiting] = useState(false)
-  // The recruiters' tour: which stop (the stops' length is the goodbye), and whether the guest is there yet.
-  const [interview, setInterview] = useState<{ step: number; here: boolean } | null>(null)
-  const stops = useMemo(() => (data.interview ? tourStops(data.interview) : []), [data.interview])
   const [showControls, setShowControls] = useState(true)
   // The sky and outfit only matter once the game has booted client-side, so
   // reading the clock and localStorage in the initializers can't cause a
@@ -187,24 +164,23 @@ export function HouseShell({ data, children }: Props) {
   const fadeToSky = useRef(false)
   const [outfit, setOutfit] = useState(() => (typeof window !== 'undefined' ? readOutfit() : DEFAULT_OUTFIT))
   // What "Back to the usual" goes back to: this browser's own default, else the
-  // owner's look for João, else the code's. João's wardrobe changes only last
-  // the visit unless they're set as the new default.
+  // code's. The host's wardrobe changes only last the visit unless they're set
+  // as the new default.
   const [ownUsual, setOwnUsual] = useState<Record<CharacterName, Outfit | null>>(() =>
     typeof window !== 'undefined'
-      ? { guest: readSavedLook(USUAL_KEYS.guest), joao: readSavedLook(USUAL_KEYS.joao) }
-      : { guest: null, joao: null },
+      ? { guest: readSavedLook(USUAL_KEYS.guest), host: readSavedLook(USUAL_KEYS.host) }
+      : { guest: null, host: null },
   )
-  const [ownerLook, setOwnerLook] = useState<Outfit | null>(null)
   const usual = useMemo(
-    () => ({ guest: ownUsual.guest ?? DEFAULT_OUTFIT, joao: ownUsual.joao ?? ownerLook ?? LOOKS.joao }),
-    [ownUsual, ownerLook],
+    () => ({ guest: ownUsual.guest ?? DEFAULT_OUTFIT, host: ownUsual.host ?? LOOKS.host }),
+    [ownUsual],
   )
-  const [joaoLook, setJoaoLook] = useState<Outfit | null>(null)
-  const looks = useMemo(() => ({ guest: outfit, joao: joaoLook ?? usual.joao }), [outfit, joaoLook, usual.joao])
+  const [hostLook, setHostLook] = useState<Outfit | null>(null)
+  const looks = useMemo(() => ({ guest: outfit, host: hostLook ?? usual.host }), [outfit, hostLook, usual.host])
   const [unlocks, setUnlocks] = useState<UnlockId[]>(() => (typeof window !== 'undefined' ? readUnlocks() : []))
   // The holidays go by the visitor's calendar, not Lisbon's; `?season=` previews one.
   const [season] = useState(() => (typeof window !== 'undefined' ? currentSeason(window.location.search) : null))
-  const initialLook = useRef({ sky, outfit, joaoLook: looks.joao, unlocks, season })
+  const initialLook = useRef({ sky, outfit, hostLook: looks.host, unlocks, season })
   const [weatherPreview] = useState(() => (typeof window !== 'undefined' ? readWeatherPreview() : null))
   const [weather, setWeather] = useState<Weather>(weatherPreview ?? 'clear')
   // Only read once the game is ready (client-side), so SSR's `false` never reaches the DOM.
@@ -219,7 +195,7 @@ export function HouseShell({ data, children }: Props) {
   const { on: soundOn } = useSound()
 
   const overlayOpen = pathname !== HOUSE_PATH
-  const inputEnabled = !overlayOpen && dialogue === null && comic === null && panel === null && !welcome && interview === null
+  const inputEnabled = !overlayOpen && dialogue === null && comic === null && panel === null && !welcome
 
   // A page opening (from the directory, say) takes the place of any panel, so
   // closing the page goes straight back to the house.
@@ -230,7 +206,6 @@ export function HouseShell({ data, children }: Props) {
       setPanel(null)
       setDialogue(null)
       setWelcome(false)
-      setInterview(null)
     }
   }
 
@@ -240,11 +215,10 @@ export function HouseShell({ data, children }: Props) {
   // Back closes the panel or dialogue instead of leaving the house. The
   // welcome card has no entry of its own: it is the page the visitor landed
   // on, so Back from it leaves like Back from any first page.
-  useHistoryLayer(dialogue !== null || panel !== null || visiting || interview !== null, () => {
+  useHistoryLayer(dialogue !== null || panel !== null || visiting, () => {
     setPanel(null)
     setDialogue(null)
     setVisiting(false)
-    setInterview(null)
     pendingVisit.current = null
   })
 
@@ -285,7 +259,6 @@ export function HouseShell({ data, children }: Props) {
       if (cancelled || !containerRef.current) return
       game = createHouseGame(containerRef.current, {
         bridge,
-        trips: data.trips,
         startRoom: startRoomFor(initialPathname.current),
         fontFamily,
         ...initialLook.current,
@@ -296,7 +269,7 @@ export function HouseShell({ data, children }: Props) {
       game?.destroy(true)
       stopRecord()
     }
-  }, [bridge, data.trips])
+  }, [bridge])
 
   const handleInteract = useCallback(
     (action: InteractAction) => {
@@ -328,7 +301,7 @@ export function HouseShell({ data, children }: Props) {
         if (action.type === 'panel' && action.panel === 'leaderboards') sfx.rustle()
         else if (action.type === 'panel' && action.panel === 'terminal') sfx.keys()
         else if (action.type !== 'dialogue') sfx.pop()
-        else if (action.id === 'zeno') sfx.meow()
+        else if (action.id === 'cat') sfx.meow()
         else if (action.id === 'bathroom') sfx.doorRattle()
         else if (action.id === 'cabinet') sfx.cabinet()
         else sfx.blip()
@@ -346,9 +319,9 @@ export function HouseShell({ data, children }: Props) {
       bridge.game.on('step', () => updateStats((stats) => stats.steps++)),
       bridge.game.on('interact', (action) => {
         if (action.type !== 'dialogue') return
-        if (action.id === 'joao') updateStats((stats) => stats.chats++)
+        if (action.id === 'host') updateStats((stats) => stats.chats++)
         else if (action.id === 'bathroom') updateStats((stats) => stats.doorTries++)
-        else if (action.id === 'zeno') updateStats((stats) => stats.pets++)
+        else if (action.id === 'cat') updateStats((stats) => stats.pets++)
         else if (action.id === 'litterbox-dirty') updateStats((stats) => stats.scoops++)
       }),
     ]
@@ -449,7 +422,7 @@ export function HouseShell({ data, children }: Props) {
   useEffect(() => {
     const shortcuts: Record<string, PanelId> = { m: 'directory', g: 'guestbook' }
     function onKey(e: KeyboardEvent) {
-      if (overlayOpen || welcome || dialogue !== null || interview !== null) return
+      if (overlayOpen || welcome || dialogue !== null) return
       if (panel !== null && panel !== 'directory' && panel !== 'guestbook') return
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -461,7 +434,7 @@ export function HouseShell({ data, children }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [overlayOpen, welcome, dialogue, interview, panel])
+  }, [overlayOpen, welcome, dialogue, panel])
 
   const teleport = useCallback(
     (target: RoomId) => {
@@ -493,53 +466,6 @@ export function HouseShell({ data, children }: Props) {
     [bridge],
   )
 
-  /** Takes the guest to a stop of the tour (unless they're already stood there) and shows its card. */
-  const showStop = useCallback(
-    (step: number) => {
-      const target = stops[step]?.target
-      const arrive = () => {
-        setInterview({ step, here: true })
-        if (step < stops.length) return sfx.pageTurn()
-        sfx.fanfare()
-        // After the fanfare, so a first finish's sticker chime doesn't land on top of it.
-        window.setTimeout(() => updateStats((stats) => stats.interviews++), 900)
-      }
-      if (target && target !== stops[step - 1]?.target) {
-        setInterview({ step, here: false })
-        visit(target, arrive)
-      } else arrive()
-    },
-    [stops, visit],
-  )
-
-  const startInterview = useCallback(() => {
-    setDialogue(null)
-    setPanel(null)
-    showStop(0)
-  }, [showStop])
-
-  // The About page's "Show me around" closes the page, and the tour starts once the house is back in
-  // view and booted (on a deep link to /about it may not be yet, and nothing would answer the visit).
-  const interviewQueued = useRef(false)
-  const startInterviewFromPage = useCallback(() => {
-    interviewQueued.current = true
-    leaveTo(HOUSE_PATH)
-  }, [leaveTo])
-  useEffect(() => {
-    if (!interviewQueued.current || overlayOpen || !ready) return
-    interviewQueued.current = false
-    startInterview()
-  }, [overlayOpen, ready, startInterview])
-
-  /** A link on a tour card ends the tour and opens its page in place of the tour's history entry. */
-  const leaveInterviewFor = useCallback(
-    (href: string) => {
-      setInterview(null)
-      openPage(router, href)
-    },
-    [router],
-  )
-
   const changeNight = useCallback(
     (on: boolean) => {
       // Sleep through to after dusk, or to the next morning.
@@ -563,7 +489,7 @@ export function HouseShell({ data, children }: Props) {
     [bridge, lisbonNow, skipTo],
   )
 
-  // Ten bicas in five minutes: the guest starts vibrating, and João notices.
+  // Ten bicas in five minutes: the guest starts vibrating, and the host notices.
   const pulledBica = useCallback(
     (lately: number) => {
       if (lately < OVERDOSE_AT) return
@@ -576,7 +502,7 @@ export function HouseShell({ data, children }: Props) {
     [bridge],
   )
 
-  // The night that ended on the sofa, kept for João to recount when the guest wakes.
+  // The night that ended on the sofa, kept for the host to recount when the guest wakes.
   const [binge, setBinge] = useState<Binge | null>(null)
 
   // Tipsy at three beers, dizzy at five; at seven the guest dozes off and wakes on the sofa.
@@ -623,7 +549,7 @@ export function HouseShell({ data, children }: Props) {
     [bridge, lisbonNow, skipTo],
   )
 
-  // What follows each close-up: the fade to the sofa after nodding off, João's chat after waking.
+  // What follows each close-up: the fade to the sofa after nodding off, the host's chat after waking.
   const finishComic = useCallback(() => {
     setComic(null)
     if (comic === 'doze') {
@@ -653,7 +579,7 @@ export function HouseShell({ data, children }: Props) {
       (isMissionDialogue(dialogue)
         ? buildMissionDialogue(dialogue, readStats())
         : withMissionChoices(
-            buildDialogue(dialogue, data, {
+            buildDialogue(dialogue, {
               night,
               weather,
               buzzing: caffeine.count() >= BUZZING_AT,
@@ -666,7 +592,7 @@ export function HouseShell({ data, children }: Props) {
             dialogue,
             readStats(),
           )),
-    [dialogue, data, night, weather, binge, season],
+    [dialogue, night, weather, binge, season],
   )
 
   const dismissWelcome = useCallback(() => {
@@ -680,7 +606,7 @@ export function HouseShell({ data, children }: Props) {
 
   const changeOutfit = useCallback(
     (who: CharacterName, next: Outfit) => {
-      if (who === 'joao') return setJoaoLook(next)
+      if (who === 'host') return setHostLook(next)
       setOutfit(next)
       bridge.ui.emit('outfit', next)
       updateStats((stats) => stats.outfits++)
@@ -705,52 +631,15 @@ export function HouseShell({ data, children }: Props) {
     [looks],
   )
 
-  /** The owner dresses João for everyone; this browser's own default for him makes way. */
-  const publishJoaoLook = useCallback(
-    async (pass: string): Promise<string | null> => {
-      try {
-        const response = await fetch('/api/house/joao', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pass}` },
-          body: JSON.stringify({ look: looks.joao }),
-        })
-        if (!response.ok) return ((await response.json().catch(() => ({}))) as { error?: string }).error ?? 'That didn’t save.'
-      } catch {
-        return 'The house can’t reach the server right now.'
-      }
-      setOwnerLook(looks.joao)
-      setOwnUsual((own) => ({ ...own, joao: null }))
-      try {
-        window.localStorage.removeItem(USUAL_KEYS.joao)
-      } catch {
-        // Private mode: nothing was saved.
-      }
-      return null
-    },
-    [looks.joao],
-  )
-
-  // João's owner-set look arrives once the house is up; until then he wears the code's (or this browser's).
   useEffect(() => {
-    let cancelled = false
-    void fetchOwnerLook().then((look) => !cancelled && setOwnerLook(look))
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(() => {
-    if (ready) bridge.ui.emit('joaoLook', looks.joao)
-  }, [bridge, ready, looks.joao])
+    if (ready) bridge.ui.emit('hostLook', looks.host)
+  }, [bridge, ready, looks.host])
 
   function choose(choice: DialogueChoice) {
     switch (choice.kind) {
       case 'link':
         setDialogue(null)
         openPage(router, choice.href)
-        break
-      case 'external':
-        window.open(choice.href, '_blank', 'noopener,noreferrer')
         break
       case 'next':
         setDialogue(choice.id)
@@ -771,9 +660,6 @@ export function HouseShell({ data, children }: Props) {
         break
       case 'close':
         closeDialogue()
-        break
-      case 'interview':
-        startInterview()
         break
       case 'mission': {
         const step = choice.step
@@ -807,7 +693,7 @@ export function HouseShell({ data, children }: Props) {
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
             <div className="font-pixel bg-[#2a2233]/90 px-3 py-1.5 whitespace-nowrap shadow-[0_3px_0_#120e18]">
               <span className="flex items-center gap-1.5 text-sm leading-tight sm:text-base">
-                João&rsquo;s house
+                The house
                 {night ? <Moon size={12} aria-label="Night" /> : <Sun size={12} aria-label="Day" />}
                 {weather !== 'clear' && <WeatherIcon weather={weather} />}
               </span>
@@ -899,32 +785,7 @@ export function HouseShell({ data, children }: Props) {
         />
       )}
 
-      {ready && welcome && (
-        <WelcomeCard
-          onClose={dismissWelcome}
-          onInterview={
-            stops.length > 0
-              ? () => {
-                  dismissWelcome()
-                  startInterview()
-                }
-              : undefined
-          }
-        />
-      )}
-
-      {/* A panel opened from the HUD mid-tour sits over the card until it closes. */}
-      {interview?.here && !overlayOpen && panel === null && (
-        <InterviewCard
-          stop={stops[interview.step] ?? null}
-          index={interview.step}
-          count={stops.length}
-          contacts={data.contactLinks.filter((link) => link.label === 'LinkedIn' || link.label === 'GitHub')}
-          onNext={() => showStop(interview.step + 1)}
-          onLink={leaveInterviewFor}
-          onClose={() => setInterview(null)}
-        />
-      )}
+      {ready && welcome && <WelcomeCard onClose={dismissWelcome} />}
 
       {panel === 'directory' && (
         <DirectoryPanel
@@ -933,7 +794,6 @@ export function HouseShell({ data, children }: Props) {
           unlocks={unlocks}
           onTeleport={teleport}
           onVisit={visit}
-          onContact={() => setDialogue('letterbox')}
           onPanel={setPanel}
           onToggleNight={() => changeNight(!night)}
           onClose={() => setPanel(null)}
@@ -945,14 +805,12 @@ export function HouseShell({ data, children }: Props) {
           usual={usual}
           onChange={changeOutfit}
           onSetUsual={setUsualLook}
-          onPublish={publishJoaoLook}
           onClose={() => setPanel(null)}
         />
       )}
       {panel === 'bica' && (
         <BicaPanel onResult={bicaResult} onPull={pulledBica} onClose={() => setPanel(null)} />
       )}
-      {panel === 'geoguess' && <GeoGuessPanel photos={data.geoPhotos} onClose={() => setPanel(null)} />}
       {panel === 'guestbook' && <GuestbookPanel onReset={syncUnlocks} onHallOfFame={openHallOfFame} onClose={() => setPanel(null)} />}
       {panel === 'leaderboards' && <ScoresPanel onClose={() => setPanel(null)} />}
       {panel === 'recordplayer' && <RecordPlayerPanel onClose={() => setPanel(null)} />}
@@ -962,9 +820,7 @@ export function HouseShell({ data, children }: Props) {
       {comic && <ComicStrip key={comic} id={comic} looks={looks} onDone={finishComic} />}
       <StickerToast onOpen={() => setPanel('guestbook')} />
 
-      <HouseNavigationContext.Provider value={leaveTo}>
-        <InterviewContext.Provider value={stops.length > 0 ? startInterviewFromPage : null}>{children}</InterviewContext.Provider>
-      </HouseNavigationContext.Provider>
+      <HouseNavigationContext.Provider value={leaveTo}>{children}</HouseNavigationContext.Provider>
     </div>
   )
 }

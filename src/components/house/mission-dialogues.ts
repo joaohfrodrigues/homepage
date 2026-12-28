@@ -2,7 +2,7 @@ import { MISSIONS, currentStep, getMission, isMissionStarted, type MissionId } f
 import type { Dialogue, DialogueChoice, DialogueKey } from './dialogues'
 import type { VisitorStats } from './visitor-stats'
 
-/** Dialogue only missions open: João's hint for one, or the reply to a mission choice. */
+/** Dialogue only missions open: the host's hint for one, or the reply to a mission choice. */
 export type MissionDialogueKey = `mission-hint:${MissionId}` | `mission-reply:${MissionId}/${string}`
 
 export function missionReplyKey(mission: MissionId, step: string): MissionDialogueKey {
@@ -18,7 +18,7 @@ export function buildMissionDialogue(key: MissionDialogueKey, stats: VisitorStat
     const mission = getMission(key.slice('mission-hint:'.length) as MissionId)
     const step = currentStep(stats, mission)
     return {
-      speaker: 'João',
+      speaker: 'Host',
       lines: [step ? step.hint : 'All sorted, thanks to you!'],
       choices: [{ label: 'Thanks!', kind: 'close' }],
     }
@@ -38,7 +38,7 @@ export function buildMissionDialogue(key: MissionDialogueKey, stats: VisitorStat
  * Adds what missions have to say to one of the house's own dialogues: the
  * choice that does the step to do there (with its lines in place of the
  * usual ones, if it has some; a mission whose first step is a choice starts
- * this way), and, for missions under way, João's offer of a hint. New
+ * this way), and, for missions under way, the host's offer of a hint. New
  * choices go before the last one, which is always the way out.
  */
 export function withMissionChoices(dialogue: Dialogue, id: DialogueKey, stats: VisitorStats): Dialogue {
@@ -50,7 +50,7 @@ export function withMissionChoices(dialogue: Dialogue, id: DialogueKey, stats: V
     if (step.prompt?.at === id) {
       lines = step.prompt.lines ?? lines
       added.push({ label: step.prompt.choice, kind: 'mission', mission: mission.id, step: step.id })
-    } else if (id === 'joao' && isMissionStarted(stats, mission)) {
+    } else if (id === 'host' && isMissionStarted(stats, mission)) {
       added.push({ label: mission.ask, kind: 'mission', mission: mission.id })
     }
   }

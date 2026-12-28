@@ -13,14 +13,14 @@ async function guestEffect(page: Page) {
   })
 }
 
-/** Opens João's dialogue as if the guest had walked up to him. */
-async function talkToJoao(page: Page) {
+/** Opens the host's dialogue as if the guest had walked up to him. */
+async function talkToHost(page: Page) {
   await page.evaluate(() => {
     const game = (window as unknown as { __house: { scene: { getScene(key: string): unknown } } }).__house
     const scene = game.scene.getScene('house') as {
       cfg: { bridge: { game: { emit(event: string, payload: unknown): void } } }
     }
-    scene.cfg.bridge.game.emit('interact', { type: 'dialogue', id: 'joao' })
+    scene.cfg.bridge.game.emit('interact', { type: 'dialogue', id: 'host' })
   })
 }
 
@@ -48,7 +48,7 @@ test.describe('Too many bicas', () => {
   })
 
   test('ten in a row set the guest vibrating, until a nap', async ({ page }) => {
-    // No season: a holiday greeting would come before João's aside and throw off the clicks below.
+    // No season: a holiday greeting would come before the host's aside and throw off the clicks below.
     await page.goto('/house?season=none')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     const bica = await openBica(page)
@@ -56,12 +56,12 @@ test.describe('Too many bicas', () => {
     await expect(bica.getByText(/Are you sure/)).toHaveCount(0)
     await page.keyboard.press('Escape')
 
-    // Five makes João notice.
+    // Five makes the host notice.
     await openBica(page)
     await pull(page, 1)
     await page.keyboard.press('Escape')
-    await talkToJoao(page)
-    const talk = page.getByRole('dialog', { name: 'Talking to João' })
+    await talkToHost(page)
+    const talk = page.getByRole('dialog', { name: 'Talking to the host' })
     // The aside comes after his hello: one click finishes typing that line or moves on.
     await talk.click()
     await talk.click()
@@ -76,7 +76,7 @@ test.describe('Too many bicas', () => {
     expect((await guestEffect(page)).sources).toEqual([])
     await pull(page, 1)
 
-    // The tenth: the machine closes and João comments.
+    // The tenth: the machine closes and the host comments.
     await expect(bica).not.toBeVisible()
     await expect(talk).toContainText('You’re vibrating.')
     // The scene takes the effect on at its next frame.
@@ -106,7 +106,7 @@ test.describe('Too many bicas', () => {
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await openBica(page)
     await pull(page, 10)
-    await expect(page.getByRole('dialog', { name: 'Talking to João' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Talking to the host' })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: /Directory/ }).waitFor()
@@ -147,7 +147,7 @@ test.describe('Too many bicas', () => {
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await openBica(page)
     await pull(page, 10)
-    await expect(page.getByRole('dialog', { name: 'Talking to João' })).toContainText('You’re vibrating.')
+    await expect(page.getByRole('dialog', { name: 'Talking to the host' })).toContainText('You’re vibrating.')
     await expect.poll(() => guestEffect(page)).toMatchObject({ sources: ['caffeine'], tinted: true })
     const effect = await guestEffect(page)
     expect(effect.shake).toBeUndefined()

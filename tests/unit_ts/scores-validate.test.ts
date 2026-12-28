@@ -45,29 +45,28 @@ describe('the profanity filter', () => {
 
 describe('scores', () => {
   test('stay within each board’s bounds', () => {
-    expect(checkScore(BOARDS.geoguess, 5000)).toEqual({ ok: true, value: 5000 })
-    expect(checkScore(BOARDS.geoguess, 0)).toEqual({ ok: true, value: 0 })
-    expect(checkScore(BOARDS.geoguess, 5001)).toMatchObject({
+    expect(checkScore(BOARDS.bica, 100)).toEqual({ ok: true, value: 100 })
+    expect(checkScore(BOARDS.bica, 1)).toEqual({ ok: true, value: 1 })
+    expect(checkScore(BOARDS.bica, 101)).toMatchObject({
       ok: false,
       field: 'score',
-      error: 'Scores on the Fridge magnets board are whole numbers from 0 to 5000.',
+      error: 'Scores on the Bica streak board are whole numbers from 1 to 100.',
     })
     expect(checkScore(BOARDS.bica, 0)).toMatchObject({ ok: false })
-    expect(checkScore(BOARDS.bica, 101)).toMatchObject({ ok: false })
   })
 
   test('are whole numbers', () => {
-    for (const score of [12.5, NaN, Infinity, '100', null]) expect(checkScore(BOARDS.geoguess, score).ok).toBe(false)
+    for (const score of [12.5, NaN, Infinity, '100', null]) expect(checkScore(BOARDS.bica, score).ok).toBe(false)
   })
 })
 
 describe('submissions', () => {
-  const valid = { board: 'geoguess', player: PLAYER, name: 'Ana', score: 3200 }
+  const valid = { board: 'bica', player: PLAYER, name: 'Ana', score: 32 }
 
   test('come back cleaned when valid', () => {
     expect(checkSubmission({ ...valid, name: ' Ana ' })).toEqual({
       ok: true,
-      value: { board: BOARDS.geoguess, player: PLAYER, name: 'Ana', score: 3200, meta: undefined },
+      value: { board: BOARDS.bica, player: PLAYER, name: 'Ana', score: 32, meta: undefined },
     })
   })
 

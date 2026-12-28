@@ -28,10 +28,21 @@ test.describe('Reader mode', () => {
     await expect(page.locator('canvas')).toBeVisible()
   })
 
+  test('the photo gallery is a plain page too, and a collection leads back to it', async ({ page }) => {
+    await page.goto('/photography')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photography')
+    await expect(page.locator('canvas')).toHaveCount(0)
+    await page.getByRole('region', { name: 'Collections' }).getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/photography\/.+/)
+    await page.getByRole('link', { name: 'Photography' }).last().click()
+    await expect(page).toHaveURL('/photography')
+    await expect(page.locator('canvas')).toHaveCount(0)
+  })
+
   test('the same pages opened inside the house are windows over it', async ({ page }) => {
     await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('dialog', { name: 'Hi, I’m João' }).getByRole('button', { name: 'I’m a friend' }).click()
+    await page.getByRole('button', { name: 'Explore the house' }).click()
     await page.getByRole('link', { name: 'About & work' }).click()
     await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(1)

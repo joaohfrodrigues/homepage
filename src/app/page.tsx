@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { ArrowRight, FileText, Mail } from 'lucide-react'
 import houseSnapshot from '@/assets/og-image.png'
 import { PersonJsonLd } from '@/components/person-jsonld'
-import { ProfilePhoto } from '@/components/profile-photo'
 import { SiteHeader } from '@/components/site-header'
 import { articleHref } from '@/components/house/writing-centerpieces'
 import { getPublishedArticles } from '@/lib/articles'
@@ -15,7 +14,7 @@ import { getWork } from '@/lib/work'
 import { employers } from '@/lib/work-history'
 
 const description =
-  'João Rodrigues, senior data engineer in Lisbon: data platforms at work, data products on the side, and a pixel-art house to walk around.'
+  'João Rodrigues, senior data engineer in Lisbon: data platforms at work, data products on the side, and a pixel-art house he built as a game.'
 
 export const metadata: Metadata = {
   description,
@@ -41,51 +40,45 @@ export default async function LandingPage() {
       <SiteHeader />
 
       <main className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
-        <section
-          aria-labelledby="landing-title"
-          className="flex flex-col-reverse gap-8 py-10 sm:flex-row sm:items-start sm:justify-between sm:py-16"
-        >
-          <div>
-            <h1 id="landing-title" className="font-pixel text-3xl text-balance sm:text-5xl">
-              {work?.headline ?? 'João Rodrigues'}
-            </h1>
-            {work?.availability && (
-              <p className="mt-4 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
-                {work.availability}
-              </p>
+        <section aria-labelledby="landing-title" className="py-10 sm:py-16">
+          <h1 id="landing-title" className="font-pixel text-3xl text-balance sm:text-5xl">
+            {work?.headline ?? 'João Rodrigues'}
+          </h1>
+          {work?.availability && (
+            <p className="mt-4 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
+              {work.availability}
+            </p>
+          )}
+          {work?.summary && <p className="mt-6 max-w-prose text-lg leading-relaxed">{work.summary}</p>}
+          <nav aria-label="Contact" className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={LINKEDIN_URL}
+              className={`${BUTTON} bg-[#8e2a20] hover:bg-[#a5372b]`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+            <a href={GITHUB_URL} className={BUTTON} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            {/* Both are off by default (content/work.yaml), to keep them from scrapers. */}
+            {work?.cvUrl && (
+              <a href={work.cvUrl} className={BUTTON} target="_blank" rel="noopener">
+                <FileText size={14} />
+                CV (PDF)
+              </a>
             )}
-            {work?.summary && <p className="mt-6 max-w-prose text-lg leading-relaxed">{work.summary}</p>}
-            <nav aria-label="Contact" className="mt-8 flex flex-wrap gap-3">
-              <a
-                href={LINKEDIN_URL}
-                className={`${BUTTON} bg-[#8e2a20] hover:bg-[#a5372b]`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LinkedIn
+            {work?.email && (
+              <a href={`mailto:${work.email}`} className={BUTTON}>
+                <Mail size={14} />
+                Email
               </a>
-              <a href={GITHUB_URL} className={BUTTON} target="_blank" rel="noopener noreferrer">
-                GitHub
-              </a>
-              {/* Both are off by default (content/work.yaml), to keep them from scrapers. */}
-              {work?.cvUrl && (
-                <a href={work.cvUrl} className={BUTTON} target="_blank" rel="noopener">
-                  <FileText size={14} />
-                  CV (PDF)
-                </a>
-              )}
-              {work?.email && (
-                <a href={`mailto:${work.email}`} className={BUTTON}>
-                  <Mail size={14} />
-                  Email
-                </a>
-              )}
-              <Link href="/about" className={BUTTON}>
-                Full experience
-              </Link>
-            </nav>
-          </div>
-          <ProfilePhoto priority className="w-40 shrink-0 sm:mt-2 sm:w-56" />
+            )}
+            <Link href="/about" className={BUTTON}>
+              Full experience
+            </Link>
+          </nav>
         </section>
 
         {work && work.projects.length > 0 && (
@@ -197,8 +190,8 @@ export default async function LandingPage() {
                 Or take the scenic route
               </h2>
               <p className="max-w-prose leading-relaxed">
-                The rest of the site lives in a pixel-art Lisbon flat that I drew and built. Walk around it to find my
-                photography, the films I watch, my drums, and a few secrets.
+                There is also a pixel-art Lisbon flat that I drew and built as a browser game. Walk around it, pull a
+                coffee, try the terminal, and look for a few secrets.
               </p>
               <Link href={HOUSE_PATH} className={`${BUTTON} mt-5 bg-[#8e2a20] hover:bg-[#a5372b]`}>
                 Enter the house <ArrowRight size={14} />

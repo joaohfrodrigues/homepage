@@ -19,7 +19,7 @@ export const DEFAULT_OG_IMAGE = {
   url: ogImage.src,
   width: ogImage.width,
   height: ogImage.height,
-  alt: 'The living room of João’s pixel-art house',
+  alt: 'The living room of a pixel-art house',
 }
 
 export function buildOpenGraphMetadata({

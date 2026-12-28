@@ -83,13 +83,6 @@ test.describe('Beers from the fridge', () => {
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
   })
 
-  test('the fridge still has the magnets game', async ({ page }) => {
-    await goToFridge(page)
-    await page.keyboard.press('e')
-    await page.getByRole('dialog', { name: 'Notice' }).getByRole('button', { name: 'Look at the magnets' }).click()
-    await expect(page.getByRole('dialog', { name: 'Where was this taken?' })).toBeVisible()
-  })
-
   test('tipsy, then dizzy, then a doze that ends on the sofa', async ({ page }) => {
     test.slow()
     // Start at night, so waking up has to bring the morning, and the toggle, round.
@@ -112,7 +105,7 @@ test.describe('Beers from the fridge', () => {
     // One click lands every panel at once, the next one moves on.
     await cheers.click()
     await expect(cheers.getByText('CLINK!')).toBeVisible()
-    await expect(cheers.getByRole('img', { name: 'João' })).toBeVisible()
+    await expect(cheers.getByRole('img', { name: 'Host' })).toBeVisible()
     await cheers.click()
     await expect(cheers).toHaveCount(0)
     // The scene takes each beer's effect on at its next frame.
@@ -148,7 +141,7 @@ test.describe('Beers from the fridge', () => {
     await closeDialogue(page)
     await grabBeer(page)
 
-    // The seventh: you nod off in close-up (still night), then come to in close-up, with João.
+    // The seventh: you nod off in close-up (still night), then come to in close-up, with the host.
     const dozing = page.getByRole('dialog', { name: 'Comic: Nodding off' })
     await expect(dozing).toBeVisible()
     await expect(page.getByLabel('Night')).toBeVisible()
@@ -157,7 +150,7 @@ test.describe('Beers from the fridge', () => {
     await expect(waking).toBeVisible({ timeout: 10_000 })
     await expect(waking).toContainText('You alive?')
     await page.keyboard.press('Escape')
-    const wake = page.getByRole('dialog', { name: 'Talking to João' })
+    const wake = page.getByRole('dialog', { name: 'Talking to the host' })
     await expect(wake).toContainText('Morning, sunshine', { timeout: 10_000 })
     expect(await scene(page, (s) => ({ ...s.player.tile }))).toEqual({ x: sofa.x + 1, y: sofa.y })
     expect(await scene(page, (s) => s.lighting.darkImage.alpha)).toBe(0)

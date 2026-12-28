@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s | João Rodrigues',
   },
   description:
-    'Personal site of João Rodrigues — photography, writing, film & TV, and music.',
+    'João Rodrigues, senior data engineer in Lisbon: experience, projects, writing and photography.',
   openGraph: {
     type: 'website',
     locale: 'en_US',

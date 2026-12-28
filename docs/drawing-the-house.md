@@ -2,7 +2,7 @@
 
 Furniture has no image files. Each prop is a **grid sprite** in `src/game/sprites/props.ts`: one
 character per pixel, each mapped to a palette swatch such as `'walnut.2'` (`.` is transparent, `,`
-the drop shadow). Floors, walls, doors and Zeno are still drawn as rectangles in `pixels.ts`.
+the drop shadow). Floors, walls, doors and the cat are still drawn as rectangles in `pixels.ts`.
 
 Rules the unit tests enforce:
 

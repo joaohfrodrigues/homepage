@@ -13,11 +13,6 @@ const AT = '2026-10-01T12:00:00.000Z'
 
 /** What the mocked API starts with; tests get a fresh copy each. */
 const SEED: Record<string, Entry[]> = {
-  geoguess: [
-    { id: 'g1', name: 'Ana Sofia', score: 4820, at: AT },
-    { id: 'g2', name: 'Bruno', score: 4410, at: AT },
-    { id: 'g3', name: 'Carla', score: 3900, at: AT },
-  ],
   bica: [
     { id: 'b1', name: 'Zé', score: 14, at: AT },
     { id: 'b2', name: 'Rita', score: 9, at: AT },
@@ -139,13 +134,13 @@ test.describe('Leaderboards', () => {
 
   test('the server’s reason for turning a name down is shown', async ({ page }) => {
     await mockScores(page)
-    await seed(page, { geoBest: 4200 })
-    const geo = await openGame(page, /^Where was this taken\?/, 'Where was this taken?')
-    await geo.getByRole('tab', { name: 'Top 10' }).click()
-    await expect(geo.getByRole('list', { name: /Fridge magnets top/ }).getByRole('listitem')).toHaveCount(3)
-    await geo.getByRole('textbox', { name: /Put your best, 4200 pts/ }).fill('Rude Name')
-    await geo.getByRole('button', { name: 'Submit to the leaderboard' }).click()
-    await expect(geo.getByText('Please pick a different name.')).toBeVisible()
+    await seed(page, { bicaBestStreak: 12 })
+    const bica = await openGame(page, /^Pull a bica/, 'Pull a bica')
+    await bica.getByRole('tab', { name: 'Top 10' }).click()
+    await expect(bica.getByRole('list', { name: /Bica streak top/ }).getByRole('listitem')).toHaveCount(2)
+    await bica.getByRole('textbox', { name: /Put your best, 12 in a row/ }).fill('Rude Name')
+    await bica.getByRole('button', { name: 'Submit to the leaderboard' }).click()
+    await expect(bica.getByText('Please pick a different name.')).toBeVisible()
   })
 
   test('offline boards say so, and so does submitting to one', async ({ page }) => {
@@ -188,7 +183,7 @@ const poster = furnishHouse().interactables.find((object) => object.id === 'lead
 test.describe('Trophy poster', () => {
   test('opens both boards from the corridor wall, and remembers the tab', async ({ page }) => {
     await mockScores(page)
-    await seed(page, { geoBest: 3100 })
+    await seed(page, { bicaBestStreak: 7 })
     await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
@@ -202,14 +197,13 @@ test.describe('Trophy poster', () => {
       await page.mouse.click(x, y)
       await expect(panel).toBeVisible({ timeout: 500 })
     }).toPass({ timeout: 10_000 })
-    await expect(panel.getByRole('list', { name: /Fridge magnets top/ }).getByRole('listitem')).toHaveCount(3)
-    await expect(panel.getByText('Your best: 3100 pts')).toBeVisible()
-    // Not good enough for the top three, but not on the board yet either, so it can still go up.
-    await expect(panel.getByRole('textbox', { name: /Put your best, 3100 pts/ })).toBeVisible()
-
-    await panel.getByRole('tab', { name: 'Bica streak' }).click()
     await expect(panel.getByRole('list', { name: /Bica streak top/ }).getByRole('listitem').first()).toContainText('Zé')
-    await expect(panel.getByText('Not played yet: the game is at the coffee machine in the kitchen.')).toBeVisible()
+    await expect(panel.getByText('Your best: 7 in a row')).toBeVisible()
+    // Behind the other two, but not on the board yet either, so it can still go up.
+    await expect(panel.getByRole('textbox', { name: /Put your best, 7 in a row/ })).toBeVisible()
+
+    await panel.getByRole('tab', { name: 'Hall of Fame' }).click()
+    await expect(panel.getByRole('list', { name: /Bica streak top/ })).toBeHidden()
     await page.keyboard.press('Escape')
     await expect(panel).toBeHidden()
     // The guest is still facing the poster, so E opens it again once the house takes input back.
@@ -217,7 +211,7 @@ test.describe('Trophy poster', () => {
       await page.keyboard.press('e')
       await expect(panel).toBeVisible({ timeout: 500 })
     }).toPass({ timeout: 10_000 })
-    await expect(panel.getByRole('tab', { name: 'Bica streak' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.getByRole('tab', { name: 'Hall of Fame' })).toHaveAttribute('aria-selected', 'true')
   })
 
   test('a skipped best can still be submitted from the poster', async ({ page }) => {
@@ -242,7 +236,7 @@ test.describe('Trophy poster', () => {
 
   test('offline boards say so, and still show the visitor’s own best', async ({ page }) => {
     await mockScores(page, 'unreachable')
-    await seed(page, { geoBest: 4200 })
+    await seed(page, { bicaBestStreak: 12 })
     await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
@@ -252,7 +246,7 @@ test.describe('Trophy poster', () => {
       .getByRole('button', { name: /^Leaderboards/ })
       .click()
     const panel = page.getByRole('dialog', { name: 'Leaderboards' })
-    await expect(panel.getByText('The Fridge magnets board is offline right now.', { exact: false })).toBeVisible()
-    await expect(panel.getByText('Your best: 4200 pts')).toBeVisible()
+    await expect(panel.getByText('The Bica streak board is offline right now.', { exact: false })).toBeVisible()
+    await expect(panel.getByText('Your best: 12 in a row')).toBeVisible()
   })
 })

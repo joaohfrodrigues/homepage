@@ -1,10 +1,10 @@
 ---
 title: How this site works
 publishedAt: 2026-10-28
-description: A Next.js site with a pixel-art house on top, sprites drawn in code, synthesised sound and two daily Python pipelines that keep it up to date.
+description: A Next.js site with a pixel-art house on top, sprites drawn in code, synthesised sound and a daily Python pipeline that keeps it up to date.
 draft: false
 ---
-This site has two front doors. The home page is a plain page with my work, projects and writing. One click away is a pixel-art flat in Lisbon that you can walk around, where the furniture opens the rest of the site: the TV has the films I've watched, the map in the study has my photos, and the bookshelves have this article. It is a side project I enjoy, and it keeps itself up to date with almost no work from me.
+This site has two front doors. The home page is a plain page with my work, projects and writing. One click away is a pixel-art flat in Lisbon that you can walk around, where the furniture opens the rest of the site: the camera in the study has my photos, and the bookshelves have this article. It is a side project I enjoy, and it keeps itself up to date with almost no work from me.
 
 ## Why
 
@@ -16,7 +16,7 @@ This site has two front doors. The home page is a plain page with my work, proje
 
 ### Two apps in one window
 
-The site is a **Next.js** app deployed on Vercel, and every page is a real, server-rendered URL. The house is a **Phaser** game scene that stays loaded around those pages, so opening the TV just navigates to `/hobbies/watching`: the page opens as a window over the game, and the game keeps running underneath. The same pages read as plain pages when reached from outside the house, so each article has one source.
+The site is a **Next.js** app deployed on Vercel, and every page is a real, server-rendered URL. The house is a **Phaser** game scene that stays loaded around those pages, so opening the bookshelves just navigates to `/writing`: the page opens as a window over the game, and the game keeps running underneath. The same pages read as plain pages when reached from outside the house, so each article has one source.
 
 The game and the pages talk through a small event bridge. The game reports "the visitor pressed E on the fridge", and the page side decides what opens. Each window adds a browser history entry, so the Back button closes just that window instead of leaving the site.
 
@@ -39,8 +39,7 @@ The games in the house have shared leaderboards, stored in **Upstash Redis**, a 
 ## What runs on its own
 
 - **Photos:** a daily Python pipeline on GitHub Actions copies my Unsplash photos and collections into a SQLite database the site reads.
-- **Films and series:** a second daily pipeline copies my Plex watch history into one content file per title, with posters from TMDB where Plex has none.
-- **Deploys:** both pipelines commit to the repository, and every commit redeploys the site.
+- **Deploys:** the pipeline commits to the repository, and every commit redeploys the site.
 - **Editing:** articles and other content are Markdown and YAML files edited through **Keystatic**, a content editor that also commits to the repository.
 
 So the whole site is one Git repository, and publishing anything is a commit.

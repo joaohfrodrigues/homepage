@@ -1,7 +1,6 @@
 import type { DialogueId, PanelId } from '@/game/bridge'
 import { isMissionComplete, type MissionId } from '@/game/missions'
 import type { Season } from '@/game/seasons'
-import type { HouseData } from '@/lib/house'
 import type { Weather } from '@/lib/weather'
 import { DOZE_AT, TIPSY_AT } from './intoxication'
 import type { VisitorStats } from './visitor-stats'
@@ -9,8 +8,7 @@ import type { VisitorStats } from './visitor-stats'
 /** Dialogue ids the game can open, plus follow-ups only reachable from a choice. */
 export type DialogueKey =
   | DialogueId
-  | 'joao-tip'
-  | 'joao-work'
+  | 'host-tip'
   | 'caffeine-overdose'
   | 'beer'
   | 'sofa-wake'
@@ -18,7 +16,7 @@ export type DialogueKey =
   | 'sofa-count'
   | 'paracetamol'
 
-/** The night that ended on the sofa, for João to recount when the guest wakes. */
+/** The night that ended on the sofa, for the host to recount when the guest wakes. */
 export interface Binge {
   beers: number
   minutes: number
@@ -28,16 +26,13 @@ export interface Binge {
 
 export type DialogueChoice =
   | { label: string; kind: 'link'; href: string }
-  | { label: string; kind: 'external'; href: string }
   | { label: string; kind: 'next'; id: DialogueKey }
   | { label: string; kind: 'panel'; panel: PanelId }
   | { label: string; kind: 'night'; on: boolean }
   | { label: string; kind: 'beer' }
   | { label: string; kind: 'paracetamol' }
   | { label: string; kind: 'close' }
-  /** Starts the recruiters' guided tour (`interview.ts`). */
-  | { label: string; kind: 'interview' }
-  /** Does a mission's step (see `mission-dialogues.ts`), or with no step asks João for a hint. */
+  /** Does a mission's step (see `mission-dialogues.ts`), or with no step asks the host for a hint. */
   | { label: string; kind: 'mission'; mission: MissionId; step?: string }
 
 export interface Dialogue {
@@ -46,47 +41,46 @@ export interface Dialogue {
   choices: DialogueChoice[]
 }
 
-/** What João has to say about the decorations, if any are up. */
+/** What the host has to say about the decorations, if any are up. */
 const SEASON_GREETINGS: Record<Season, string> = {
   xmas: 'Feliz Natal! There’s bolo-rei on the table. Whoever finds the fava buys next year’s.',
   santos: 'Santos Populares! Smell that? Half of Lisbon is grilling sardines tonight. Take a manjerico on your way out.',
-  halloween: 'Happy Halloween! Zeno agreed to the costume for exactly one treat. Mind the pumpkin by the door.',
+  halloween: 'Happy Halloween! The cat agreed to the costume for exactly one treat. Mind the pumpkin by the door.',
   newyear: 'Feliz Ano Novo! Twelve raisins at midnight, one wish each. I always run out of wishes first.',
-  birthday: 'You came on my birthday! Grab a balloon on your way through.',
 }
 
 /**
  * One of a few ways of saying the same thing, moving on by one with each chat,
- * so a returning visitor doesn't hear João repeat himself.
+ * so a returning visitor doesn't hear the host repeat himself.
  */
 function rotate<T>(options: T[], turn: number): T {
   return options[turn % options.length]
 }
 
-/** How João ends a chat, varied the same way. */
+/** The one way from the game to the person behind it. */
+const MAKER_CHOICE: DialogueChoice = { label: 'Who built this place?', kind: 'link', href: '/about' }
+
+/** How the host ends a chat, varied the same way. */
 const GOODBYES = ['See you around', 'Catch you later', 'Até já!']
 
 /**
- * João's pointers to whatever the visitor hasn't found yet, most worth seeing
+ * The host's pointers to whatever the visitor hasn't found yet, most worth seeing
  * first. Each one drops out once its stat says it's been done.
  */
-export function joaoTips(stats: VisitorStats, night: boolean): string[] {
+export function hostTips(stats: VisitorStats, night: boolean): string[] {
   const bicas = Object.values(stats.bicas).reduce((sum, n) => sum + n, 0)
   return [
     ...(bicas === 0 ? ['Fancy a coffee? The machine in the kitchen pulls a proper bica, if you get the pressure right.'] : []),
-    ...(stats.geoRounds === 0
-      ? ['Every magnet on the fridge is from one of my trips. Bet you can’t guess where they were taken.']
-      : []),
     ...(!stats.rooms.study
-      ? ['The study has a map with every trip I’ve photographed, my drums, and the workstation where the day job happens.']
+      ? ['There’s a workstation in the study with a terminal open. It answers more commands than it admits to.']
       : []),
-    ...(stats.pets === 0 ? ['Have you met Zeno? Tuxedo cat. He’ll act like he doesn’t want a scratch.'] : []),
+    ...(stats.pets === 0 ? ['Have you met the cat? He’ll act like he doesn’t want a scratch.'] : []),
     ...(!stats.rooms.bedroom ? ['There’s a wardrobe in the bedroom if you fancy a change of clothes.'] : []),
     ...(night && !stats.rooms.balcony ? ['Step out on the balcony while it’s dark. Someone downhill usually sings fado.'] : []),
   ]
 }
 
-/** What João says once there's nothing left to point at: a bit of small talk, different each chat. */
+/** What the host says once there's nothing left to point at: a bit of small talk, different each chat. */
 function nothingLeft(stats: VisitorStats): string {
   return rotate(
     [
@@ -95,8 +89,8 @@ function nothingLeft(stats: VisitorStats): string {
         : []),
       'You’ve seen pretty much everything. Make yourself at home.',
       'Nothing left to show you, honestly. The sofa’s yours if you want it.',
-      'Still here? You might as well have another go at the fridge magnets.',
-      'Zeno’s taken a liking to you. Don’t tell him I said so.',
+      'Still here? You might as well have another go at the coffee machine.',
+      'The cat’s taken a liking to you. Don’t tell him I said so.',
     ],
     stats.chats,
   )
@@ -104,7 +98,6 @@ function nothingLeft(stats: VisitorStats): string {
 
 export function buildDialogue(
   id: DialogueKey,
-  data: HouseData,
   house: {
     night: boolean
     weather?: Weather
@@ -117,20 +110,11 @@ export function buildDialogue(
     season?: Season | null
   },
 ): Dialogue {
-  const contactChoices: DialogueChoice[] = data.contactLinks.map((link) => ({
-    label: link.label,
-    kind: 'external',
-    href: link.href,
-  }))
-  // With the Work content, João offers to show the visitor round rather than just sending them to the page.
-  const workChoice: DialogueChoice = data.interview
-    ? { label: 'What do you do for work?', kind: 'next', id: 'joao-work' }
-    : { label: 'What do you do for work?', kind: 'link', href: '/about' }
   // Every turn of the wake-up conversation can end it with the glass of water.
   const morningAfter: DialogueChoice[] = [{ label: 'Water, thanks', kind: 'close' }]
 
   switch (id) {
-    case 'joao': {
+    case 'host': {
       // The chat is counted as it opens, so the first one already reads 1.
       const firstMeeting = house.stats.chats <= 1
       const buzzing = house.buzzing ? ['…you’re buzzing a bit. How many bicas was that?'] : []
@@ -138,84 +122,63 @@ export function buildDialogue(
       const seasonal = house.season && house.stats.chats % 4 === 1 ? [SEASON_GREETINGS[house.season]] : []
       if (firstMeeting) {
         return {
-          speaker: 'João',
+          speaker: 'Host',
           lines: [
-            "Hey, welcome in! I'm João.",
+            'Hey, welcome in! I look after the place.',
             ...seasonal,
             ...buzzing,
-            'By day I build data pipelines. The rest of the time it’s photography, films and the drums.',
-            'If you ever need me, my contacts are on the note on the console by the front door.',
+            'Everything in here was drawn tile by tile, and most of it does something. Try the coffee machine.',
           ],
           choices: [
-            { label: 'What should I check out?', kind: 'next', id: 'joao-tip' },
-            workChoice,
-            { label: 'More about me', kind: 'link', href: '/about' },
+            { label: 'What should I check out?', kind: 'next', id: 'host-tip' },
+            MAKER_CHOICE,
             { label: GOODBYES[0], kind: 'close' },
           ],
         }
       }
       const { chats } = house.stats
-      const tips = joaoTips(house.stats, house.night)
+      const tips = hostTips(house.stats, house.night)
       const greeting =
         (house.beers ?? 0) >= 3
           ? 'Easy on the Super Bock, yeah?'
           : house.night
             ? rotate(['Still up? Me too.', 'Late one, eh?', 'Can’t sleep either?'], chats)
-            : rotate(['Back again!', 'Oh, hey.', 'Hey, you.', 'There you are.', 'Olá! Good timing, Zeno was getting bored of me.'], chats)
+            : rotate(['Back again!', 'Oh, hey.', 'Hey, you.', 'There you are.', 'Olá! Good timing, the cat was getting bored of me.'], chats)
       return {
-        speaker: 'João',
+        speaker: 'Host',
         // Each chat starts on the next tip, so the same one doesn't open every chat until it's done.
         lines: [greeting, ...seasonal, ...buzzing, tips.length > 0 ? rotate(tips, chats) : nothingLeft(house.stats)],
         choices: [
-          ...(tips.length > 1 ? [{ label: rotate(['Any other tips?', 'What else is there?'], chats), kind: 'next', id: 'joao-tip' } as const] : []),
-          rotate<DialogueChoice>(
-            [workChoice, { label: 'More about me', kind: 'link', href: '/about' }],
-            chats,
-          ),
+          ...(tips.length > 1 ? [{ label: rotate(['Any other tips?', 'What else is there?'], chats), kind: 'next', id: 'host-tip' } as const] : []),
+          MAKER_CHOICE,
           { label: rotate(GOODBYES, chats), kind: 'close' },
         ],
       }
     }
-    case 'joao-tip': {
+    case 'host-tip': {
       // Picks up after the tip the greeting already gave, if it gave one.
       const { chats } = house.stats
-      const tips = joaoTips(house.stats, house.night)
+      const tips = hostTips(house.stats, house.night)
       const tip = tips.length === 0 ? nothingLeft(house.stats) : chats <= 1 ? tips[0] : rotate(tips, chats + 1)
       return {
-        speaker: 'João',
+        speaker: 'Host',
         lines: [tip],
         choices: [
-          { label: 'More about me', kind: 'link', href: '/about' },
+          MAKER_CHOICE,
           { label: rotate(['Thanks!', 'Good shout', 'On it'], chats), kind: 'close' },
         ],
       }
     }
-    case 'joao-work':
-      return {
-        speaker: 'João',
-        lines: [
-          data.interview?.current
-            ? `I’m a ${data.interview.current.role} at ${data.interview.current.company}. Been there since ${data.interview.current.joined}.`
-            : 'I build data pipelines.',
-          'Got a minute? I can show you round my desk, or you can read it all on my About page.',
-        ],
-        choices: [
-          { label: 'Show me around', kind: 'interview' },
-          { label: 'I’ll just read it', kind: 'link', href: '/about' },
-          { label: 'Maybe later', kind: 'close' },
-        ],
-      }
     case 'caffeine-overdose':
       return {
-        speaker: 'João',
+        speaker: 'Host',
         lines: ['Whoa. You’re vibrating.', 'Sit down, have a glass of water. The machine’s closed for a bit.'],
         choices: [{ label: 'I feel GREAT', kind: 'close' }],
       }
     case 'fridge':
       return {
-        lines: ['Magnets from João’s trips all over the door. Inside: leftovers, oat milk and a row of Super Bock.'],
+        lines: ['Souvenir magnets all over the door. Inside: leftovers, oat milk and a row of Super Bock.'],
         choices: [
-          { label: 'Look at the magnets', kind: 'panel', panel: 'geoguess' },
           { label: 'Grab a Super Bock', kind: 'beer' },
           { label: 'Close the door', kind: 'close' },
         ],
@@ -229,13 +192,13 @@ export function buildDialogue(
         }
       }
       if (beers >= 3) {
-        return { speaker: 'João', lines: ['Saúde!'], choices: [{ label: 'Saúde!', kind: 'close' }] }
+        return { speaker: 'Host', lines: ['Saúde!'], choices: [{ label: 'Saúde!', kind: 'close' }] }
       }
       return { lines: ['Ice cold. Very refreshing.'], choices: [{ label: 'Ahh', kind: 'close' }] }
     }
     case 'sofa-wake':
       return {
-        speaker: 'João',
+        speaker: 'Host',
         lines: [
           'Morning, sunshine. Easy, don’t sit up too fast.',
           'There’s a glass of water by the sofa. Drink all of it.',
@@ -252,10 +215,10 @@ export function buildDialogue(
     case 'sofa-what': {
       const bicas = house.binge?.bicas ?? 0
       return {
-        speaker: 'João',
+        speaker: 'Host',
         lines: [
           'You found the Super Bock in the fridge. Then you found the rest of the Super Bock.',
-          'Somewhere around the fifth you started telling Zeno how much he means to you. He was not convinced.',
+          'Somewhere around the fifth you started telling the cat how much he means to you. He was not convinced.',
           ...(bicas > 0
             ? [`You’d had ${bicas === 1 ? 'a bica' : `${bicas} bicas`} too, which made for a very energetic speech.`]
             : []),
@@ -267,7 +230,7 @@ export function buildDialogue(
     case 'sofa-count': {
       const binge = house.binge ?? { beers: DOZE_AT, minutes: 1, bicas: 0 }
       return {
-        speaker: 'João',
+        speaker: 'Host',
         lines: [
           `${binge.beers}. In about ${binge.minutes <= 1 ? 'a minute' : `${binge.minutes} minutes`}.`,
           binge.minutes <= 3 ? 'I’ve honestly never seen anything like it.' : 'Pace yourself next time, yeah?',
@@ -279,9 +242,9 @@ export function buildDialogue(
       return {
         lines: [
           'Today’s post, stacked on the console by the door.',
-          'A note on top: “Best way to reach me is LinkedIn. Code lives on GitHub, photos on Unsplash.”',
+          'A postcard on top: “Curious who built this place? It’s all on the About page.”',
         ],
-        choices: [...contactChoices, { label: 'Put it back', kind: 'close' }],
+        choices: [MAKER_CHOICE, { label: 'Put it back', kind: 'close' }],
       }
     case 'front-door':
       return {
@@ -309,16 +272,13 @@ export function buildDialogue(
           }
     case 'alarm':
       return {
-        lines: ['The alarm clock is set for 06:30. A sticky note on it says “long run day”.'],
-        choices: [
-          { label: 'See the races →', kind: 'link', href: '/hobbies/running' },
-          { label: 'Snooze', kind: 'close' },
-        ],
+        lines: ['The alarm clock is set for 06:30. Nobody has ever seen it go off.'],
+        choices: [{ label: 'Snooze', kind: 'close' }],
       }
     case 'bathroom': {
       const damp = house.weather === 'rain' || house.weather === 'storm'
-      // The stats already count this try, so the third one is where João comes up.
-      const nudge = house.stats.doorTries >= 3 ? 'Maybe João knows a trick.' : 'Maybe it just needs another go.'
+      // The stats already count this try, so the third one is where the host comes up.
+      const nudge = house.stats.doorTries >= 3 ? 'Maybe the host knows a trick.' : 'Maybe it just needs another go.'
       return {
         lines: [
           'The handle turns, but the door doesn’t budge. It’s stuck fast in its frame.',
@@ -338,29 +298,34 @@ export function buildDialogue(
         ],
         choices: [{ label: 'Never again', kind: 'close' }],
       }
-    case 'zeno':
+    case 'cat':
       return house.night
         ? {
-            lines: ['Zeno blinks at you slowly from the dark. In cat, that’s a kiss.'],
+            lines: ['The cat blinks at you slowly from the dark. In cat, that’s a kiss.'],
             choices: [{ label: 'Blink back', kind: 'close' }],
           }
         : {
             lines: [
               house.season === 'halloween'
-                ? 'Zeno, the tuxedo cat, bumps his head into your hand. His witch’s hat slips over one eye.'
-                : 'Zeno, the tuxedo cat, bumps his head into your hand.',
+                ? 'The cat bumps his head into your hand. His witch’s hat slips over one eye.'
+                : 'The cat bumps his head into your hand.',
               'Prrrrrrrr…',
             ],
             choices: [{ label: 'Scratch behind the ears', kind: 'close' }],
           }
+    case 'tv':
+      return {
+        lines: ['The TV is on standby. The remote is somewhere down the back of the sofa.'],
+        choices: [{ label: 'Leave it', kind: 'close' }],
+      }
     case 'litterbox-dirty':
       return {
-        lines: ['You scoop out Zeno’s litter box. He watches from a safe distance, faintly offended.'],
+        lines: ['You scoop out the cat’s litter box. He watches from a safe distance, faintly offended.'],
         choices: [{ label: 'All fresh again', kind: 'close' }],
       }
     case 'litterbox-clean':
       return {
-        lines: ['Zeno’s litter box is spotless. For now.'],
+        lines: ['The cat’s litter box is spotless. For now.'],
         choices: [{ label: 'Leave it be', kind: 'close' }],
       }
     case 'balcony':
@@ -374,7 +339,7 @@ export function buildDialogue(
 /** The mirror cabinet over the bathroom sink, and what it has for how the guest is feeling. */
 function cabinet(house: { buzzing?: boolean; beers?: number; hungover?: boolean }): Dialogue {
   const opened = 'You open the mirror cabinet over the sink.'
-  const shelves = 'Toothpaste, João’s razor, plasters, factor 50 for the long runs and a box of paracetamol.'
+  const shelves = 'Toothpaste, a razor, plasters, sun cream and a box of paracetamol.'
   if (house.hungover) {
     return {
       lines: [opened, 'Your reflection looks rough. Very rough.', shelves],

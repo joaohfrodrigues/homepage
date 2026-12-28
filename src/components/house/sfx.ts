@@ -1,12 +1,11 @@
 /**
- * The house's sound effects: footsteps, a pop when something is used, Zeno's
+ * The house's sound effects: footsteps, a pop when something is used, the cat's
  * meow, the coffee machine, a chime for new stickers, the trophy poster's
  * rustle and a fanfare for making a top 10, a power-up for the wardrobe's
  * cheat code, the stuck bathroom door and the cabinet over its sink, the
  * hidden behaviours' heartbeat, beers, snores and morning birds, the
- * workstation's keyboard and its terminal bell, a page turning at each stop of
- * the recruiters' tour, the
- * gulls over the roofs, and the fridge magnets' pin and scores. Most are synthesised with the Web Audio API; Zeno,
+ * workstation's keyboard and its terminal bell, and the gulls over the roofs.
+ * Most are synthesised with the Web Audio API; the cat,
  * the Super Bock, the coffee machine and the gulls are recordings from `public/house/sounds/` (see CREDITS.txt there),
  * with a synthesised stand-in should a file fail to load. They're on by
  * default but stay silent until the visitor has clicked or pressed a key, and
@@ -18,7 +17,7 @@ import { isSoundOn, noiseBuffer, sample, wake, type Audio } from './audio'
 type Sound = (audio: Audio, start: number) => void
 
 /** The recordings, each with the gain that sits it level with the synthesised sounds. */
-const RECORDINGS = { 'zeno-meow': 0.35, beer: 0.12, coffee: 0.6, seagull: 0.13 } as const
+const RECORDINGS = { 'cat-meow': 0.35, beer: 0.12, coffee: 0.6, seagull: 0.13 } as const
 type Recording = keyof typeof RECORDINGS
 
 let preloaded = false
@@ -216,9 +215,9 @@ export function paracetamol() {
   })
 }
 
-/** Zeno, pleased to be petted. */
+/** The cat, pleased to be petted. */
 export function meow() {
-  void recorded('zeno-meow', synthMeow)
+  void recorded('cat-meow', synthMeow)
 }
 
 const synthMeow: Sound = ({ ctx, out }, t) => {
@@ -297,15 +296,6 @@ export function rustle() {
   })
 }
 
-/** A page turned over: a soft swish of paper rising in pitch, and a little flap as it lands. */
-export function pageTurn() {
-  play((audio, t) => {
-    burst(audio, t, { length: 0.16, level: 0.03, filter: 'bandpass', cutoff: 1800, attack: 0.05 })
-    burst(audio, t + 0.09, { length: 0.1, level: 0.025, filter: 'bandpass', cutoff: 3200, attack: 0.03 })
-    burst(audio, t + 0.2, { length: 0.04, level: 0.03, filter: 'lowpass', cutoff: 900 })
-  })
-}
-
 const taDaDaa: Sound = (audio, t) => {
   note(audio, t, { from: hz(67), length: 0.12, level: 0.04, type: 'square' })
   note(audio, t + 0.12, { from: hz(72), length: 0.12, level: 0.04, type: 'square' })
@@ -326,33 +316,6 @@ export function signature() {
       burst(audio, t + i * 0.07, { length: 0.06, level: 0.025, filter: 'bandpass', cutoff, attack: 0.01 })
     })
     taDaDaa(audio, t + 0.45)
-  })
-}
-
-/** A guess pinned to the fridge map: a magnet clicking onto the door. */
-export function pinDrop() {
-  play((audio, t) => {
-    burst(audio, t, { length: 0.03, level: 0.05, filter: 'highpass', cutoff: 2500 })
-    note(audio, t, { from: 320, to: 180, length: 0.07, level: 0.05, type: 'triangle' })
-  })
-}
-
-/**
- * A fridge-magnet guess revealed: a note that climbs with the points, a bright
- * double ding for a near hit, a dull clunk for a miss, and the fanfare after
- * it for a new personal best.
- */
-export function guessResult(points: number, newBest: boolean) {
-  play((audio, t) => {
-    if (points >= 900) {
-      note(audio, t, { from: hz(84), length: 0.5, level: 0.06, type: 'triangle' })
-      note(audio, t + 0.1, { from: hz(91), length: 0.7, level: 0.05, type: 'triangle' })
-    } else if (points >= 100) {
-      note(audio, t, { from: hz(64 + Math.round((points / 1000) * 20)), length: 0.4, level: 0.06, type: 'triangle' })
-    } else {
-      note(audio, t, { from: 150, to: 110, length: 0.15, level: 0.06, type: 'square' })
-    }
-    if (newBest) taDaDaa(audio, t + 0.6)
   })
 }
 
