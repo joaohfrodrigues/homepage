@@ -105,7 +105,7 @@ test.describe('Beers from the fridge', () => {
     // One click lands every panel at once, the next one moves on.
     await cheers.click()
     await expect(cheers.getByText('CLINK!')).toBeVisible()
-    await expect(cheers.getByRole('img', { name: 'Host' })).toBeVisible()
+    await expect(cheers.getByRole('img', { name: 'João' })).toBeVisible()
     await cheers.click()
     await expect(cheers).toHaveCount(0)
     // The scene takes each beer's effect on at its next frame.
@@ -150,7 +150,7 @@ test.describe('Beers from the fridge', () => {
     await expect(waking).toBeVisible({ timeout: 10_000 })
     await expect(waking).toContainText('You alive?')
     await page.keyboard.press('Escape')
-    const wake = page.getByRole('dialog', { name: 'Talking to the host' })
+    const wake = page.getByRole('dialog', { name: 'Talking to João' })
     await expect(wake).toContainText('Morning, sunshine', { timeout: 10_000 })
     expect(await scene(page, (s) => ({ ...s.player.tile }))).toEqual({ x: sofa.x + 1, y: sofa.y })
     expect(await scene(page, (s) => s.lighting.darkImage.alpha)).toBe(0)

@@ -152,7 +152,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   prop('kcounter', 1, 17)
   interactables.push({
     id: 'litterbox',
-    label: 'Clean the cat’s litter box',
+    label: 'Clean Zeno’s litter box',
     tiles: prop('litterbox', 5, 17),
     action: { type: 'dialogue', id: 'litterbox-clean' },
   })

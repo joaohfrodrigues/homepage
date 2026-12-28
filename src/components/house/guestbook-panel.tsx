@@ -219,9 +219,9 @@ export function GuestbookPanel({ onReset, onHallOfFame, onClose }: Props) {
 
         <Section title="Odds and ends">
           <div className="grid grid-cols-2 gap-3">
-            <Stat value={stats.chats} label="chats with the host" />
+            <Stat value={stats.chats} label="chats with João" />
             <Stat value={stats.doorTries} label="tries of the stuck bathroom door" />
-            <Stat value={stats.pets} label="pets for the cat" />
+            <Stat value={stats.pets} label="pets for Zeno" />
             <Stat value={stats.scoops} label="litter boxes scooped" />
             <Stat value={stats.naps} label="naps until evening" />
             <Stat value={stats.outfits} label="outfit changes" />

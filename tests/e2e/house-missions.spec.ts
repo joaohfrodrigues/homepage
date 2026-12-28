@@ -70,8 +70,8 @@ test.describe('Missions', () => {
     for (let i = 1; i <= 3; i++) {
       await interact(page, 'bathroom')
       await readUntil(page, 'Leave it')
-      if (i < 3) await expect(dialogue(page)).not.toContainText('Host')
-      else await expect(dialogue(page)).toContainText('Maybe the host knows a trick.')
+      if (i < 3) await expect(dialogue(page)).not.toContainText('João')
+      else await expect(dialogue(page)).toContainText('Maybe João knows a trick.')
       await pick(page, 'Leave it')
       await expect(dialogue(page)).not.toBeVisible()
     }

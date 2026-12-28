@@ -42,7 +42,7 @@ describe('The host', () => {
     expect(dialogue.lines[0]).toContain('welcome in')
     expect(dialogue.choices.map((choice) => choice.label)).toEqual([
       'What should I check out?',
-      'Who built this place?',
+      'What do you do for work?',
       'See you around',
     ])
   })

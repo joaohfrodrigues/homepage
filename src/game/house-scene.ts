@@ -294,7 +294,7 @@ export class HouseScene extends Phaser.Scene {
     const npcStart = this.furnishings.npcStart
     this.npc = this.addWalker('host', npcStart, 'down')
     this.npcLabel = this.add
-      .text(0, 0, 'Host', this.textStyle('#f4ecd8', '#2a2233'))
+      .text(0, 0, 'João', this.textStyle('#f4ecd8', '#2a2233'))
       .setOrigin(0.5, 1)
       .setDepth(34)
     this.syncNpcLabel()
@@ -1505,8 +1505,8 @@ export class HouseScene extends Phaser.Scene {
   }
 
   private targetLabel(target: Target): string {
-    if (target.kind === 'npc') return 'Talk to the host'
-    if (target.kind === 'cat') return 'Pet the cat'
+    if (target.kind === 'npc') return 'Talk to João'
+    if (target.kind === 'cat') return 'Pet Zeno'
     return target.object.label
   }
 

@@ -57,7 +57,7 @@ import { WelcomeCard } from './welcome-card'
 
 const OUTFIT_KEY = 'house:outfit'
 /** Looks this browser set as the usual with the wardrobe's "Set as new default". */
-const USUAL_KEYS: Record<CharacterName, string> = { guest: 'house:outfit-usual', host: 'house:host-usual' }
+const USUAL_KEYS: Record<CharacterName, string> = { guest: 'house:outfit-usual', host: 'house:joao-usual' }
 /** Set once a visitor has dismissed the first-visit welcome card. */
 const WELCOMED_KEY = 'house:welcomed'
 

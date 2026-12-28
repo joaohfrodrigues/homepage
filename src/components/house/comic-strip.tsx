@@ -207,7 +207,7 @@ function Portrait({
       width={CHAR_W}
       height={HEAD_H}
       role="img"
-      aria-label={character === 'guest' ? 'You' : 'Host'}
+      aria-label={character === 'guest' ? 'You' : 'João'}
       className="absolute bottom-0 left-1/2 w-[88%] -translate-x-1/2"
       style={{ imageRendering: 'pixelated' }}
     />

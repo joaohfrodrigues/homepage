@@ -45,7 +45,7 @@ export interface Dialogue {
 const SEASON_GREETINGS: Record<Season, string> = {
   xmas: 'Feliz Natal! There’s bolo-rei on the table. Whoever finds the fava buys next year’s.',
   santos: 'Santos Populares! Smell that? Half of Lisbon is grilling sardines tonight. Take a manjerico on your way out.',
-  halloween: 'Happy Halloween! The cat agreed to the costume for exactly one treat. Mind the pumpkin by the door.',
+  halloween: 'Happy Halloween! Zeno agreed to the costume for exactly one treat. Mind the pumpkin by the door.',
   newyear: 'Feliz Ano Novo! Twelve raisins at midnight, one wish each. I always run out of wishes first.',
 }
 
@@ -57,8 +57,8 @@ function rotate<T>(options: T[], turn: number): T {
   return options[turn % options.length]
 }
 
-/** The one way from the game to the person behind it. */
-const MAKER_CHOICE: DialogueChoice = { label: 'Who built this place?', kind: 'link', href: '/about' }
+/** João's one personal topic: his work, on the About page. */
+const WORK_CHOICE: DialogueChoice = { label: 'What do you do for work?', kind: 'link', href: '/about' }
 
 /** How the host ends a chat, varied the same way. */
 const GOODBYES = ['See you around', 'Catch you later', 'Até já!']
@@ -74,7 +74,7 @@ export function hostTips(stats: VisitorStats, night: boolean): string[] {
     ...(!stats.rooms.study
       ? ['There’s a workstation in the study with a terminal open. It answers more commands than it admits to.']
       : []),
-    ...(stats.pets === 0 ? ['Have you met the cat? He’ll act like he doesn’t want a scratch.'] : []),
+    ...(stats.pets === 0 ? ['Have you met Zeno? Tuxedo cat. He’ll act like he doesn’t want a scratch.'] : []),
     ...(!stats.rooms.bedroom ? ['There’s a wardrobe in the bedroom if you fancy a change of clothes.'] : []),
     ...(night && !stats.rooms.balcony ? ['Step out on the balcony while it’s dark. Someone downhill usually sings fado.'] : []),
   ]
@@ -90,7 +90,7 @@ function nothingLeft(stats: VisitorStats): string {
       'You’ve seen pretty much everything. Make yourself at home.',
       'Nothing left to show you, honestly. The sofa’s yours if you want it.',
       'Still here? You might as well have another go at the coffee machine.',
-      'The cat’s taken a liking to you. Don’t tell him I said so.',
+      'Zeno’s taken a liking to you. Don’t tell him I said so.',
     ],
     stats.chats,
   )
@@ -122,16 +122,16 @@ export function buildDialogue(
       const seasonal = house.season && house.stats.chats % 4 === 1 ? [SEASON_GREETINGS[house.season]] : []
       if (firstMeeting) {
         return {
-          speaker: 'Host',
+          speaker: 'João',
           lines: [
-            'Hey, welcome in! I look after the place.',
+            'Hey, welcome in! I’m João.',
             ...seasonal,
             ...buzzing,
             'Everything in here was drawn tile by tile, and most of it does something. Try the coffee machine.',
           ],
           choices: [
             { label: 'What should I check out?', kind: 'next', id: 'host-tip' },
-            MAKER_CHOICE,
+            WORK_CHOICE,
             { label: GOODBYES[0], kind: 'close' },
           ],
         }
@@ -143,14 +143,14 @@ export function buildDialogue(
           ? 'Easy on the Super Bock, yeah?'
           : house.night
             ? rotate(['Still up? Me too.', 'Late one, eh?', 'Can’t sleep either?'], chats)
-            : rotate(['Back again!', 'Oh, hey.', 'Hey, you.', 'There you are.', 'Olá! Good timing, the cat was getting bored of me.'], chats)
+            : rotate(['Back again!', 'Oh, hey.', 'Hey, you.', 'There you are.', 'Olá! Good timing, Zeno was getting bored of me.'], chats)
       return {
-        speaker: 'Host',
+        speaker: 'João',
         // Each chat starts on the next tip, so the same one doesn't open every chat until it's done.
         lines: [greeting, ...seasonal, ...buzzing, tips.length > 0 ? rotate(tips, chats) : nothingLeft(house.stats)],
         choices: [
           ...(tips.length > 1 ? [{ label: rotate(['Any other tips?', 'What else is there?'], chats), kind: 'next', id: 'host-tip' } as const] : []),
-          MAKER_CHOICE,
+          WORK_CHOICE,
           { label: rotate(GOODBYES, chats), kind: 'close' },
         ],
       }
@@ -161,17 +161,17 @@ export function buildDialogue(
       const tips = hostTips(house.stats, house.night)
       const tip = tips.length === 0 ? nothingLeft(house.stats) : chats <= 1 ? tips[0] : rotate(tips, chats + 1)
       return {
-        speaker: 'Host',
+        speaker: 'João',
         lines: [tip],
         choices: [
-          MAKER_CHOICE,
+          WORK_CHOICE,
           { label: rotate(['Thanks!', 'Good shout', 'On it'], chats), kind: 'close' },
         ],
       }
     }
     case 'caffeine-overdose':
       return {
-        speaker: 'Host',
+        speaker: 'João',
         lines: ['Whoa. You’re vibrating.', 'Sit down, have a glass of water. The machine’s closed for a bit.'],
         choices: [{ label: 'I feel GREAT', kind: 'close' }],
       }
@@ -192,13 +192,13 @@ export function buildDialogue(
         }
       }
       if (beers >= 3) {
-        return { speaker: 'Host', lines: ['Saúde!'], choices: [{ label: 'Saúde!', kind: 'close' }] }
+        return { speaker: 'João', lines: ['Saúde!'], choices: [{ label: 'Saúde!', kind: 'close' }] }
       }
       return { lines: ['Ice cold. Very refreshing.'], choices: [{ label: 'Ahh', kind: 'close' }] }
     }
     case 'sofa-wake':
       return {
-        speaker: 'Host',
+        speaker: 'João',
         lines: [
           'Morning, sunshine. Easy, don’t sit up too fast.',
           'There’s a glass of water by the sofa. Drink all of it.',
@@ -215,10 +215,10 @@ export function buildDialogue(
     case 'sofa-what': {
       const bicas = house.binge?.bicas ?? 0
       return {
-        speaker: 'Host',
+        speaker: 'João',
         lines: [
           'You found the Super Bock in the fridge. Then you found the rest of the Super Bock.',
-          'Somewhere around the fifth you started telling the cat how much he means to you. He was not convinced.',
+          'Somewhere around the fifth you started telling Zeno how much he means to you. He was not convinced.',
           ...(bicas > 0
             ? [`You’d had ${bicas === 1 ? 'a bica' : `${bicas} bicas`} too, which made for a very energetic speech.`]
             : []),
@@ -230,7 +230,7 @@ export function buildDialogue(
     case 'sofa-count': {
       const binge = house.binge ?? { beers: DOZE_AT, minutes: 1, bicas: 0 }
       return {
-        speaker: 'Host',
+        speaker: 'João',
         lines: [
           `${binge.beers}. In about ${binge.minutes <= 1 ? 'a minute' : `${binge.minutes} minutes`}.`,
           binge.minutes <= 3 ? 'I’ve honestly never seen anything like it.' : 'Pace yourself next time, yeah?',
@@ -244,7 +244,7 @@ export function buildDialogue(
           'Today’s post, stacked on the console by the door.',
           'A postcard on top: “Curious who built this place? It’s all on the About page.”',
         ],
-        choices: [MAKER_CHOICE, { label: 'Put it back', kind: 'close' }],
+        choices: [{ label: 'Who built this place?', kind: 'link', href: '/about' }, { label: 'Put it back', kind: 'close' }],
       }
     case 'front-door':
       return {
@@ -278,7 +278,7 @@ export function buildDialogue(
     case 'bathroom': {
       const damp = house.weather === 'rain' || house.weather === 'storm'
       // The stats already count this try, so the third one is where the host comes up.
-      const nudge = house.stats.doorTries >= 3 ? 'Maybe the host knows a trick.' : 'Maybe it just needs another go.'
+      const nudge = house.stats.doorTries >= 3 ? 'Maybe João knows a trick.' : 'Maybe it just needs another go.'
       return {
         lines: [
           'The handle turns, but the door doesn’t budge. It’s stuck fast in its frame.',
@@ -301,14 +301,14 @@ export function buildDialogue(
     case 'cat':
       return house.night
         ? {
-            lines: ['The cat blinks at you slowly from the dark. In cat, that’s a kiss.'],
+            lines: ['Zeno blinks at you slowly from the dark. In cat, that’s a kiss.'],
             choices: [{ label: 'Blink back', kind: 'close' }],
           }
         : {
             lines: [
               house.season === 'halloween'
-                ? 'The cat bumps his head into your hand. His witch’s hat slips over one eye.'
-                : 'The cat bumps his head into your hand.',
+                ? 'Zeno, the tuxedo cat, bumps his head into your hand. His witch’s hat slips over one eye.'
+                : 'Zeno, the tuxedo cat, bumps his head into your hand.',
               'Prrrrrrrr…',
             ],
             choices: [{ label: 'Scratch behind the ears', kind: 'close' }],
@@ -320,12 +320,12 @@ export function buildDialogue(
       }
     case 'litterbox-dirty':
       return {
-        lines: ['You scoop out the cat’s litter box. He watches from a safe distance, faintly offended.'],
+        lines: ['You scoop out Zeno’s litter box. He watches from a safe distance, faintly offended.'],
         choices: [{ label: 'All fresh again', kind: 'close' }],
       }
     case 'litterbox-clean':
       return {
-        lines: ['The cat’s litter box is spotless. For now.'],
+        lines: ['Zeno’s litter box is spotless. For now.'],
         choices: [{ label: 'Leave it be', kind: 'close' }],
       }
     case 'balcony':

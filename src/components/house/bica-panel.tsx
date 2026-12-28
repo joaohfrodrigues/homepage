@@ -22,7 +22,7 @@ const MAX_BAR = 15
 const SWEET_SPOT = 9
 
 const RESULTS: Record<Result, { title: string; text: string; coffee: string; crema: string }> = {
-  perfect: { title: 'Perfect bica!', text: 'Thick hazelnut crema. The host would approve.', coffee: '#4a2c1a', crema: '#c08a4a' },
+  perfect: { title: 'Perfect bica!', text: 'Thick hazelnut crema. João would approve.', coffee: '#4a2c1a', crema: '#c08a4a' },
   good: { title: 'A decent bica', text: 'Drinkable. Not one for the photos.', coffee: '#4a2c1a', crema: '#a07850' },
   under: { title: 'Watery', text: 'Under-extracted — not enough pressure.', coffee: '#8a6040', crema: '#b89874' },
   over: { title: 'Bitter', text: 'Over-extracted — easy on the pressure.', coffee: '#2a1810', crema: '#4a2c1a' },
