@@ -267,19 +267,18 @@
     font-size: 1rem;
 }
 
+.columns.jobs {
+    --columns: 3 !important;
+}
+
 /* The list reads newest first; beside the timeline it runs left to right in time. */
 .job {
     order: var(--order);
 }
 
-.jobWithRoles {
-    grid-column: span 2;
-}
-
 .addedRoles {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px 32px;
+    gap: 20px;
     margin-top: 8px;
 }
 
@@ -442,6 +441,18 @@
         display: none;
     }
 
+    .columns.jobs {
+        --columns: 1 !important;
+    }
+
+    .job {
+        order: 0;
+    }
+
+    .jobs > * + * {
+        border-top: 1px solid var(--line);
+    }
+
     .hero .claim {
         position: static;
         width: auto;
@@ -510,22 +521,6 @@
 
     .picture {
         max-width: 260px;
-    }
-
-    .articlePicture {
-        max-width: none;
-    }
-
-    .job {
-        order: 0;
-    }
-
-    .jobWithRoles {
-        grid-column: auto;
-    }
-
-    .addedRoles {
-        grid-template-columns: 1fr;
     }
 
     .leadPicture {

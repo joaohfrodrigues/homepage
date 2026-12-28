@@ -2,13 +2,11 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import houseSnapshot from '@/assets/og-image.png'
-import { articleHref } from '@/components/house/writing-centerpieces'
-import { Picture, type PictureName } from '@/components/landing/pictures'
+import { Picture } from '@/components/landing/pictures'
 import { Sorter } from '@/components/landing/sorter'
 import styles from '@/components/landing/landing.module.css'
 import { PersonJsonLd } from '@/components/person-jsonld'
 import { SiteHeader } from '@/components/site-header'
-import { getPublishedArticles, type ArticleSummary } from '@/lib/articles'
 import { getPhotosByIds } from '@/lib/photos'
 import { AUTHOR_NAME, buildOpenGraphMetadata, GITHUB_URL, LINKEDIN_URL, PLAIN_TEXT_PATH } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
@@ -24,18 +22,14 @@ export const metadata: Metadata = {
   alternates: { types: { 'text/plain': PLAIN_TEXT_PATH } },
 }
 
-const LATEST_ARTICLES = 3
 /** The two photos beside the gallery link: boats in Venice, and Mount Pico. */
 const PHOTO_IDS = ['u8DwxjnviiA', 'bXTqi9Cm0k0']
 
-const articlePicture = ({ project }: ArticleSummary): PictureName =>
-  project === 'acultura-te' ? 'network' : project === 'raspberry-pi' ? 'tunnel' : 'pixel-house'
-
 const external = { target: '_blank', rel: 'noopener noreferrer' }
 
-/** The front door: who João is, his work, projects and writing, on one page (text in content/work.yaml). */
+/** The front door: who João is, his work and projects, on one page (text in content/work.yaml). */
 export default async function LandingPage() {
-  const [work, articles] = await Promise.all([getWork(), getPublishedArticles()])
+  const work = await getWork()
   const [largePhoto, smallPhoto] = getPhotosByIds(PHOTO_IDS)
   const [firstName, lastName] = AUTHOR_NAME.split(' ')
 
@@ -109,34 +103,6 @@ export default async function LandingPage() {
 
         {work && work.experience.length > 0 && <Experience work={work} />}
         {work && work.projects.length > 0 && <Projects projects={work.projects} />}
-
-        {articles.length > 0 && (
-          <section className={styles.band} aria-labelledby="writing">
-            <div className={styles.inner}>
-              <h2 id="writing" className={styles.sectionTitle}>
-                Latest writing
-              </h2>
-              <ul className={styles.columns} style={{ '--columns': 3 } as React.CSSProperties}>
-                {articles.slice(0, LATEST_ARTICLES).map((article) => (
-                  <li key={article.slug} className={styles.cell}>
-                    <Link href={articleHref(article)} className="group">
-                      <span className={cn(styles.picture, styles.articlePicture)}>
-                        <Picture name={articlePicture(article)} />
-                      </span>
-                      <h3 className={cn(styles.itemTitle, 'underline-offset-4 group-hover:underline')}>{article.title}</h3>
-                    </Link>
-                    <p>{article.description}</p>
-                  </li>
-                ))}
-              </ul>
-              <div className={styles.more}>
-                <Link href="/writing" className={styles.button}>
-                  Read all writing
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
 
         <section className={styles.band} aria-labelledby="photography">
           <div className={cn(styles.inner, styles.photography)}>
@@ -221,18 +187,27 @@ function Experience({ work }: { work: Work }) {
           {bars.map(({ label, start, end, added, current, earlier, row }) => (
             <span
               key={`${label}-${start}`}
-              className={cn(styles.bar, earlier && styles.earlierBar, current && styles.currentBar, added && styles.addedBar)}
-              style={{ left: across(start - years[0]), width: across(end - start), top: 44 + row * 48 }}
+              className={cn(
+                styles.bar,
+                earlier && styles.earlierBar,
+                current && styles.currentBar,
+                added && styles.addedBar,
+              )}
+              style={{
+                left: across(start - years[0]),
+                width: across(end - start),
+                top: 44 + row * 48,
+              }}
             >
               {added ? `+ ${label}` : label}
             </span>
           ))}
         </div>
-        <ol className={styles.columns}>
+        <ol className={cn(styles.columns, styles.jobs)}>
           {work.experience.map(({ role, company, period, outcome, addedRoles }, i) => (
             <li
               key={`${role}-${period}`}
-              className={cn(styles.cell, styles.job, addedRoles.length > 0 && styles.jobWithRoles)}
+              className={cn(styles.cell, styles.job)}
               style={{ '--order': -i } as React.CSSProperties}
             >
               <h3 className={styles.itemTitle}>{role}</h3>

@@ -6,7 +6,6 @@ test.describe('Landing page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('João Rodrigues')
     await expect(page.getByRole('heading', { name: 'Senior Data Engineer' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Latest writing' })).toBeVisible()
     // The game only boots inside the house.
     await expect(page.locator('canvas')).toHaveCount(0)
 
@@ -68,7 +67,9 @@ test.describe('Reader mode', () => {
 
   test('the same pages opened inside the house are windows over it', async ({ page }) => {
     await page.goto('/house')
-    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({
+      timeout: 15_000,
+    })
     await page.getByRole('button', { name: 'Explore the house' }).click()
     await page.getByRole('link', { name: 'About & work' }).click()
     await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()

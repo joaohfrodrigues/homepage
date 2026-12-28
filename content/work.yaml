@@ -39,9 +39,6 @@ experience:
       - role: Product Owner
         period: Jul 2025 – now
         outcome: Planning the roadmap with BMW stakeholders.
-      - role: Scrum Master
-        period: May 2024 – Jul 2025
-        outcome: Helping the product grow from one team to three.
   - role: Data Engineer
     company: Critical TechWorks (BMW Group)
     period: May 2021 – May 2024
@@ -49,7 +46,10 @@ experience:
     outcome: >-
       Moving legacy data to a streaming lakehouse on AWS, with pipelines built
       on Kinesis, Glue and Apache Iceberg.
-    addedRoles: []
+    addedRoles:
+      - role: Scrum Master
+        period: Jan 2022 – Jul 2025
+        outcome: Helping the product grow from one team to three.
   - role: Data Engineer and Data Analyst
     company: BNP Paribas
     period: Nov 2019 – 2021

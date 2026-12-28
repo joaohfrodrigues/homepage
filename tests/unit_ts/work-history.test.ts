@@ -3,7 +3,13 @@ import { describe, expect, test } from 'bun:test'
 import { employers, timeline } from '../../src/lib/work-history'
 
 const added = (role: string, period: string) => ({ role, period, outcome: '' })
-const job = (role: string, company: string, period: string, current = false, addedRoles: ReturnType<typeof added>[] = []) => ({
+const job = (
+  role: string,
+  company: string,
+  period: string,
+  current = false,
+  addedRoles: ReturnType<typeof added>[] = [],
+) => ({
   role,
   company,
   period,
@@ -13,11 +19,8 @@ const job = (role: string, company: string, period: string, current = false, add
 })
 
 const EXPERIENCE = [
-  job('Senior Data Engineer', 'Critical TechWorks', 'May 2024 – now', true, [
-    added('Product Owner', 'Jul 2025 – now'),
-    added('Scrum Master', 'May 2024 – Jul 2025'),
-  ]),
-  job('Data Engineer', 'Critical TechWorks', 'May 2021 – May 2024'),
+  job('Senior Data Engineer', 'Critical TechWorks', 'May 2024 – now', true, [added('Product Owner', 'Jul 2025 – now')]),
+  job('Data Engineer', 'Critical TechWorks', 'May 2021 – May 2024', false, [added('Scrum Master', 'Jan 2022 – Jul 2025')]),
   job('Data Engineer', 'BNP Paribas', 'Nov 2019 – 2021'),
 ]
 
@@ -29,7 +32,7 @@ describe('Work history', () => {
     ])
   })
 
-  test('draws one row per job, oldest first, with added roles sharing the row below', () => {
+  test('draws one row per job, oldest first, with added roles sharing the last row', () => {
     const { years, bars, rows } = timeline(EXPERIENCE, 2026)
     expect(years).toEqual([2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026])
     expect(rows).toBe(4)
@@ -37,8 +40,8 @@ describe('Work history', () => {
       ['BNP Paribas', false, 0],
       ['Data Engineer', false, 1],
       ['Senior Data Engineer', false, 2],
-      ['Product Owner', true, 3],
       ['Scrum Master', true, 3],
+      ['Product Owner', true, 3],
     ])
   })
 

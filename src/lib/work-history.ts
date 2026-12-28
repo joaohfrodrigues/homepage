@@ -20,7 +20,7 @@ export interface TimelineBar {
   label: string
   start: number
   end: number
-  /** An added role, drawn in the row under its job. */
+  /** An added role, drawn in the last row: it can outlast the job it came with. */
   added: boolean
   /** A job at a previous company. */
   earlier: boolean
@@ -66,7 +66,7 @@ function toYears(date: string): number | null {
 
 const hasMonth = (date: string) => MONTHS.some((name) => date.startsWith(name))
 
-/** The jobs as bars, oldest first, one row each, with their added roles sharing the row below. */
+/** The jobs as bars, oldest first, one row each, with every added role sharing the last row. */
 export function timeline(experience: Work['experience'], thisYear: number): Timeline {
   const endOfTime = thisYear + 1
   const oldestFirst = [...experience].reverse()
@@ -84,17 +84,36 @@ export function timeline(experience: Work['experience'], thisYear: number): Time
       const next = oldestFirst[i + 1] && toYears(periodStart(oldestFirst[i + 1].period))
       end = next && Math.floor(next) === end ? next : end + 1
     }
-    const firstRow = row++
     const earlier = job.company !== employer
-    bars.push({ label: earlier ? job.company : job.role, start, end, added: false, earlier, current: job.current, row: firstRow })
-    if (job.addedRoles.length === 0) return
-    const addedRow = row++
-    for (const { role, period } of job.addedRoles) {
-      const addedStart = toYears(periodStart(period))
-      if (addedStart === null) continue
-      bars.push({ label: role, start: addedStart, end: toYears(periodEnd(period)) ?? endOfTime, added: true, earlier: false, current: false, row: addedRow })
-    }
+    bars.push({
+      label: earlier ? job.company : job.role,
+      start,
+      end,
+      added: false,
+      earlier,
+      current: job.current,
+      row: row++,
+    })
   })
+  const addedRoles = oldestFirst.flatMap((job) => job.addedRoles)
+  for (const { role, period } of addedRoles) {
+    const addedStart = toYears(periodStart(period))
+    if (addedStart === null) continue
+    bars.push({
+      label: role,
+      start: addedStart,
+      end: toYears(periodEnd(period)) ?? endOfTime,
+      added: true,
+      earlier: false,
+      current: false,
+      row,
+    })
+  }
+  if (addedRoles.length > 0) row++
   const firstYear = Math.floor(Math.min(thisYear, ...bars.map(({ start }) => start)))
-  return { years: Array.from({ length: endOfTime - firstYear }, (_, i) => firstYear + i), bars, rows: row }
+  return {
+    years: Array.from({ length: endOfTime - firstYear }, (_, i) => firstYear + i),
+    bars,
+    rows: row,
+  }
 }
