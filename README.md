@@ -13,7 +13,8 @@ a small game of its own.
     About read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
 - **Landing page** (`src/app/page.tsx`, parts in `src/components/landing/`) — the front door, built
     from the Work content; it never boots the game. `/llms.txt` serves the same content
-    as plain text for AI agents. Its drawings are SVGs in `public/images/landing/`.
+    as plain text for AI agents. Its drawings are SVGs in `public/images/landing/`,
+    put together piece by piece on scroll (`motion.tsx`), one step for each top-level shape.
 - **About page** (`/about`) — João's work in one page (`/work` redirects there), from the Keystatic
     `work` singleton (`content/work.yaml`). Roles in a row at one company show as one stay, dated from joining.
     The landing page draws its timeline from the periods, so write them as `May 2021 – now`.

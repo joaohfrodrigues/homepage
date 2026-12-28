@@ -73,3 +73,54 @@ test.describe('Reader mode', () => {
     await expect(page.locator('canvas')).toHaveCount(1)
   })
 })
+
+test.describe('Landing page on a phone', () => {
+  test.use({ viewport: { width: 390, height: 800 } })
+
+  test('scrolling brings in a bar of links and a button back to the top', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.getByRole('navigation', { name: 'Quick links' })
+    const toTop = page.getByRole('button', { name: 'Back to top' })
+    await expect(bar).toBeHidden()
+    await expect(toTop).toBeHidden()
+
+    await page.locator('#projects').scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, 700)
+    await expect(bar.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
+    await expect(bar).toBeInViewport()
+
+    await toTop.click()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(bar).toBeHidden()
+  })
+})
+
+test.describe('Landing page animations', () => {
+  const opacity = () => getComputedStyle(document.querySelector('#projects [data-animate="drawing"] > svg > *')!).opacity
+
+  test('a drawing further down is put together when it scrolls into view', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await expect.poll(() => page.evaluate(opacity)).toBe('0')
+    await page.locator('#projects [data-animate="drawing"]').first().scrollIntoViewIfNeeded()
+    await expect.poll(() => page.evaluate(opacity)).toBe('1')
+  })
+
+  test('the photos show once they scroll into view', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const photos = await page.locator('img[data-animate="photo"]').all()
+    for (const photo of photos) await expect(photo).toHaveCSS('opacity', '0')
+    for (const photo of photos) {
+      await photo.scrollIntoViewIfNeeded()
+      await expect(photo).toHaveCSS('opacity', '1')
+    }
+  })
+
+  test('nothing is hidden with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState !== 'finished').length)).toBe(0)
+    expect(await page.evaluate(opacity)).toBe('1')
+  })
+})

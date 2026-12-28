@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import houseSnapshot from '@/assets/og-image.png'
+import { Motion } from '@/components/landing/motion'
 import { Picture } from '@/components/landing/pictures'
+import { ScrollControls } from '@/components/landing/scroll-controls'
 import { Sorter } from '@/components/landing/sorter'
 import styles from '@/components/landing/landing.module.css'
 import { PersonJsonLd } from '@/components/person-jsonld'
@@ -37,6 +39,8 @@ export default async function LandingPage() {
     <div className="site min-h-screen">
       <PersonJsonLd work={work} />
       <SiteHeader />
+      <ScrollControls />
+      <Motion />
 
       <main className={styles.page}>
         <section className={styles.band} aria-labelledby="name">
@@ -113,6 +117,7 @@ export default async function LandingPage() {
                 width={1080}
                 height={720}
                 sizes="(min-width: 720px) 50vw, 100vw"
+                data-animate="photo"
                 className={styles.largePhoto}
               />
             )}
@@ -131,7 +136,8 @@ export default async function LandingPage() {
                 alt={smallPhoto.altDescription}
                 width={640}
                 height={512}
-                sizes="(min-width: 720px) 25vw, 50vw"
+                sizes="(min-width: 720px) 25vw, 100vw"
+                data-animate="photo"
                 className={styles.smallPhoto}
               />
             )}
@@ -178,7 +184,7 @@ function Experience({ work }: { work: Work }) {
           Experience
         </h2>
         {/* The list below says the same in words. */}
-        <div className={styles.timeline} style={{ '--rows': rows } as React.CSSProperties} aria-hidden>
+        <div data-animate="timeline" className={styles.timeline} style={{ '--rows': rows } as React.CSSProperties} aria-hidden>
           {years.map((year, i) => (
             <span key={year} className={styles.year} style={{ left: across(i) }}>
               {year}
@@ -187,6 +193,7 @@ function Experience({ work }: { work: Work }) {
           {bars.map(({ label, start, end, added, current, earlier, row }) => (
             <span
               key={`${label}-${start}`}
+              data-bar
               className={cn(
                 styles.bar,
                 earlier && styles.earlierBar,
