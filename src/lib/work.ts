@@ -27,6 +27,17 @@ export interface Work {
   certifications: string[]
 }
 
+/** The drawing and live site of each project that has articles, by the project's slug. */
+export async function getProjectExtras(): Promise<Map<string, { picture?: PictureName; siteUrl: string }>> {
+  const work = await getWork()
+  return new Map(
+    work?.projects.map(({ href, picture, siteUrl }) => [
+      href.split('/').at(-1)!,
+      { picture: picture === 'house' ? undefined : picture, siteUrl },
+    ]),
+  )
+}
+
 /** A full URL, or a path under public/ that is really there, so the CV button never leads to a 404. */
 function hasFile(url: string): boolean {
   if (!url) return false

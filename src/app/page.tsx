@@ -8,6 +8,7 @@ import { ScrollControls } from '@/components/landing/scroll-controls'
 import { Sorter } from '@/components/landing/sorter'
 import styles from '@/components/landing/landing.module.css'
 import { PersonJsonLd } from '@/components/person-jsonld'
+import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getPhotosByIds } from '@/lib/photos'
 import { AUTHOR_NAME, buildOpenGraphMetadata, GITHUB_URL, LINKEDIN_URL, PLAIN_TEXT_PATH } from '@/lib/site-config'
@@ -145,24 +146,11 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className={styles.page}>
-        <div className={styles.band}>
-          <div className={cn(styles.inner, styles.contact)}>
-            <p className={styles.claim}>Working on something with data? Let’s talk.</p>
-            <div className={styles.buttons}>
-              <a href={LINKEDIN_URL} className={cn(styles.button, styles.primary)} {...external}>
-                Contact me on LinkedIn
-              </a>
-              <a href={PLAIN_TEXT_PATH} className={styles.button}>
-                Read this page as plain text
-              </a>
-            </div>
-          </div>
-        </div>
-        <div className={styles.band}>
-          <div className={cn(styles.inner, styles.end)} />
-        </div>
-      </footer>
+      <SiteFooter>
+        <a href={PLAIN_TEXT_PATH} className={styles.button}>
+          Read this page as plain text
+        </a>
+      </SiteFooter>
     </div>
   )
 }

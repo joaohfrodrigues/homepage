@@ -9,10 +9,16 @@ a plain HTML version for screen readers, crawlers and visitors without JavaScrip
 Writing (`/writing/**`), photography (`/photography/**`) and About (`/about`) have one source each
 but two looks. Reached from outside the house (the landing page, a shared link, a search result),
 they show as plain pages under the site header, and the game doesn't load. The `.site` class in
-`globals.css` swaps the pixel font, buttons and accent for the plain look. Opened from inside the
-house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks the look, and `isReaderPath`
-lists the pages. Once a visitor enters the house, every page opens over it for the rest of the
-visit.
+`globals.css` swaps the pixel font, buttons and accent for the plain look, on the landing page's
+grid. Opened from inside the house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks
+the look, and `isReaderPath` lists the pages. Once a visitor enters the house, every page opens over
+it for the rest of the visit.
+
+To change one look without the other:
+
+- `site:` before a Tailwind class (`site:text-lg`) applies it on the plain pages only.
+- `<OnSite>` and `<InHouse>` (`look.tsx`) hold what only one look shows, such as the bookshelf.
+- `<PageSection>` and `<Band>` (`look.tsx`) put content on the plain pages' grid.
 
 ## Playing
 

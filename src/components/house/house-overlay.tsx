@@ -1,17 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef } from 'react'
+import { Fragment, useCallback, useEffect, useRef } from 'react'
 import { ArrowLeft, X } from 'lucide-react'
+import landing from '@/components/landing/landing.module.css'
 import { cn } from '@/lib/utils'
 import { HOUSE_PATH } from '@/lib/site-config'
 import { useLeaveTo, useReaderMode } from './house-navigation'
+import { Band } from './look'
+import styles from './reader.module.css'
 
 interface Props {
   title: string
   /** Small caps line above the title, usually the room this opened from. */
   eyebrow?: string
   back?: { href: string; label: string }
+  /** The pages above this one, for the plain page; the window has `back` instead. */
+  trail?: { href: string; label: string }[]
+  /** What the page is about, under the title. */
+  intro?: React.ReactNode
   width?: 'narrow' | 'article' | 'wide'
   children: React.ReactNode
 }
@@ -29,24 +36,31 @@ export function HouseOverlay(props: Props) {
 }
 
 /** The same page outside the house: a plain page under the site header, with no window around it. */
-function ReaderPage({ title, back, children }: Props) {
+function ReaderPage({ title, trail = [], intro, children }: Props) {
   return (
-    <article className="mx-auto max-w-4xl pt-8">
-      {back && (
-        <Link href={back.href} className="font-pixel mb-2 inline-flex items-center gap-1 text-xs text-(--link) hover:underline">
-          <ArrowLeft size={12} />
-          {back.label}
-        </Link>
-      )}
-      <h1 id="overlay-title" className="font-pixel mb-6 text-3xl text-balance sm:text-4xl">
-        {title}
-      </h1>
+    <article className={landing.page}>
+      <Band className={styles.header}>
+        {trail.length > 0 && (
+          <nav aria-label="Breadcrumb" className={styles.trail}>
+            {trail.map(({ href, label }, i) => (
+              <Fragment key={href}>
+                {i > 0 && <span aria-hidden>/</span>}
+                <Link href={href}>{label}</Link>
+              </Fragment>
+            ))}
+          </nav>
+        )}
+        <h1 id="overlay-title" className={cn(styles.title, title.length > 24 && styles.longTitle)}>
+          {title}
+        </h1>
+        {intro && <div className={styles.intro}>{intro}</div>}
+      </Band>
       {children}
     </article>
   )
 }
 
-function OverlayWindow({ title, eyebrow, back, width = 'wide', children }: Props) {
+function OverlayWindow({ title, eyebrow, back, width = 'wide', intro, children }: Props) {
   const leaveTo = useLeaveTo()
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -115,7 +129,10 @@ function OverlayWindow({ title, eyebrow, back, width = 'wide', children }: Props
             <span className="hidden sm:inline">Back to the house</span>
           </button>
         </header>
-        <div className="overflow-y-auto px-5 py-6 sm:px-8">{children}</div>
+        <div className="overflow-y-auto px-5 py-6 sm:px-8">
+          {intro}
+          {children}
+        </div>
       </div>
     </div>
   )

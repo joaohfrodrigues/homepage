@@ -101,21 +101,21 @@ export function GalleryClient({ initialPhotos, initialHasMore, collectionId }: P
             placeholder="Search photos…"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="w-full pl-9 pr-4 py-2 rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring site:min-h-12 site:rounded-none site:border-2 site:border-(--ink) site:bg-white site:text-base"
             aria-label="Search photos"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex rounded-md border border-input overflow-hidden text-sm">
+          <div className="flex rounded-md border border-input overflow-hidden text-sm site:min-h-12 site:rounded-none site:border-2 site:border-(--ink) site:text-base">
             {(['popular', 'recent'] as SortOrder[]).map((s) => (
               <button
                 key={s}
                 onClick={() => handleSortChange(s)}
-                className={`px-3 py-2 capitalize transition-colors ${
+                className={`px-3 py-2 capitalize transition-colors site:px-4 site:font-semibold ${
                   sort === s
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
+                    ? 'bg-primary text-primary-foreground site:bg-(--ink) site:text-white'
+                    : 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent site:bg-transparent site:hover:bg-(--wash)'
                 }`}
                 aria-pressed={sort === s}
               >

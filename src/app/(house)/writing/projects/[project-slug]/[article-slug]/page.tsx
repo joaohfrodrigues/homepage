@@ -4,6 +4,7 @@ import { getProject, getAllProjectSlugs } from '@/lib/projects'
 import { ArticleBody } from '@/components/article-body'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 import { HouseOverlay } from '@/components/house/house-overlay'
+import { InHouse } from '@/components/house/look'
 import { Breadcrumb } from '@/components/writing/breadcrumb'
 import { ArticleMeta } from '@/components/writing/article-meta'
 import { ArticlePrevNext } from '@/components/writing/article-prev-next'
@@ -64,23 +65,23 @@ export default async function ProjectArticlePage({
     <HouseOverlay
       title={article.title}
       back={{ href: `/writing/projects/${projectSlug}`, label: project.title }}
+      trail={[
+        { href: '/writing', label: 'Writing' },
+        { href: `/writing/projects/${projectSlug}`, label: project.title },
+      ]}
       width="article"
     >
-      <Breadcrumb
-        items={[
-          { label: 'Writing', href: '/writing' },
-          { label: project.title, href: `/writing/projects/${projectSlug}` },
-          { label: article.title },
-        ]}
-      />
+      <InHouse>
+        <Breadcrumb
+          items={[
+            { label: 'Writing', href: '/writing' },
+            { label: project.title, href: `/writing/projects/${projectSlug}` },
+            { label: article.title },
+          ]}
+        />
+      </InHouse>
 
-      <ArticleMeta
-        publishedAt={article.publishedAt}
-        readingTime={article.readingTime}
-        className="mb-6"
-      />
-
-      <ArticleSheet>
+      <ArticleSheet facts={<ArticleMeta publishedAt={article.publishedAt} readingTime={article.readingTime} />}>
         <ArticleBody document={article.body} />
       </ArticleSheet>
 

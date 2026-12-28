@@ -2,10 +2,15 @@ import { notFound } from 'next/navigation'
 import { getAllProjectSlugs, getProject } from '@/lib/projects'
 import { getProjectArticles } from '@/lib/articles'
 import { ArticleBody } from '@/components/article-body'
+import { cn } from '@/lib/utils'
+import { getProjectExtras } from '@/lib/work'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 import type { Metadata } from 'next'
+import landing from '@/components/landing/landing.module.css'
+import { Picture } from '@/components/landing/pictures'
 import { ArticleListItem } from '@/components/writing/article-list-item'
 import { HouseOverlay } from '@/components/house/house-overlay'
+import { Band, InHouse, OnSite, PageSection } from '@/components/house/look'
 import { DeskTerminal } from '@/components/house/writing-centerpieces'
 
 export async function generateStaticParams() {
@@ -40,29 +45,59 @@ export default async function ProjectPage({
   params: Promise<{ 'project-slug': string }>
 }) {
   const { 'project-slug': projectSlug } = await params
-  const [project, articles] = await Promise.all([
+  const [project, articles, extras] = await Promise.all([
     getProject(projectSlug),
     getProjectArticles(projectSlug),
+    getProjectExtras(),
   ])
 
   if (!project) notFound()
 
+  const { picture, siteUrl } = extras.get(projectSlug) ?? {}
+  const hasBody = (project.body as unknown[]).length > 0
+
   return (
-    <HouseOverlay title={project.title} back={{ href: '/writing', label: 'Bookshelves' }}>
-      <DeskTerminal project={project} articles={articles} />
+    <HouseOverlay
+      title={project.title}
+      back={{ href: '/writing', label: 'Bookshelves' }}
+      trail={[{ href: '/writing', label: 'Writing' }]}
+      intro={
+        <OnSite>
+          <p>{project.description}</p>
+        </OnSite>
+      }
+    >
+      <InHouse>
+        <DeskTerminal project={project} articles={articles} />
+        {hasBody && (
+          <div className="mt-8 prose-sm">
+            <ArticleBody document={project.body} />
+          </div>
+        )}
+      </InHouse>
+      <OnSite>
+        <Band className={cn(picture && landing.lead)}>
+          {picture && (
+            <div className={landing.leadPicture}>
+              <Picture name={picture} />
+            </div>
+          )}
+          <div className={landing.cell}>
+            {hasBody && <ArticleBody document={project.body} />}
+            {siteUrl && (
+              <a href={siteUrl} className={cn(landing.button, landing.primary)} target="_blank" rel="noopener noreferrer">
+                Visit {new URL(siteUrl).hostname}
+              </a>
+            )}
+          </div>
+        </Band>
+      </OnSite>
 
-      {(project.body as unknown[]).length > 0 && (
-        <div className="mt-8 prose-sm">
-          <ArticleBody document={project.body} />
-        </div>
-      )}
-
-      <section className="mt-10" aria-label="Articles">
-        <h2 className="font-pixel mb-6 text-xl">Articles</h2>
+      <PageSection title="Articles" flush={articles.length > 0}>
         {articles.length === 0 ? (
-          <p className="text-[#6d6359]">No articles yet.</p>
+          <p className="text-(--quiet)">No articles yet.</p>
         ) : (
-          <ul className="space-y-8">
+          <ul className="mt-6 space-y-8 site:mt-0 site:space-y-0">
             {articles.map((article) => (
               <ArticleListItem
                 key={article.slug}
@@ -74,7 +109,7 @@ export default async function ProjectPage({
             ))}
           </ul>
         )}
-      </section>
+      </PageSection>
     </HouseOverlay>
   )
 }

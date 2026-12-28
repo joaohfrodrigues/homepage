@@ -124,3 +124,38 @@ test.describe('Landing page animations', () => {
     expect(await page.evaluate(opacity)).toBe('1')
   })
 })
+
+test.describe('The other plain pages', () => {
+  test('writing shows the projects and articles without the bookshelf', async ({ page }) => {
+    await page.goto('/writing')
+    await expect(page.getByRole('region', { name: 'Projects' }).getByRole('article')).not.toHaveCount(0)
+    await expect(page.getByText('Pull a binder off the shelf')).toHaveCount(0)
+  })
+
+  test('an unknown address leads back to the main page', async ({ page }) => {
+    const response = await page.goto('/no-such-page')
+    expect(response?.status()).toBe(404)
+    await page.getByRole('link', { name: 'Go to the main page' }).click()
+    await expect(page).toHaveURL('/')
+  })
+
+  for (const path of [
+    '/writing',
+    '/writing/projects/acultura-te',
+    '/writing/projects/raspberry-pi/home-server-part-1-foundation',
+    '/photography',
+    '/about',
+    '/no-such-page',
+  ]) {
+    test(`${path} fits a phone without scrolling sideways`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 })
+      await page.goto(path)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+      // The grid clips what overflows it, so look for text that is cut off too.
+      const cut = await page.locator('main :is(h1, h2, h3, p, a, dd)').evaluateAll((els) =>
+        els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > 361).map((el) => el.textContent),
+      )
+      expect(cut).toEqual([])
+    })
+  }
+})

@@ -48,14 +48,13 @@ export default async function ArticlePage({
   if (!article) notFound()
 
   return (
-    <HouseOverlay title={article.title} back={{ href: '/writing', label: 'Bookshelves' }} width="article">
-      <ArticleMeta
-        publishedAt={article.publishedAt}
-        readingTime={article.readingTime}
-        className="mb-6"
-      />
-
-      <ArticleSheet>
+    <HouseOverlay
+      title={article.title}
+      back={{ href: '/writing', label: 'Bookshelves' }}
+      trail={[{ href: '/writing', label: 'Writing' }]}
+      width="article"
+    >
+      <ArticleSheet facts={<ArticleMeta publishedAt={article.publishedAt} readingTime={article.readingTime} />}>
         <ArticleBody document={article.body} />
       </ArticleSheet>
 

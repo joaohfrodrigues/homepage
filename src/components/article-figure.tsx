@@ -135,7 +135,7 @@ export function ArticleFigure({ src, alt, caption }: { src: string; alt: string;
 
   return (
     <figure className="my-8">
-      <div ref={host} className="relative overflow-hidden rounded-lg border border-[#e3d4b2]" role="group" aria-label={alt}>
+      <div ref={host} className="relative overflow-hidden rounded-lg border border-[#e3d4b2] site:rounded-none site:border-(--line)" role="group" aria-label={alt}>
         {markup ? (
           <div dangerouslySetInnerHTML={{ __html: markup }} />
         ) : (
@@ -145,7 +145,7 @@ export function ArticleFigure({ src, alt, caption }: { src: string; alt: string;
         {tip && (
           <div
             role="tooltip"
-            className="pointer-events-none absolute z-10 max-w-[18rem] rounded-md border border-[#2a2233] bg-[#fffdf6] px-3 py-2 text-sm leading-snug text-[#2a2233] shadow-[3px_3px_0_#e3d4b2]"
+            className="pointer-events-none absolute z-10 max-w-[18rem] rounded-md border border-[#2a2233] bg-[#fffdf6] px-3 py-2 text-sm leading-snug text-[#2a2233] shadow-[3px_3px_0_#e3d4b2] site:rounded-none site:border-(--ink) site:bg-white site:text-(--ink) site:shadow-none"
             style={{
               left: tip.x,
               top: tip.y + 16,

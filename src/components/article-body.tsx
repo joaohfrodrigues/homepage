@@ -23,7 +23,7 @@ export function ArticleBody({ document }: { document: any[] }) {
                     title={title}
                     width={800}
                     height={600}
-                    className="rounded-lg w-full h-auto"
+                    className="rounded-lg site:rounded-none w-full h-auto"
                     unoptimized
                   />
                   {title && (

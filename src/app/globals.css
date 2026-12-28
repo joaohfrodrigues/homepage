@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
+/* `site:` styles a shared component on the plain pages only (.site, below), not in the house. */
+@custom-variant site (&:where(.site, .site *));
+
 /* Maps CSS custom properties (some set by next/font, some below) to Tailwind
    theme tokens. Must be `inline` — a plain @theme would re-declare
    `--font-pixel` at :root in terms of themselves, since next/font's
@@ -131,6 +134,26 @@
         box-shadow: 0 1px 0 #120e18;
     }
 
+    .site .font-pixel {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    /* On the plain pages: the landing page's flat buttons. */
+    .site .pixel-button {
+        min-height: 3rem;
+        padding-inline: 18px;
+        background: var(--ink);
+        color: #fff;
+        box-shadow: none;
+        font-size: 1.0625rem;
+        letter-spacing: 0;
+    }
+
+    .site .pixel-button:hover {
+        background: var(--link);
+    }
+
     .pixel-button:disabled {
         background: #2a2233;
         cursor: default;
@@ -145,6 +168,7 @@
 :root {
     --link: #8e2a20;
     --wash: #ebe0c8;
+    --quiet: #6d6359;
 }
 
 .site {
@@ -154,6 +178,9 @@
     --paper: #eef1ed;
     --line: #bac4c4;
     --quiet: #46546f;
+    --muted-foreground: 220 23% 35%;
+    --border: 180 8% 75%;
+    --ring: 227 76% 44%;
     --font-pixel: var(--font-archivo);
     --font-pixel-digits: var(--font-archivo);
     background: var(--paper);
@@ -161,25 +188,67 @@
     font-family: var(--font-archivo), Arial, sans-serif;
 }
 
-.site h1,
-.site .font-pixel {
+.site h1 {
+    font-stretch: 125%;
     font-weight: 700;
     letter-spacing: -0.02em;
 }
 
-.site h1 {
-    font-stretch: 125%;
-}
-
-.site .pixel-button {
-    background: var(--ink);
-    color: #fff;
+.site :is(.pixel-card, .pixel-card:hover, .group:hover > .pixel-card) {
+    background: none;
     box-shadow: none;
-    min-height: 2.75rem;
+    transform: none;
 }
 
-.site .pixel-button:hover {
-    background: var(--link);
+/* Articles: the page's own colours, square corners and wide headings. */
+.site .prose {
+    --tw-prose-body: var(--ink);
+    --tw-prose-headings: var(--ink);
+    --tw-prose-bold: var(--ink);
+    --tw-prose-links: var(--link);
+    --tw-prose-code: var(--ink);
+    --tw-prose-pre-bg: var(--ink);
+    --tw-prose-pre-code: #eef1ed;
+    --tw-prose-bullets: var(--link);
+    --tw-prose-counters: var(--quiet);
+    --tw-prose-hr: var(--line);
+    --tw-prose-quotes: var(--ink);
+    --tw-prose-quote-borders: var(--link);
+    --tw-prose-th-borders: var(--ink);
+    --tw-prose-td-borders: var(--line);
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+.site .prose :is(h2, h3) {
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.site .prose pre {
+    border-radius: 0;
+}
+
+.site .prose a {
+    text-underline-offset: 4px;
+}
+
+.site .prose > :first-child > :first-child {
+    margin-top: 0;
+}
+
+/* The article charts' neutral colours; their coloured parts stay as drawn. */
+.site svg.af {
+    --bg: #fff;
+    --ink: #10204a;
+    --mut: #46546f;
+    --line: #bac4c4;
+    --soft: #eef1ed;
+}
+
+.site svg.af .serif {
+    font-family: var(--font-archivo), Arial, sans-serif;
 }
 
 .site a:focus-visible,
