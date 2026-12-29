@@ -1,0 +1,72 @@
+---
+title: 'Storage and backups on a Raspberry Pi'
+publishedAt: '2026-12-29'
+description: Two mirrored hard drives, a nightly backup and an encrypted copy outside the house. What each one protects against, and what is still untested.
+project: raspberry-pi
+draft: false
+---
+
+The home server started with a single SSD. It now has two mirrored 12 TB hard drives, a backup every night and an encrypted copy outside the house. This article explains what each layer protects against, how the backup copies databases that are in use, and what has not been proved yet.
+
+## Why
+
+One drive was a limit in two ways. It was filling up, and everything on it depended on one piece of hardware. That matters little for a film, but a lot for photos and documents.
+
+Mirroring alone does not solve it. Each layer covers a different problem:
+
+- **Mirrored disks** cover a disk that fails. They do not help if a file is deleted by mistake, because the deletion is mirrored too.
+- **Nightly backups** cover mistakes and broken updates. They sit in the same house, so they do not cover theft or fire.
+- **The off-site copy** covers losing the whole server.
+
+## How
+
+### Two disks that hold the same data
+
+The hard drives form a RAID 1 array, managed by Linux itself with `mdadm`. Everything is written to both, so half of the total space is spent on safety. The operating system, the apps and their databases stay on the SSD, which is much faster for small reads and writes.
+
+Three details matter in practice:
+
+- **Identify the array by its ID.** Linux finds it at every boot by a unique ID, because device names can change between restarts.
+- **Refuse to run without it.** The backup script first checks that the array is mounted. Otherwise it would quietly fill the SSD instead.
+- **Test the disks on different days.** A full test of a 12 TB drive takes about a day, so each drive has its own day of the month.
+
+### A nightly backup that databases survive
+
+Every night a script collects the apps' settings and data, the system configuration and the documents into one archive. The last seven are kept.
+
+Copying the files is not enough for databases. A database that is being written to while it is copied can end up as a file that does not open. So there are two extra steps:
+
+- **PostgreSQL** databases are exported with their own dump tool.
+- **SQLite** files are found by their first 16 bytes, whatever their name, and copied again through SQLite's backup function, which gives a consistent copy of a live database.
+
+The archive is written under a temporary name and renamed at the end, so a half-finished backup never looks like a good one.
+
+### An encrypted copy outside the house
+
+After each successful backup, the newest archive is encrypted on the Pi and uploaded to cloud storage. The provider only sees encrypted files. The script then checks the uploaded copy against the original, and only after that deletes older ones. Two are kept.
+
+Photo originals and media are not in these archives, because they are too large for this route. The mirrored disks protect them from a failed drive, but not from a mistake or a fire, so they need a separate copy.
+
+### Plan the restore, not only the backup
+
+Writing the restore guide found problems that the backup script did not show:
+
+- **The passwords.** Without the encryption password, the off-site copy is useless. It has to be kept somewhere that does not depend on the server.
+- **The timer.** Only two copies are kept off-site. If a half-restored server started its nightly backup, two nights would be enough to replace both good copies. In the guide, backups are switched on last.
+- **The rehearsal.** A test copy must not act as the real server, so it runs without internet access.
+
+## What runs on its own
+
+- The nightly backup, the encrypted upload and the check of the uploaded copy.
+- Short disk tests every day and long ones every month.
+- An alert if the array loses a disk, if a drive reports trouble, or if either copy is more than 26 hours old.
+
+## Results
+
+- A single disk can fail without losing data or stopping the server.
+- Settings, databases and documents exist in three places: on the SSD, on the mirrored disks and outside the house.
+- A backup that stops working is noticed the next day.
+
+## What's next
+
+The full restore has never been tested from start to finish. Until it is, this is a careful plan and not a proven one. The rehearsal comes next.

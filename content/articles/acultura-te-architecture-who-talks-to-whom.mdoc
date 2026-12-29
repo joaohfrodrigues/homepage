@@ -52,11 +52,11 @@ Besides keeping the clock, the Pi runs:
 - **An admin tool** where I merge venues, approve artist pages and review flagged duplicates.
 - **The Instagram slide renderer**, which needs more memory than a free web host allows.
 
-The Pi is reachable only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the private network from my home server series, so nothing on it is open to the internet.
+These parts are reachable only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the private network from my home server series, so none of them is open to the internet.
 
 ### AI assistants get their own door
 
-An MCP server, the standard way for assistants like Claude or ChatGPT to use outside tools, lets a signed-in user ask an assistant what to see this weekend. Every call runs as that user, so the same database rules apply. It has its own free allowance, separate from the website's, and uses the same ranking code as the home feed.
+An MCP server, the standard way for assistants like Claude or ChatGPT to use outside tools, lets a signed-in user ask an assistant what to see this weekend. Every call runs as that user, so the same database rules apply. It uses the same ranking code as the home feed. Its requests count towards the same free daily allowance as the website's, and each person has a daily limit.
 
 ## What runs on its own
 

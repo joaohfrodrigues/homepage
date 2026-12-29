@@ -45,7 +45,7 @@ test.describe('Reader mode', () => {
 
   test('an article reached from outside the house is a plain page', async ({ page }) => {
     await page.goto(article)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Part 1')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('What my home server runs today')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('canvas')).toHaveCount(0)
     await page.getByRole('link', { name: 'Projects', exact: true }).click()

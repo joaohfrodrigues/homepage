@@ -25,13 +25,15 @@ Each source has a connector that maps its data to the same fields and keeps the 
 - **Venues** are matched by id, by name and by a list of aliases. Merging two venues in the admin tool adds an alias, so the duplicate never comes back.
 - **Categories** go through one shared mapping. Genres like jazz or fado are tags under "music", not categories beside it. Otherwise they split music's count and skew which categories get promoted on Instagram.
 - **Prices** are free, paid or unknown. Before that, "paid" was the default, and 63% of events looked paid when no source had said so. A database rule now rejects an event that is both free and priced. It caught a real bug: a source changed the format of its price field, my parser misread it, and one event was stored as both free and 3 to 10 euros.
-- **Duplicates** are compared only at the same venue, on dates that could be the same occasion, by title. Strong matches are hidden automatically, and the older row stays because it already has saves and links. Weaker matches are flagged for me to review. An event someone has saved is never hidden.
+- **Duplicates** are compared only at the same venue, on dates that could be the same occasion, by title. Strong matches are hidden automatically. Between two sources the older row usually stays, because its page may already have saves and links. The exception is a run that another seller lists night by night: the nights stay, each with its own time and ticket link. Weaker matches are flagged for me to review. An event someone has saved is never hidden.
 
 ### A model reads what rules cannot
 
 The largest source cuts its descriptions short, so a language model reads the event's own web page and writes the full description. The same call also pulls out the price, tags, language, and the artists and festivals involved, so one call per event covers everything.
 
-The prompt is mostly a list of things not to do: state no facts the page does not give, ignore menus and cookie banners, avoid sales language. If the model fails, the page's own description is used. Only after three failed attempts is a placeholder written, and each placeholder raises a health alert.
+The prompt is mostly a list of things not to do: state no facts the page does not give, ignore menus and cookie banners, avoid sales language. If the model fails, the page's own description is used. A placeholder is written only when the page has no description, or after three failed attempts to read it, and each placeholder raises a health alert.
+
+Each page is read once per version of its listing. If the source changes nothing, the page is not fetched again, which saves model calls and is easier on the source's website.
 
 Artists are linked with care. Two different Portuguese performers often share a name, so a name alone is not enough. The linker scores each candidate on context, such as co-billed artists, past venues and categories, and links only when one clearly wins. An unlinked artist is better than a wrongly linked one.
 

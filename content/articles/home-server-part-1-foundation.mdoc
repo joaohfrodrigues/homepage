@@ -1,85 +1,62 @@
 ---
-title: 'Part 1: The Foundation – Hardware & OS Setup'
-publishedAt: 2026-01-13
-description: Setting up a Raspberry Pi 5 as a home server, with storage and permissions done right from the start.
+title: 'What my home server runs today'
+publishedAt: '2026-12-29'
+description: A Raspberry Pi 5 that runs about a dozen services at home. What it does, how the parts fit together, and what looks after it when nobody is watching.
 project: raspberry-pi
 draft: false
 ---
-This series builds a home server on a Raspberry Pi 5: a media center that fills itself, a VPN for one device only, and safe remote access from anywhere. Part 1 sets up the hardware, the operating system and the storage. Getting storage and permissions right now saves hours of "Permission denied" errors later.
 
-## Why a Raspberry Pi
+A Raspberry Pi 5 at home runs about a dozen services: photos, files, home automation, a media library and the daily jobs of a side project. It started in January 2026 as a small media box with one drive. This article shows what it became and how the parts fit together.
 
-Mini PCs and NAS boxes are good options, but I wanted to start small, with hardware I already had, and cover what I need today. A Pi 5 streams 4K, runs a VPN gateway and a dozen containers, and uses less power than a light bulb. If I outgrow it, the same setup moves to a NAS.
+## Why
 
-## The hardware
-
-- **Computer:** Raspberry Pi 5 (4 GB or 8 GB).
-- **Storage:** an NVMe SSD on a USB 3.0 adapter or a dedicated board. I used [Pimoroni's NVMe Base (~15€)](https://shop.pimoroni.com/products/nvme-base?variant=41313839448147).
-- **Boot drive:** a small, good-quality SD card, used only to boot the OS. SD cards are too slow and fragile to hold data.
+- **Own the data.** Photos and documents live on disks at home, not only in a cloud account.
+- **Low cost.** The Pi uses little power, and the software is free.
+- **A place to practise.** Backups, monitoring and access control are easier to understand after running them for real.
 
 ## How
 
-### Step 1: Install the OS without a screen
+### The hardware
 
-No monitor or keyboard needed; everything is done over the network.
+- **Computer:** a Raspberry Pi 5 with 8 GB of memory.
+- **System disk:** an NVMe SSD, for the operating system, the apps and their databases. Apps make many small reads and writes, and an SSD handles them well.
+- **Data disks:** two 12 TB hard drives that hold the same data, for photos, media and backups. If one fails, the other keeps working.
 
-1. Download the **Raspberry Pi Imager**.
-1. Choose **Raspberry Pi OS Lite (64-bit)**. A server does not need a desktop.
-1. Open the settings (gear icon) before writing, and set the hostname, user and SSH access.
-1. Write to the SD card, put it in the Pi and power it up.
+[Storage and backups](/writing/projects/raspberry-pi/home-server-storage-and-backups) explains the disks and what happens if both are lost.
 
-### Step 2: Mount the storage drive permanently
+### The apps
 
-The SSD is not always mounted on its own. If it is not mounted at boot, every app that uses it breaks after the next restart.
+Every app runs in its own Docker container. They are installed and updated with **RunTipi**, a self-hosted app store with a dashboard, which replaces most of the configuration files that would otherwise be written by hand.
 
-```bash
-ssh pi@homeserver.local
-# 1. Find the drive (usually `sda` or `nvme0n1`)
-lsblk
-# 2. Format it, only if it is new. Warning: this wipes the drive.
-sudo mkfs.ext4 /dev/sda1
-# 3. Create the folder it will live in
-sudo mkdir -p /media/storage
-```
+- **Photos:** Immich, a photo library with a phone app and search.
+- **Files:** Nextcloud, for documents that should be on every device.
+- **Home automation:** Home Assistant, for lights, heating and a dashboard on a tablet.
+- **Media:** a server that streams to the TV and other screens.
 
-Then tell Linux to mount it at every boot:
+### The clock for acultura-te
 
-```bash
-# Get the drive's unique ID (UUID)
-sudo blkid
-# Edit the mount table
-sudo nano /etc/fstab
-# Add this line at the bottom
-UUID=YOUR-UUID-HERE  /media/storage  ext4  defaults,noatime  0  2
-```
+The Pi also starts the daily jobs of [acultura-te](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom), my cultural event feed for the Lisbon area. GitHub's free scheduler was starting them 8 to 10 hours late. The Pi starts them on time, and GitHub still does the heavy work.
 
-Test it straight away, before rebooting:
+### Access
 
-```bash
-sudo mount -a
-```
+The services are reached over a private network, not over the public internet. One service is the exception and has a port open on the router. [Reaching the home server from anywhere](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel) covers both.
 
-No errors means it is safe to reboot.
+## What runs on its own
 
-### Step 3: Fix permissions
+- **Every 15 minutes:** a health check looks at the disks, free space, failed services, backup age and temperature. It sends a Telegram message only when something changes or a problem lasts more than a day.
+- **All the time:** a monitor checks that the services answer. A second one, outside the house, sends an alert if the Pi itself goes silent.
+- **Every night:** a backup is made, and an encrypted copy leaves the house.
+- **Every day:** each hard drive runs a short self-test. A long one runs once a month, on one drive at a time.
+- **Every Sunday:** a language model reads the week's numbers and errors and writes a short email with what needs attention. It only receives text. It has no access to the server.
 
-By default `/media/storage` belongs to `root`, but the apps run as the user `pi` (UID 1000). Give that user the folder:
+The rule for alerts is simple: if it needs action, it goes to Telegram. If it is a summary, it goes to email.
 
-```bash
-sudo chown -R 1000:1000 /media/storage
-sudo chmod -R 775 /media/storage
-```
+## Results
 
-### Step 4: Install RunTipi to manage the apps
+- About a dozen services share one small computer.
+- One hard drive can fail without losing data.
+- Problems are reported by the server, instead of being found by accident.
 
-Every app in this series runs in Docker. Instead of writing `docker-compose` files by hand, I use **RunTipi**, a self-hosted app store that installs and updates containers from a dashboard.
+## What's next
 
-```bash
-curl -L https://runtipi.io/install | bash
-```
-
-When it finishes, open `http://homeserver.local` in a browser to reach the dashboard.
-
-## Result
-
-The Pi boots from the SD card, keeps all data on a fast SSD that mounts itself at every boot, and has a dashboard for installing apps. [Part 2](/writing/projects/raspberry-pi/home-server-part-2-media-center) turns it into a media center that fills its own library.
+A full restore from the backups has not been tested yet, so that comes first.

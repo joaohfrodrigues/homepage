@@ -58,13 +58,11 @@ export const INITIAL_STATE: ShellState = { host: 'pi', cwd: [], sudoTries: 0, vi
 
 const SERIES = '/writing/projects/raspberry-pi'
 const PART = {
-  foundation: { label: '→ Part 1: The Foundation', href: `${SERIES}/home-server-part-1-foundation` },
-  media: { label: '→ Part 2: The Media Center', href: `${SERIES}/home-server-part-2-media-center` },
-  vpn: { label: '→ Part 3: VPN split-tunneling', href: `${SERIES}/home-server-part-3-vpn-split-tunneling` },
-  tunnel: { label: '→ Part 4: The Secure Tunnel', href: `${SERIES}/home-server-part-4-secure-tunnel` },
-  das: { label: '→ Part 4: what comes next (more storage)', href: `${SERIES}/home-server-part-4-secure-tunnel` },
+  today: { label: '→ What my home server runs today', href: `${SERIES}/home-server-part-1-foundation` },
+  storage: { label: '→ Storage and backups', href: `${SERIES}/home-server-storage-and-backups` },
+  access: { label: '→ Reaching the home server from anywhere', href: `${SERIES}/home-server-part-4-secure-tunnel` },
 }
-/** The day Part 1 went up, which the Pi counts as its last reboot. */
+/** The day the home server series started, which the Pi counts as its last reboot. */
 const BOOTED = new Date('2026-01-13T09:00:00Z')
 
 /**
@@ -93,13 +91,13 @@ const FORTUNES = [
 const HELP = [
   'Get around:   ls [dir]   cd <dir>   pwd   cat <file>   open <file or dir>',
   'At the shell: whoami   history   clear (or Ctrl+L)   exit',
-  'On the Pi:    uptime   docker ps   df -h   wg show   tailscale status   lsblk',
+  'On the Pi:    uptime   docker ps   df -h   tailscale status   lsblk',
   'Try:  cd writing   then   ls   then   open <a name>.  Tab completes names, ↑ recalls commands.',
 ]
 
 const COMMANDS = [
   'cat', 'cd', 'clear', 'df', 'docker', 'echo', 'exit', 'fortune', 'help', 'history', 'hostname', 'logout', 'ls',
-  'lsblk', 'open', 'ping', 'pwd', 'ssh', 'sudo', 'tailscale', 'uptime', 'weather', 'wg', 'whoami',
+  'lsblk', 'open', 'ping', 'pwd', 'ssh', 'sudo', 'tailscale', 'uptime', 'weather', 'whoami',
 ]
 
 const text = (...lines: string[]): TerminalOutput => ({ kind: 'text', text: lines.join('\n') })
@@ -245,35 +243,29 @@ function piCommand(command: string, args: string[], now: Date): TerminalOutput[]
       if (args[0] !== 'ps') return [text('Usage: docker ps')]
       return [
         text(
-          'CONTAINER ID   IMAGE                     STATUS        NAMES',
-          '3f9a1c2e7b4d   runtipi/runtipi:latest    Up 6 months   runtipi',
-          '8c21d0e5a6f3   plexinc/pms-docker        Up 6 months   plex',
-          'a4e7b9130c5d   linuxserver/qbittorrent   Up 6 months   qbittorrent',
-          '5b0d3f8e2a71   linuxserver/sonarr        Up 6 months   sonarr',
-          'e6c42a9d1f08   linuxserver/radarr        Up 6 months   radarr',
+          'CONTAINER ID   IMAGE            STATUS       NAMES',
+          '3f9a1c2e7b4d   runtipi          Up 2 weeks   runtipi',
+          '8c21d0e5a6f3   immich           Up 2 weeks   photos',
+          'a4e7b9130c5d   nextcloud        Up 2 weeks   files',
+          '5b0d3f8e2a71   home-assistant   Up 2 weeks   home',
         ),
-        links(PART.media),
+        links(PART.today),
       ]
     case 'df':
       return [
         text(
           'Filesystem      Size  Used Avail Use% Mounted on',
-          '/dev/mmcblk0p2   29G  6.1G   22G  22% /',
-          '/dev/nvme0n1p1  916G  841G   75G  92% /media/storage',
+          '/dev/nvme0n1p2  916G  211G  659G  25% /',
+          '/dev/md0         11T  3.4T  7.0T  33% /mnt/raid',
         ),
-        links(PART.das),
-      ]
-    case 'wg':
-      return [
-        text('interface: wg0', '  listening port: 51820', '  fwmark: 0xca6c', '', 'peer: (the VPN provider)', '  allowed ips: 0.0.0.0/0'),
-        links(PART.vpn),
+        links(PART.storage),
       ]
     case 'tailscale':
-      return [text('100.101.12.7    homeserver   linux   -', '100.101.12.31   laptop       linux   active; direct'), links(PART.tunnel)]
+      return [text('100.101.12.7    homeserver   linux   -', '100.101.12.31   laptop       linux   active; direct'), links(PART.access)]
     case 'lsblk':
       return [
-        text('NAME          SIZE MOUNTPOINT', 'mmcblk0      29.7G', '└─mmcblk0p2    29G /', 'nvme0n1       932G', '└─nvme0n1p1   916G /media/storage'),
-        links(PART.foundation),
+        text('NAME          SIZE TYPE  MOUNTPOINT', 'sda          10.9T disk', '└─md0        10.9T raid1 /mnt/raid', 'sdb          10.9T disk', '└─md0        10.9T raid1 /mnt/raid', 'nvme0n1       932G disk', '└─nvme0n1p2   916G part  /'),
+        links(PART.storage),
       ]
   }
   return null
