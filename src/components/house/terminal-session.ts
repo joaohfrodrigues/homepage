@@ -56,7 +56,7 @@ export function workstationSession(info: WorkstationInfo): TerminalEntry[] {
     {
       host: 'desk',
       command: 'ssh pi',
-      output: [{ kind: 'text', text: 'Raspberry Pi 5 · media center, VPN gateway and secure tunnel. Shared in ~/projects/home-server.' }],
+      output: [{ kind: 'text', text: 'Raspberry Pi 5 · a dozen services, mirrored disks and nightly backups. Shared in ~/projects/home-server.' }],
     },
     { host: SESSION_HOST, command: 'whoami', output: [{ kind: 'text', text: 'guest (on the Pi)' }] },
   ]

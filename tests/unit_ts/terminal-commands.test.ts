@@ -83,7 +83,7 @@ describe('Getting around the site', () => {
 
 describe('The Pi and the desk', () => {
   test('the series commands run on the Pi and link the part they come from', () => {
-    expect(hrefs(run('docker ps').output)).toEqual(['/writing/projects/raspberry-pi/home-server-part-2-media-center'])
+    expect(hrefs(run('docker ps').output)).toEqual(['/writing/projects/raspberry-pi/home-server-part-1-foundation'])
   })
 
   test('exit logs out to the desk, where the Pi commands are missing, and exit again closes', () => {

@@ -62,18 +62,18 @@ test.describe('/writing/projects/[project-slug]', () => {
 
   test('clicking an article navigates to the project article page', async ({ page }) => {
     await page.goto('/writing/projects/raspberry-pi')
-    const firstLink = page.getByRole('link').filter({ hasText: /Part 1/ }).first()
+    const firstLink = page.getByRole('link').filter({ hasText: /What my home server runs today/ }).first()
     const href = await firstLink.getAttribute('href')
     await firstLink.click()
     await expect(page).toHaveURL(href!)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Part 1')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('What my home server runs today')
   })
 })
 
 test.describe('/writing/projects/[project-slug]/[article-slug]', () => {
   test('renders article with breadcrumb, reading time', async ({ page }) => {
     await page.goto('/writing/projects/raspberry-pi/home-server-part-1-foundation')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Part 1')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('What my home server runs today')
     await expect(page.getByText(/min read/)).toBeVisible()
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
     await expect(breadcrumb.getByRole('link', { name: 'Writing' })).toBeVisible()

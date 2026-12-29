@@ -30,7 +30,7 @@ Before the visitor does anything, each event has a score from 0 to 1 called prom
 
 ![The parts of an event's prominence score.](/images/articles/prominence-anatomy.svg "Figure 1. Forty percent of an event's prominence is its venue.")
 
-The largest part comes from the venue: its following, how complete its listings are, how often its events are saved, and a tier I set by hand. The rest comes from the event: a known artist, a complete listing, and urgency, such as a last day or an opening night. A recent Instagram post lowers the score, so the feed does not repeat yesterday's post.
+The largest part comes from the venue: its following, how complete its listings are, how often its events are saved, and a tier I set by hand. The rest comes from the event: a known artist, a complete listing, and urgency, such as a last day or an opening night. A recent Instagram post lowers the score, so the feed does not repeat yesterday's post. Two of the weekly Instagram posts, new events and events about to start, go further and use the feed's own ranking for a visitor with no history.
 
 I set the weights with a dry run over 547 events and 256 venues, which caught two mistakes:
 
@@ -66,6 +66,8 @@ The feed never ranks using other people's behaviour, as in "people who saved thi
 
 The one shared number I use is anonymous popularity, inside prominence. It has no user id and only ever adds.
 
+Money does not change the ranking either. A venue can pay for one slot, the third card, which is always labelled as sponsored. The event is moved into that slot, and every other card keeps its order.
+
 ## What runs on its own
 
 - Prominence is recomputed after every daily import.
@@ -75,7 +77,7 @@ The one shared number I use is anonymous popularity, inside prominence. It has n
 ## Results
 
 - The feed costs nothing per visit and stores no profile.
-- Every card's position can be explained by a handful of terms.
+- Apart from the labelled sponsored slot, every card's position can be explained by a handful of terms.
 - The feed is now the main way into the site.
 
 ## What's next

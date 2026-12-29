@@ -1,26 +1,28 @@
 ---
-title: 'Part 4: The Secure Tunnel – Remote Access Anywhere'
+title: 'Reaching the home server from anywhere'
 publishedAt: '2026-02-03'
-description: Reaching the home server from anywhere with Tailscale, without opening a single port on the router.
+description: Private access to the home server with Tailscale, HTTPS without a public website, and why one port is open anyway.
 project: raspberry-pi
 draft: false
 ---
 
-This part makes the server reachable from anywhere, so I can open the dashboard, add a film or connect over SSH away from home. The server stays invisible to the rest of the internet, and the router needs no changes.
+This article shows how the home server is reached from outside the house. Almost everything goes through a private network, so photos, files, the dashboard and SSH are not visible to the rest of the internet. One service is an exception, with a port open on the router.
 
 ## Why
 
-The usual answer is port forwarding: open a port on the router so the internet can reach the server. I avoid it. Anything exposed to the internet is scanned by bots looking for exactly that kind of opening, so every open port is something to patch and watch.
+The usual answer is port forwarding: open a port on the router so the internet can reach the server. Anything exposed this way is scanned by bots looking for exactly that kind of opening, so every open port is something to patch and watch. The fewer, the better.
 
 ## How
 
-I use **Tailscale**, a private network built on WireGuard, the same protocol as in [Part 3](/writing/projects/raspberry-pi/home-server-part-3-vpn-split-tunneling). A commercial VPN sends your traffic through its servers to hide your address. Tailscale instead connects your own devices directly to each other, encrypted, wherever they are.
+### A private network
+
+**Tailscale** is a private network built on WireGuard, a modern VPN protocol. A commercial VPN sends your traffic through its servers to hide your address. Tailscale instead connects your own devices to each other, encrypted, wherever they are.
 
 Why it fits a home server:
 
-- **No open ports.** Tailscale connects out from inside the home network, so nothing on the router changes and the server stays hidden from the public internet.
-- **Names instead of addresses.** Every device gets a hostname, so `http://runtipi` reaches the Pi from anywhere.
-- **Free at this size.** The personal plan covers up to 100 devices.
+- **No port to open.** Tailscale connects out from inside the home network, so the router needs no changes for it.
+- **Names instead of addresses.** Every device gets a name that works from anywhere.
+- **Free at this size.** The personal plan is enough for one household.
 
 Setup takes three steps. Install the client on the Pi:
 
@@ -34,12 +36,25 @@ Start it and sign in:
 sudo tailscale up
 ```
 
-This prints a link. Open it in any browser to add the Pi to your Tailscale account. Then install the Tailscale app on the phone or laptop you will connect from, and sign in with the same account. No router settings, fixed IP or dynamic DNS needed.
+This prints a link. Open it in any browser to add the Pi to your account. Then install the app on the phone or laptop you will connect from, and sign in with the same account.
+
+### HTTPS without a public website
+
+Some apps, especially on phones, expect a secure `https://` address. Tailscale can provide one, with a valid certificate, that only your own devices can open:
+
+```bash
+# Example: serve an app that listens on port 3000 of the Pi
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:3000
+```
+
+### SSH with keys only
+
+Password login over SSH is turned off, so a guessed password is of no use. Each device has its own key, and removing a lost laptop means deleting one line. Add the key and test it in a second window before turning passwords off, or you can lock yourself out.
+
+### The exception
+
+One service has a port open on the router, so it also works on devices outside the private network. That is a trade-off: it is the one part that anyone on the internet can try to reach, so keeping it updated matters most. Everything else stays private.
 
 ## Result
 
-Any device I have signed in behaves as if it were at home: SSH, the dashboard and Plex all work from anywhere, and nobody else can see them. I later used the same private network for the Raspberry Pi behind [acultura-te](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom).
-
-## What's next
-
-That completes the core build: storage, a self-filling media center, a VPN for one device, and remote access, all on one Raspberry Pi. The next limit is space. A single SSD fills up quickly with 4K films, so the plan is a multi-bay drive enclosure connected over USB. The Pi would keep running the system and apps from the fast SSD, while the enclosure holds the media. With two or more drives mirrored, it could also back up my photography, with a self-hosted photo library such as Immich. I will write about it once it is built.
+Any device signed in to the private network behaves as if it were at home. The same network protects the parts of [acultura-te](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom) that run on the Pi. What the server does with that access is in [What my home server runs today](/writing/projects/raspberry-pi/home-server-part-1-foundation).

@@ -83,12 +83,12 @@ projects:
     siteUrl: https://aculturate.pt
   - title: Home Server
     blurb: >-
-      A Raspberry Pi 5 that runs a dozen services at home, reachable from
-      anywhere without opening a port to the internet. It also starts
+      A Raspberry Pi 5 that runs about a dozen services at home, with mirrored
+      disks, nightly backups and private remote access. It also starts
       Acultura-te’s daily jobs on time.
     picture: raspberry-pi
     href: /writing/projects/raspberry-pi
-    linkLabel: Read the setup guide
+    linkLabel: Read how it runs
     siteUrl: ''
   - title: The House
     blurb: >-
