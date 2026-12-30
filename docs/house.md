@@ -1,15 +1,15 @@
 # The house
 
-The house, at `/house`, is a small Lisbon flat drawn tile by tile in Phaser. The landing page at `/`
+The house, at `/house`, is a small Lisbon flat drawn tile by tile in Phaser. The home page at `/`
 leads to it. Pages, panels and dialogue are React, drawn over the scene. Every room's page also has
 a plain HTML version for screen readers, crawlers and visitors without JavaScript.
 
 ## Reader mode
 
 Writing (`/writing/**`), photography (`/photography/**`) and About (`/about`) have one source each
-but two looks. Reached from outside the house (the landing page, a shared link, a search result),
+but two looks. Reached from outside the house (the home page, a shared link, a search result),
 they show as plain pages under the site header, and the game doesn't load. The `.site` class in
-`globals.css` swaps the pixel font, buttons and accent for the plain look, on the landing page's
+`globals.css` swaps the pixel font, buttons and accent for the plain look, on the project pages'
 grid. Opened from inside the house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks
 the look, and `isReaderPath` lists the pages. Once a visitor enters the house, every page opens over
 it for the rest of the visit.
