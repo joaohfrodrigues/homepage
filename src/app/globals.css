@@ -16,22 +16,10 @@
     --color-foreground: hsl(var(--foreground));
     --color-primary: hsl(var(--primary));
     --color-primary-foreground: hsl(var(--primary-foreground));
-    --color-secondary: hsl(var(--secondary));
-    --color-secondary-foreground: hsl(var(--secondary-foreground));
-    --color-destructive: hsl(var(--destructive));
-    --color-destructive-foreground: hsl(var(--destructive-foreground));
     --color-muted: hsl(var(--muted));
     --color-muted-foreground: hsl(var(--muted-foreground));
     --color-accent: hsl(var(--accent));
     --color-accent-foreground: hsl(var(--accent-foreground));
-    --color-popover: hsl(var(--popover));
-    --color-popover-foreground: hsl(var(--popover-foreground));
-    --color-card: hsl(var(--card));
-    --color-card-foreground: hsl(var(--card-foreground));
-
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
 
     --font-pixel: var(--font-pixel-digits), var(--font-pixel), ui-monospace, monospace;
 }
@@ -40,24 +28,15 @@
     :root {
         --background: 0 0% 100%;
         --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
         --primary: 0 0% 9%;
         --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
         --muted: 0 0% 96.1%;
         --muted-foreground: 0 0% 45.1%;
         --accent: 0 0% 96.1%;
         --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
         --border: 0 0% 89.8%;
         --input: 0 0% 89.8%;
         --ring: 0 0% 3.9%;
-        --radius: 0.5rem;
     }
 }
 
@@ -162,8 +141,8 @@
     }
 }
 
-/* The plain pages: the landing page, and writing, photography and About when
-   read outside the house. The same components draw the house's windows, so the
+/* The plain pages: the home page, the project pages, and writing and
+   photography when read outside the house. The same components draw the house's windows, so the
    plain look swaps their pixel font, buttons and accent here. */
 :root {
     --link: #8e2a20;
@@ -175,25 +154,26 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-kerning: normal;
-    --link: #1b3fc4;
-    --wash: #dde4f5;
-    --ink: #10204a;
-    --paper: #eef1ed;
-    --line: #bac4c4;
-    --quiet: #46546f;
-    --muted-foreground: 220 23% 35%;
-    --border: 180 8% 75%;
-    --ring: 227 76% 44%;
-    --font-pixel: var(--font-archivo);
-    --font-pixel-digits: var(--font-archivo);
+    --link: #1b46a8;
+    --wash: #e6ecf8;
+    --ink: #16213a;
+    --paper: #f7f8f6;
+    --line: #d2d7d8;
+    --quiet: #56607a;
+    --muted-foreground: 223 17% 41%;
+    --border: 190 7% 84%;
+    --ring: 222 72% 38%;
+    --font-pixel: var(--font-text);
+    --font-pixel-digits: var(--font-text);
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-archivo), Arial, sans-serif;
+    font-family: var(--font-text), Arial, sans-serif;
 }
 
 .site h1 {
-    font-stretch: 125%;
-    font-weight: 700;
+    font-family: var(--font-display), var(--font-text), sans-serif;
+    font-stretch: 88%;
+    font-weight: 600;
     letter-spacing: -0.02em;
 }
 
@@ -211,7 +191,7 @@
     --tw-prose-links: var(--link);
     --tw-prose-code: var(--ink);
     --tw-prose-pre-bg: var(--ink);
-    --tw-prose-pre-code: #eef1ed;
+    --tw-prose-pre-code: #f7f8f6;
     --tw-prose-bullets: var(--link);
     --tw-prose-counters: var(--quiet);
     --tw-prose-hr: var(--line);
@@ -224,9 +204,8 @@
 }
 
 .site .prose :is(h2, h3) {
-    font-stretch: 125%;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .site .prose pre {
@@ -244,14 +223,14 @@
 /* The article charts' neutral colours; their coloured parts stay as drawn. */
 .site svg.af {
     --bg: #fff;
-    --ink: #10204a;
-    --mut: #46546f;
-    --line: #bac4c4;
-    --soft: #eef1ed;
+    --ink: #16213a;
+    --mut: #56607a;
+    --line: #d2d7d8;
+    --soft: #f7f8f6;
 }
 
 .site svg.af .serif {
-    font-family: var(--font-archivo), Arial, sans-serif;
+    font-family: var(--font-text), Arial, sans-serif;
 }
 
 .site a:focus-visible,
@@ -260,7 +239,6 @@
     outline-offset: 3px;
 }
 
-/* A sticker toast drops in from under the HUD (only with motion allowed). */
 /* A comic panel slapped down onto the page. */
 @keyframes comic-panel-in {
     from {
@@ -269,6 +247,7 @@
     }
 }
 
+/* A sticker toast drops in from under the HUD (only with motion allowed). */
 @keyframes sticker-toast-in {
     from {
         transform: translateY(-1rem);
@@ -300,22 +279,9 @@
         animation: gallery-open 180ms ease-out;
     }
 
-    .site #site-menu a {
-        text-decoration: none;
-        background: linear-gradient(var(--link), var(--link)) left bottom 6px / 0 2px no-repeat;
-        transition:
-            color 160ms ease,
-            background-size 190ms ease;
-    }
-    .site #site-menu a:is([aria-current], :hover, :focus-visible) {
-        background-size: 100% 2px;
-    }
     .site main > article:not(:has(figure nav[aria-label='Photo navigation'])),
     .site main > div:has(h1) {
         animation: interior-in 190ms ease-out;
-    }
-    .site #site-menu a:hover {
-        color: var(--link);
     }
 }
 

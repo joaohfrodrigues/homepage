@@ -12,6 +12,7 @@ export function ArticleMeta({ publishedAt, readingTime }: ArticleMetaProps) {
       <span>
         <span className="font-pixel">{readingTime}</span> min read
       </span>
+      <span>Written with AI</span>
     </div>
   )
 }

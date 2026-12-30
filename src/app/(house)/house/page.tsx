@@ -36,9 +36,6 @@ export default function HomePage() {
             <Link href="/photography">Photography</Link>
           </li>
           <li>
-            <Link href="/about">About João</Link>
-          </li>
-          <li>
             <Link href="/writing">Writing</Link>
           </li>
         </ul>

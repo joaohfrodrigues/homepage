@@ -10,7 +10,7 @@ import { config, collection, fields, singleton } from '@keystatic/core'
 // them made the client and server disagree on storage kind in production.
 const useGitHubStorage = process.env.NODE_ENV !== 'development'
 
-/** One of the landing page's drawings (src/components/landing/pictures.tsx). */
+/** One of the project pages' drawings (src/components/landing/pictures.tsx). */
 const picture = <const Names extends readonly [string, ...string[]]>(names: Names, defaultValue: Names[number]) =>
   fields.select({
     label: 'Picture',
@@ -102,7 +102,7 @@ export default config({
   },
 
   singletons: {
-    // The landing page and /about: experience, projects, stack.
+    // The home page: experience, projects, stack.
     work: singleton({
       label: 'Work',
       path: 'content/work',
@@ -116,14 +116,6 @@ export default config({
         }),
         cvUrl: fields.text({ label: 'CV link', description: 'A path under public/ (e.g. /files/cv.pdf) or a full URL. Left empty, the CV stays off the site.' }),
         email: fields.text({ label: 'Email', description: 'Empty leaves contact to LinkedIn and GitHub' }),
-        strengths: fields.array(
-          fields.object({
-            title: fields.text({ label: 'Title' }),
-            text: fields.text({ label: 'Text', multiline: true }),
-            picture: picture(['lakehouse', 'schema', 'agents', 'teams'], 'lakehouse'),
-          }),
-          { label: 'Expertise', itemLabel: (props) => props.fields.title.value || 'Strength' }
-        ),
         experience: fields.array(
           fields.object({
             role: fields.text({ label: 'Role' }),

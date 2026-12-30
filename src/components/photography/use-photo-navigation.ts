@@ -1,9 +1,10 @@
-import { useEffect, useRef, type TouchEvent } from 'react'
+import { useLayoutEffect, useRef, type TouchEvent } from 'react'
 
 export function usePhotoNavigation(move: (direction: -1 | 1) => void) {
   const start = useRef<{ x: number; y: number } | null>(null)
 
-  useEffect(() => {
+  // Before the new photo is on screen, so a quick second press moves on from it and not from the last one.
+  useLayoutEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))

@@ -7,6 +7,7 @@ import { X } from 'lucide-react'
 import { FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, ROOMS, getRoom, cellAt, isRoomOpen, type RoomId, type UnlockId } from '@/game/layout'
 import { TOPICS } from '@/game/topics'
 import type { PanelId, VisitTarget } from '@/game/bridge'
+import { WORK_PATH } from '@/lib/site-links'
 import { openPage } from './house-navigation'
 import { useEscapeKey } from './panel-window'
 
@@ -118,7 +119,7 @@ export function DirectoryPanel({ currentRoom, night, unlocks, onTeleport, onVisi
     const t = TOPICS.find((candidate) => candidate.id === id)!
     return { key: t.id, title: t.title, room: t.room, item: t.item, target: t.id, href: t.href }
   }
-  const about: Entry = { key: 'about', title: 'About & work', room: 'hall', item: 'The post', target: 'letterbox', href: '/about' }
+  const about: Entry = { key: 'about', title: 'About & work', room: 'hall', item: 'The post', target: 'letterbox', href: WORK_PATH }
   const bica: Entry = { key: 'bica', title: 'Pull a bica', room: 'kitchen', item: 'Coffee machine', target: 'coffee', open: () => onPanel('bica') }
   const leaderboards: Entry = {
     key: 'leaderboards',

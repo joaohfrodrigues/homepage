@@ -33,38 +33,35 @@ describe('Work history', () => {
     ])
   })
 
-  test('draws one row per job, oldest first, with added roles sharing the last row', () => {
-    const { years, bars, rows } = timeline(EXPERIENCE, 2026)
-    expect(years).toEqual([2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026])
-    expect(rows).toBe(4)
-    expect(bars.map(({ label, added, row }) => [label, added, row])).toEqual([
-      ['Data Analyst', false, 0],
-      ['Data Engineer', false, 1],
-      ['Senior Data Engineer', false, 2],
-      ['Scrum Master', true, 3],
-      ['Product Owner', true, 3],
+  test('draws one bar per job, oldest first, then the added roles', () => {
+    expect(timeline(EXPERIENCE, 2026).map(({ label, added }) => [label, added])).toEqual([
+      ['Data Analyst', false],
+      ['Data Engineer', false],
+      ['Senior Data Engineer', false],
+      ['Scrum Master', true],
+      ['Product Owner', true],
     ])
   })
 
   test('places dates by month, ends "now" at the end of the year', () => {
-    const [bnp, engineer, senior] = timeline(EXPERIENCE, 2026).bars
+    const [bnp, engineer, senior] = timeline(EXPERIENCE, 2026)
     expect(bnp.start).toBeCloseTo(2019 + 10 / 12)
     expect(engineer.end).toBeCloseTo(2024 + 4 / 12)
     expect(senior.end).toBe(2027)
   })
 
   test('runs an end without a month up to the next job, or to the end of its year', () => {
-    expect(timeline(EXPERIENCE, 2026).bars[0].end).toBeCloseTo(2021 + 4 / 12)
-    expect(timeline([job('Analyst', 'BNP Paribas', '2019 – 2021')], 2026).bars[0].end).toBe(2022)
+    expect(timeline(EXPERIENCE, 2026)[0].end).toBeCloseTo(2021 + 4 / 12)
+    expect(timeline([job('Analyst', 'BNP Paribas', '2019 – 2021')], 2026)[0].end).toBe(2022)
   })
 
   test('reads a period typed with a plain hyphen', () => {
-    const [bar] = timeline([job('Analyst', 'BNP Paribas', 'May 2021 - now')], 2026).bars
+    const [bar] = timeline([job('Analyst', 'BNP Paribas', 'May 2021 - now')], 2026)
     expect(bar.start).toBeCloseTo(2021 + 4 / 12)
     expect(bar.end).toBe(2027)
   })
 
-  test('adds no row for an added role without a date', () => {
-    expect(timeline([job('Engineer', 'Critical TechWorks', '2021 – now', true, [added('Scrum Master', '')])], 2026).rows).toBe(1)
+  test('draws no bar for an added role without a date', () => {
+    expect(timeline([job('Engineer', 'Critical TechWorks', '2021 – now', true, [added('Scrum Master', '')])], 2026)).toHaveLength(1)
   })
 })

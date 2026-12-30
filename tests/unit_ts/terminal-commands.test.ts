@@ -62,7 +62,7 @@ describe('Getting around the site', () => {
   test('open takes a file or folder to its page, with or without the .md', () => {
     expect(run('open photography/italy-2025').effect).toEqual({ type: 'open', href: '/photography/italy-2025', download: false })
     expect(run('cd writing', 'open how-this-site-works').effect).toMatchObject({ href: '/writing/how-this-site-works' })
-    expect(run('open ~/work/work.html').effect).toMatchObject({ href: '/about' })
+    expect(run('open ~/work/work.html').effect).toMatchObject({ href: '/?know=work&by=time' })
   })
 
   test('says what went wrong, and rings the bell', () => {

@@ -33,20 +33,17 @@ export function PageSection({
   title,
   label = title,
   flush = false,
-  className,
   children,
 }: {
   title: string
   /** The section's accessible name, when it says more than the title. */
   label?: string
   flush?: boolean
-  /** For the house's window only. */
-  className?: string
   children: React.ReactNode
 }) {
   const reader = useReaderMode()
   return (
-    <section aria-label={label} className={reader ? undefined : cn('mt-10', className)}>
+    <section aria-label={label} className={reader ? undefined : 'mt-10'}>
       <Band>
         <h2 className={reader ? landing.sectionTitle : 'font-pixel mb-4 text-xl'}>{title}</h2>
         {reader && !flush ? <div className={styles.body}>{children}</div> : children}

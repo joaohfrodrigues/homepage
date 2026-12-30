@@ -1,4 +1,5 @@
 import type { RoomId } from './layout'
+import { WORK_PATH } from '@/lib/site-links'
 
 export type TopicId =
   | 'work'
@@ -12,8 +13,6 @@ export interface Topic {
   /** The furniture, as the HUD names it. */
   item: string
   title: string
-  /** What you see when you look at the item. */
-  look: string
   href: string
 }
 
@@ -23,15 +22,13 @@ export const TOPICS: Topic[] = [
     room: 'study',
     item: 'Workstation',
     title: 'Work',
-    look: 'A wide monitor with a terminal open on the Raspberry Pi blinking away at the end of the desk, and a mug gone cold beside it.',
-    href: '/about',
+    href: WORK_PATH,
   },
   {
     id: 'writing',
     room: 'study',
     item: 'Bookshelves',
     title: 'Writing & projects',
-    look: 'Shelves of notebooks and printouts: side projects and the ideas behind them.',
     href: '/writing',
   },
   {
@@ -39,7 +36,6 @@ export const TOPICS: Topic[] = [
     room: 'study',
     item: 'Camera on its tripod',
     title: 'Photography',
-    look: 'A camera on its tripod by the window, pointed at the rooftops.',
     href: '/photography',
   },
 ]

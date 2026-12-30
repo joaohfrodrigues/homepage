@@ -47,6 +47,7 @@ than adding to them, and put new detail in the doc that owns the topic.
 | Doc | Covers |
 | --- | --- |
 | [README.md](./README.md) | Overview, quick start, testing, deploying, project structure, tech stack, docs index |
+| [docs/living-page.md](./docs/living-page.md) | The home page: its views, colours and rules |
 | [docs/house.md](./docs/house.md) | The house's rooms, systems, URL previews and asset scripts |
 | [docs/drawing-the-house.md](./docs/drawing-the-house.md) | Grid sprites, the palette and art tools |
 | [docs/scoreboards.md](./docs/scoreboards.md) | Scoreboard API |

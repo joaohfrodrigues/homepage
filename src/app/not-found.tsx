@@ -4,13 +4,15 @@ import landing from '@/components/landing/landing.module.css'
 import styles from '@/components/house/reader.module.css'
 import { SiteHeader } from '@/components/site-header'
 import { cn } from '@/lib/utils'
+import { getWork } from '@/lib/work'
 
 export const metadata: Metadata = { title: 'Page not found' }
 
-export default function NotFound() {
+export default async function NotFound() {
+  const work = await getWork()
   return (
     <div className="site min-h-dvh">
-      <SiteHeader />
+      <SiteHeader headline={work?.headline} cvUrl={work?.cvUrl} />
       <main className={landing.page}>
         <div className={landing.band}>
           <div className={cn(landing.inner, styles.header)}>

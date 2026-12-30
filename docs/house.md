@@ -1,15 +1,15 @@
 # The house
 
-The house, at `/house`, is a small Lisbon flat drawn tile by tile in Phaser. The landing page at `/`
+The house, at `/house`, is a small Lisbon flat drawn tile by tile in Phaser. The home page at `/`
 leads to it. Pages, panels and dialogue are React, drawn over the scene. Every room's page also has
 a plain HTML version for screen readers, crawlers and visitors without JavaScript.
 
 ## Reader mode
 
-Writing (`/writing/**`), photography (`/photography/**`) and About (`/about`) have one source each
-but two looks. Reached from outside the house (the landing page, a shared link, a search result),
+Writing (`/writing/**`) and photography (`/photography/**`) have one source each but two looks.
+Reached from outside the house (the home page, a shared link, a search result),
 they show as plain pages under the site header, and the game doesn't load. The `.site` class in
-`globals.css` swaps the pixel font, buttons and accent for the plain look, on the landing page's
+`globals.css` swaps the pixel font, buttons and accent for the plain look, on the project pages'
 grid. Opened from inside the house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks
 the look, and `isReaderPath` lists the pages. Once a visitor enters the house, every page opens over
 it for the rest of the visit.
@@ -36,11 +36,11 @@ A first visit opens a welcome card. It's skipped on deep links and remembered on
 
 | Room | What's there |
 | --- | --- |
-| Entrance hall | The guestbook, the post (leads to About) |
+| Entrance hall | The guestbook, the post (leads to João's work) |
 | Living room | João, Zeno the cat, and a record player with a synthesised lo-fi loop |
 | Kitchen | Bica machine, and beer in the fridge |
 | Corridor | Trophy poster: leaderboards and the Hall of Fame |
-| Study | Workstation terminal (leads to About & work), camera (photography), bookshelves (writing) |
+| Study | Workstation terminal (leads to João's work), camera (photography), bookshelves (writing) |
 | Bedroom | Wardrobe (outfits), bed (nap), balcony |
 | Bathroom | Locked until its mission is done; the cabinet holds paracetamol |
 
@@ -52,7 +52,8 @@ article they come from. `help` doesn't list everything; finding three secret com
 sticker.
 
 João and Zeno, his cat, are characters here (`host` and `cat` in the code). Keep other personal
-details out of the house: it links to the About page for the rest. João gives a welcome on the first
+details out of the house: it links to his work on the home page (`WORK_PATH`) for the rest. João
+gives a welcome on the first
 chat, then one tip per chat about something the visitor hasn't found yet (`hostTips` in `dialogues.ts`).
 
 ## Progress

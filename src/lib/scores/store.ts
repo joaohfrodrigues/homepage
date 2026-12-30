@@ -7,7 +7,7 @@ export interface StoredEntry extends ScoreEntry {
   hidden?: boolean
 }
 
-export interface RateLimit {
+interface RateLimit {
   ok: boolean
   /** Seconds until the next submission would be let through. */
   retryAfter: number
@@ -31,7 +31,7 @@ export interface ScoreStore {
 
 /** Submissions allowed per IP in each window. */
 export const SUBMIT_LIMIT = 5
-export const SUBMIT_WINDOW_SECONDS = 60
+const SUBMIT_WINDOW_SECONDS = 60
 
 /**
  * Where an entry sits in its board's sorted set: its score, or its time for a
@@ -157,7 +157,7 @@ export function getScoreStore(): ScoreStore | null {
 }
 
 /** The site's Upstash Redis, from either naming of its env vars, or null when there isn't one. */
-export function redisFromEnv(): Redis | null {
+function redisFromEnv(): Redis | null {
   const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL
   const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN
   return url && token ? new Redis({ url, token }) : null

@@ -50,7 +50,7 @@ export async function getPublishedArticles(): Promise<ArticleSummary[]> {
     }))
 }
 
-export async function getStandaloneArticles(): Promise<ArticleSummary[]> {
+async function getStandaloneArticles(): Promise<ArticleSummary[]> {
   const articles = await getPublishedArticles()
   return articles.filter((a) => !a.project)
 }

@@ -16,22 +16,12 @@ export interface Employer {
 }
 
 /** One bar: `start` and `end` in years, so May 2021 is 2021.33. */
-export interface TimelineBar {
+interface TimelineBar {
   label: string
   start: number
   end: number
-  /** An added role, drawn in the last row: it can outlast the job it came with. */
+  /** An added role, which can outlast the job it came with. */
   added: boolean
-  /** A job at a previous company. */
-  earlier: boolean
-  current: boolean
-  row: number
-}
-
-export interface Timeline {
-  years: number[]
-  bars: TimelineBar[]
-  rows: number
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -68,13 +58,11 @@ function toYears(date: string): number | null {
 
 const hasMonth = (date: string) => MONTHS.some((name) => date.startsWith(name))
 
-/** The jobs as bars, oldest first, one row each, with every added role sharing the last row. */
-export function timeline(experience: Work['experience'], thisYear: number): Timeline {
+/** The jobs as bars, oldest first, then the added roles. */
+export function timeline(experience: Work['experience'], thisYear: number): TimelineBar[] {
   const endOfTime = thisYear + 1
   const oldestFirst = [...experience].reverse()
-  const employer = experience[0]?.company
   const bars: TimelineBar[] = []
-  let row = 0
   oldestFirst.forEach((job, i) => {
     const start = toYears(periodStart(job.period))
     if (start === null) return
@@ -85,7 +73,7 @@ export function timeline(experience: Work['experience'], thisYear: number): Time
       const next = oldestFirst[i + 1] && toYears(periodStart(oldestFirst[i + 1].period))
       end = next && Math.floor(next) === end ? next : end + 1
     }
-    bars.push({ label: job.role, start, end, added: false, earlier: job.company !== employer, current: job.current, row: row++ })
+    bars.push({ label: job.role, start, end, added: false })
   })
   const addedBars = oldestFirst
     .flatMap((job) => job.addedRoles)
@@ -93,10 +81,38 @@ export function timeline(experience: Work['experience'], thisYear: number): Time
       const start = toYears(periodStart(period))
       if (start === null) return []
       const end = toYears(periodEnd(period)) ?? endOfTime
-      return [{ label: role, start, end, added: true, earlier: false, current: false, row }]
+      return [{ label: role, start, end, added: true }]
     })
-  if (addedBars.length > 0) row++
-  bars.push(...addedBars)
-  const firstYear = Math.floor(Math.min(thisYear, ...bars.map(({ start }) => start)))
-  return { years: Array.from({ length: endOfTime - firstYear }, (_, i) => firstYear + i), bars, rows: row }
+  return [...bars, ...addedBars]
+}
+
+export interface SkillSpan {
+  name: string
+  start: number
+  end: number
+  /** The roles it was a main skill in, as indexes. */
+  roles: number[]
+}
+
+/**
+ * Each role's tags as spans of time, by start date. A tag also counts for the
+ * roles next to it whose outcome names it, so AWS runs through both.
+ */
+export function skillSpans(
+  roles: { start: number; end: number; tags: readonly string[]; outcome: string; added: boolean }[],
+): SkillSpan[] {
+  const names = [...new Set(roles.flatMap(({ tags }) => tags))]
+  return names
+    .map((name) => {
+      const used = roles.flatMap(({ tags, outcome, added }, i) =>
+        !added && (tags.includes(name) || outcome.split(/[^\w-]+/).includes(name)) ? [i] : [],
+      )
+      return {
+        name,
+        roles: used,
+        start: Math.min(...used.map((i) => roles[i].start)),
+        end: Math.max(...used.map((i) => roles[i].end)),
+      }
+    })
+    .sort((a, b) => a.start - b.start)
 }

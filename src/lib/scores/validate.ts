@@ -1,7 +1,7 @@
 import { getBoard, type Board, type ScoreMeta } from './boards'
 import { isProfane } from './profanity'
 
-export const NAME_MIN = 2
+const NAME_MIN = 2
 export const NAME_MAX = 16
 
 /**

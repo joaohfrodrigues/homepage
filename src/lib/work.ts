@@ -11,7 +11,6 @@ export interface Work {
   availability: string
   cvUrl: string
   email: string
-  strengths: { title: string; text: string; picture: PictureName }[]
   experience: {
     role: string
     company: string
@@ -46,7 +45,7 @@ function hasFile(url: string): boolean {
   return fs.existsSync(path.join(process.cwd(), 'public', url))
 }
 
-/** João's work (the landing page, /about and /llms.txt), edited as the Keystatic `work` singleton (content/work.yaml). */
+/** João's work (the home page and /llms.txt), edited as the Keystatic `work` singleton (content/work.yaml). */
 export async function getWork(): Promise<Work | null> {
   const work = await reader.singletons.work.read()
   if (!work) return null
@@ -65,7 +64,6 @@ export async function getWork(): Promise<Work | null> {
           .filter(Boolean),
       }))
       .filter(({ items }) => items.length > 0),
-    strengths: work.strengths.filter((strength) => strength.title),
     projects: work.projects.filter((project) => project.title),
     education: work.education.filter((school) => school.degree),
     certifications: work.certifications.filter(Boolean),

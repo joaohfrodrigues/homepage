@@ -8,7 +8,7 @@
  * `bun run sprites:palette` reports what still draws off it, and writes the
  * palette out for LibreSprite / Pixelorama.
  */
-export const RAMPS = {
+const RAMPS = {
   ink: ['#1f1d24', '#2a2233', '#3a3340', '#4a4458'],
   plum: ['#3b3150', '#574b6e', '#5f5766', '#8a8090'],
   steel: ['#2b2a33', '#3a3a44', '#5a6672', '#8a9099', '#b8bcc4'],
@@ -31,7 +31,7 @@ export const RAMPS = {
   sky: ['#5f8fa8', '#7fb0c9', '#9ccbe0', '#cbe7f2'],
 } as const satisfies Record<string, readonly string[]>
 
-export type RampName = keyof typeof RAMPS
+type RampName = keyof typeof RAMPS
 /** A palette colour by ramp and step, darkest first: `'walnut.2'`. */
 export type Swatch = `${RampName}.${number}`
 

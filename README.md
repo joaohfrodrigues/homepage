@@ -1,7 +1,7 @@
 # joaohfrodrigues.com
 
 João Rodrigues' site: work, projects, writing and photography. The home page (`/`) covers it
-all on one page; its last project, *The House*, is a pixel-art Lisbon flat (`/house`) you walk around,
+all in one moving picture; one of the projects, *The House*, is a pixel-art Lisbon flat (`/house`) you walk around,
 a small game of its own.
 
 ## How it fits together
@@ -9,21 +9,19 @@ a small game of its own.
 - **Site** (`src/`) — Next.js 16 (App Router, TypeScript, Tailwind) on Vercel. Content lives in
     `content/` as Markdown/YAML, edited through Keystatic CMS at `/keystatic`.
 - **The house** (`src/game/`, `src/components/house/`) — a Phaser scene with React panels on top.
-    Every page under `src/app/(house)/` opens inside it, except that writing, photography and
-    About read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
-- **Landing page** (`src/app/page.tsx`, parts in `src/components/landing/`) — the front door, built
-    from the Work content; it never boots the game. `/llms.txt` serves the same content
-    as plain text for AI agents. Its drawings are SVGs in `public/images/landing/`,
-    put together piece by piece on scroll (`motion.tsx`), one step for each top-level shape.
+    Every page under `src/app/(house)/` opens inside it, except that writing and
+    photography read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
+- **Home page** (`src/app/page.tsx`, parts in `src/components/living/`) — João as a living body of his own
+    data, with the same content as a plain list under it and as plain text at `/llms.txt`.
+    See [docs/living-page.md](./docs/living-page.md).
 - **Project pages** (`/projects/<slug>`, `src/app/projects/[slug]/page.tsx`) — title, blurb and tags come
-    from `content/work.yaml`; the three steps are in `details` in the page. A new project needs both,
+    from `content/work.yaml`; the three steps are in `details` in the page and the drawings in
+    `public/images/landing/`. A new project needs both,
     plus its slug in `src/app/sitemap.ts`.
-- **About page** (`/about`) — João's work in one page (`/work` redirects there), from the Keystatic
-    `work` singleton (`content/work.yaml`). Roles in a row at one company show as one stay, dated from joining.
-    The landing page draws its timeline from the periods, so write them as `May 2021 – now`.
-    The CV and email are off while `cvUrl` and `email` are empty. Keep `email` empty, so scrapers don't
-    collect the address. The CV only shows if its file exists under `public/`; its source is
-    `docs/joao-rodrigues-cv.tex`, so rebuild the PDF after editing it.
+- **Work content** (`content/work.yaml`, the Keystatic `work` singleton) — feeds the home page, the project
+    pages and `/llms.txt`. The charts are drawn from the periods, so write them as `May 2021 – now`.
+    Keep `email` empty, so scrapers don't collect the address. The CV only shows if its file exists
+    under `public/`; its source is `docs/joao-rodrigues-cv.tex`, so rebuild the PDF after editing it.
 - **Data pipeline** (`backend/`) — a Python job that runs daily in GitHub Actions and commits
     Unsplash photos into `data/photos.db`. The site never calls that API at request time. See [backend/README.md](./backend/README.md).
 - **Scoreboards** (`src/lib/scores/`) — the only thing visitors write to: opt-in names and scores
@@ -93,7 +91,7 @@ After moving hosts, update the Keystatic GitHub OAuth app's callback URL to the 
 backend/            Python pipeline, SQLite schema and API client
 content/            Keystatic content: articles, projects, work.yaml
 data/photos.db      photo database written by the Unsplash pipeline
-docs/               house, sprite and scoreboard guides
+docs/               home page, house, sprite and scoreboard guides
 public/house/       character and furniture atlases, sounds, world-map outlines
 scripts/            house asset generators; scripts/sprites/ holds the sprite tools
 src/app/            pages: (house)/ inside the house, api/, keystatic/
@@ -114,6 +112,7 @@ the furniture is drawn in code.
 
 ## Documentation
 
+- [docs/living-page.md](./docs/living-page.md) — the home page: its views, colours and rules
 - [docs/house.md](./docs/house.md) — what's in the house and where its code lives
 - [docs/drawing-the-house.md](./docs/drawing-the-house.md) — grid sprites, palette and art tools
 - [docs/scoreboards.md](./docs/scoreboards.md) — scoreboard API

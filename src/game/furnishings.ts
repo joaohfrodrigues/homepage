@@ -268,8 +268,7 @@ export function furnishHouse(season: Season | null = null): Furnishings {
   // the map and the desk.
   prop('wallmap', 16, 9)
   // The workstation: its terminal is logged into the Pi at the end of the desk
-  // and links the About page, where the work lives. The
-  // home server series itself lives on the bookshelves.
+  // and links João's work. The home server series itself lives on the bookshelves.
   interactables.push({
     id: 'work',
     label: getTopic('work').item,

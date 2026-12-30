@@ -42,7 +42,7 @@ export default async function WritingPage() {
             </p>
           </InHouse>
           <OnSite>
-            <p>{description}</p>
+            <p>{description} Written with AI.</p>
           </OnSite>
         </>
       }
