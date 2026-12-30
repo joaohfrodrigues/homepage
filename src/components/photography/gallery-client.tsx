@@ -18,6 +18,7 @@ export function GalleryClient({ initialPhotos, initialHasMore, collectionId }: P
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortOrder>('popular')
+  const [origin, setOrigin] = useState<DOMRect>()
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [isPending, startTransition] = useTransition()
   const sentinelRef = useRef<HTMLDivElement>(null)
@@ -66,29 +67,32 @@ export function GalleryClient({ initialPhotos, initialHasMore, collectionId }: P
     startTransition(async () => { await fetchPhotos({ q: query, s: value, p: 1, append: false }) })
   }
 
-  // Infinite scroll via IntersectionObserver.
-  // Does NOT depend on `page`/`hasMore` — page is tracked via pageRef to avoid the observer
-  // re-registering (and immediately re-firing) after every successful page load. The sentinel
-  // element is conditionally rendered when hasMore is true, so its DOM removal naturally
-  // deactivates the observer when no more pages exist.
+  const loadMore = useCallback(() => {
+    if (!hasMore || isLoadingMore.current) return
+    isLoadingMore.current = true
+    fetchPhotos({ q: query, s: sort, p: pageRef.current + 1, append: true }).finally(() => {
+      isLoadingMore.current = false
+    })
+  }, [query, sort, fetchPhotos, hasMore])
+
+  // The grid cannot scroll to its sentinel while the lightbox is open.
+  useEffect(() => {
+    if (lightboxIndex !== null && lightboxIndex >= photos.length - 3) loadMore()
+  }, [lightboxIndex, photos.length, loadMore])
+
   useEffect(() => {
     const el = sentinelRef.current
     if (!el) return
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !isLoadingMore.current) {
-          isLoadingMore.current = true
-          fetchPhotos({ q: query, s: sort, p: pageRef.current + 1, append: true }).finally(() => {
-            isLoadingMore.current = false
-          })
-        }
+        if (entries[0].isIntersecting) loadMore()
       },
       { rootMargin: '400px' },
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [query, sort, fetchPhotos])
+  }, [loadMore])
 
   return (
     <>
@@ -128,7 +132,7 @@ export function GalleryClient({ initialPhotos, initialHasMore, collectionId }: P
 
       {/* Grid */}
       <div className={`transition-opacity duration-200 ${isPending ? 'opacity-50 pointer-events-none' : ''}`}>
-        <PhotoGrid photos={photos} onPhotoClick={setLightboxIndex} />
+        <PhotoGrid photos={photos} onPhotoClick={(index, rect) => { setOrigin(rect); setLightboxIndex(index) }} />
       </div>
 
       {/* Infinite scroll sentinel — rendered only while more pages exist */}
@@ -137,6 +141,7 @@ export function GalleryClient({ initialPhotos, initialHasMore, collectionId }: P
       {/* Lightbox */}
       {lightboxIndex !== null && (
         <Lightbox
+          origin={origin}
           photos={photos}
           index={lightboxIndex}
           onClose={closeLightbox}

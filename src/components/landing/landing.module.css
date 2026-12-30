@@ -3,7 +3,7 @@
 .page {
     font-size: 1.125rem;
     line-height: 1.5;
-    overflow: hidden;
+    overflow: clip;
 }
 
 .page p,
@@ -14,7 +14,7 @@
 .band {
     border-bottom: 1px solid var(--line);
     padding: 0 40px;
-    scroll-margin-top: 1rem;
+    scroll-margin-top: 72px;
 }
 
 .inner {
@@ -65,6 +65,7 @@
 }
 
 .button {
+    gap: 0.35em;
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -90,7 +91,7 @@
 /* Name */
 
 .hero {
-    padding: 44px 0 52px;
+    padding: 32px 0 40px;
     background:
         linear-gradient(var(--line), var(--line)) 25% 0 / 1px 100% no-repeat,
         linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
@@ -98,7 +99,8 @@
 
 .page .name {
     font-size: min(14.2vw, 12.75rem);
-    font-weight: 700;
+    font-weight: 660;
+    text-rendering: geometricPrecision;
     letter-spacing: -0.035em;
     line-height: 0.92;
     padding-left: 24px;
@@ -113,124 +115,68 @@
     left: 50%;
     top: 0;
     width: 50%;
-    padding: 56px 32px 0;
+    font-weight: 650;
+    text-rendering: geometricPrecision;
+    padding: 44px 32px 0;
 }
 
-/* Sorter */
-
+/* Introduction */
 .intro {
     display: grid;
-    grid-template-columns: 3fr 1fr;
+    grid-template-columns: 2fr 1fr;
 }
 
 .introText {
-    justify-content: space-between;
-    gap: 28px;
+    justify-content: center;
+    gap: 22px;
 }
 
-.sorter {
-    position: relative;
-    background: var(--link);
-    padding: 36px 36px 88px;
+.introText p {
+    max-width: 62ch;
+}
+.location::before {
+    content: ' · ';
 }
 
-.tiles {
-    position: relative;
-    aspect-ratio: 14 / 6;
-}
-
-.tiles span {
-    position: absolute;
-    padding: 0.7%;
-    transform: var(--mixed);
-    transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) calc(var(--x) * 35ms);
-}
-
-/* Shapes pop in as the page opens, and the mixed ones drift until they're sorted. */
-.tiles svg {
-    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms)
-        backwards;
-}
-
-.tiles .drifting {
-    animation:
-        pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--x) * 45ms + var(--y) * 25ms) backwards,
-        drift calc(2.6s + var(--y) * 0.35s) ease-in-out calc(var(--x) * -0.7s) infinite alternate;
-}
-
-.sortToggle:checked ~ .tiles .drifting {
-    animation: none;
-}
-
-@keyframes pop {
-    from {
-        scale: 0;
-    }
-}
-
-@keyframes drift {
-    from {
-        translate: -8% 14%;
-    }
-
-    to {
-        translate: 8% -14%;
-    }
-}
-
-.sortToggle {
-    position: absolute;
-    left: 36px;
-    bottom: 24px;
-    width: 46px;
-    height: 46px;
-    opacity: 0;
-}
-
-.sorter label {
-    position: absolute;
-    left: 36px;
-    bottom: 24px;
-    display: inline-flex;
+.graphic {
+    display: grid;
     align-items: center;
-    min-height: 46px;
-    padding: 0 20px;
-    background: #fff;
-    font-weight: 600;
-    cursor: pointer;
+    border-left: 1px solid var(--line);
+    padding: 6%;
 }
 
-.sortToggle:checked ~ .tiles span {
-    transform: none;
+.graphic svg {
+    width: 100%;
+}
+.nodes > * {
+    transform-box: fill-box;
+    transform-origin: center;
 }
 
-.whenSorted,
-.sortToggle:checked ~ label .whenMixed {
-    display: none;
-}
-
-.sortToggle:checked ~ label .whenSorted {
-    display: inline;
-}
-
-.sortToggle:focus-visible ~ label {
-    outline: 3px solid #ffc72e;
-    outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tiles span {
-        transition: none;
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .nodes > * {
+        transition: transform 390ms cubic-bezier(0.2, 0.8, 0.25, 1);
     }
-
-    .tiles svg,
-    .tiles .drifting {
-        animation: none;
+    .graphic:hover .nodes > :nth-child(1) {
+        transform: translateX(-16px);
     }
-
-    .scrollBar,
-    .toTop {
-        transition: none;
+    .graphic:hover .nodes > :nth-child(2) {
+        transform: translateX(14px);
+    }
+    .graphic:hover .nodes > :nth-child(3) {
+        transform: translateX(22px);
+    }
+    .graphic:hover .nodes > :nth-child(4) {
+        transform: scale(1.13);
+    }
+    .graphic:hover .nodes > :nth-child(6) {
+        transform: translateX(16px);
+    }
+    .graphic:hover .nodes > :nth-child(7) {
+        transform: translateX(-21px);
+    }
+    .graphic:hover .nodes > :nth-child(8) {
+        transform: translateX(28px);
     }
 }
 
@@ -253,7 +199,7 @@
 .picture {
     display: block;
     width: 100%;
-    max-width: 320px;
+    max-width: 180px;
     margin: 0 auto;
     padding: 8px 0 16px;
 }
@@ -329,9 +275,11 @@
     --columns: 3;
 }
 
-/* The list reads newest first; beside the timeline it runs left to right in time. */
-.job {
-    order: var(--order);
+/* Match the timeline left to right. The stacked list keeps the latest role first. */
+@media (width > 900px) {
+    .job {
+        order: var(--timeline-order);
+    }
 }
 
 .addedRoles {
@@ -344,18 +292,18 @@
     font-weight: 700;
 }
 
-.facts {
-    background: #fff;
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
-.facts > * {
-    padding: 22px 32px 26px;
-}
-
-.facts dd {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.4;
+.tags li {
+    padding: 4px 9px;
+    background: var(--wash);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    font-weight: 550;
 }
 
 .more {
@@ -391,7 +339,7 @@
     line-height: 1;
 }
 
-.columns.otherProjects {
+.otherProjects {
     --columns: 2;
 }
 
@@ -487,15 +435,13 @@
     height: 56px;
 }
 
-/* Phones: a bar of links once the header is out of sight, and a button back to the top */
+/* Phone shortcut back to the top */
 
-.scrollBar,
 .toTop {
     display: none;
 }
 
 @media (max-width: 1100px) {
-    .intro,
     .lead {
         grid-template-columns: 1fr;
     }
@@ -515,7 +461,8 @@
     }
 
     .job {
-        order: 0;
+        border-left: 4px solid var(--link);
+        margin-left: 0;
     }
 
     .jobs > * + * {
@@ -538,11 +485,11 @@
         padding: 0 14px;
     }
 
-    .columns:not(.facts) {
+    .columns {
         --columns: 1;
     }
 
-    .columns:not(.facts) > * + * {
+    .columns > * + * {
         border-top: 1px solid var(--line);
     }
 
@@ -551,7 +498,6 @@
         padding: 24px 18px 32px;
     }
 
-    .facts > *,
     .more {
         padding: 18px;
     }
@@ -560,6 +506,39 @@
         padding: 44px 18px 26px;
     }
 
+    .intro {
+        position: static;
+        grid-template-columns: 1fr;
+    }
+
+    /* Use the open space next to the first name instead of adding another row. */
+    .graphic {
+        position: absolute;
+        top: 28px;
+        right: 7vw;
+        width: 30vw;
+        height: 13.25vw;
+        padding: 0;
+        border: 0;
+    }
+
+    .location {
+        display: block;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    .location::before {
+        content: none;
+    }
+    .intro .introText {
+        gap: 16px;
+    }
+    .introText .buttons {
+        gap: 6px;
+    }
+    .introText .button {
+        padding: 0 clamp(5px, 2.4vw, 12px);
+    }
     .hero {
         padding: 28px 0 32px;
         background: none;
@@ -572,59 +551,6 @@
 
     .hero .claim {
         padding: 28px 18px 0;
-    }
-
-    .sorter {
-        padding: 20px 18px 84px;
-    }
-
-    .sorter label,
-    .sortToggle {
-        left: 18px;
-        bottom: 20px;
-    }
-
-    .tiles span {
-        padding: 0.4%;
-    }
-
-    .picture {
-        max-width: 260px;
-    }
-
-    /* Clear of the bar when a link jumps here. */
-    .band {
-        scroll-margin-top: 48px;
-    }
-
-    .scrollBar {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 10;
-        display: flex;
-        justify-content: space-between;
-        padding: env(safe-area-inset-top) 20px 0;
-        background: var(--paper);
-        border-bottom: 1px solid var(--line);
-        transform: translateY(-100%);
-        visibility: hidden;
-        transition:
-            transform 0.25s ease-out,
-            visibility 0.25s;
-    }
-
-    .scrollBar a {
-        display: flex;
-        align-items: center;
-        min-height: 48px;
-        border-block: 3px solid transparent;
-        font-size: 1rem;
-        font-weight: 600;
-    }
-
-    .scrollBar a[aria-current] {
-        border-bottom-color: var(--link);
-        color: var(--link);
     }
 
     .toTop {
@@ -682,5 +608,177 @@
 
     .contact {
         padding: 44px 18px;
+    }
+}
+
+.sideProject,
+.flow {
+    display: grid;
+}
+
+.sideProject {
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+    border-top: 1px solid var(--line);
+}
+
+.project .shot:has(svg) {
+    align-content: center;
+}
+.project .posterShot {
+    background: var(--ink);
+}
+.project .shot {
+    aspect-ratio: 3 / 2;
+    padding: 6% 10%;
+}
+.shot:focus-visible {
+    outline-offset: -5px;
+    outline: 4px solid #ffca33;
+}
+.flow {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+}
+.flow li {
+    position: relative;
+}
+.flow button {
+    width: 100%;
+    height: 100%;
+    padding: 16px 4px;
+    background: var(--ink);
+    color: white;
+    cursor: pointer;
+}
+.flow button:hover,
+.flow button[aria-pressed='true'] {
+    background: var(--link);
+}
+.flow button[aria-pressed='true'] {
+    box-shadow: inset 0 -4px #ffc72e;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .flow button {
+        transition: background-color 160ms ease;
+    }
+    .flow li:has(button[aria-pressed='true']) > svg {
+        animation: signal 360ms ease-out;
+    }
+}
+@keyframes signal {
+    from {
+        scale: 0.65;
+        opacity: 0.35;
+    }
+    65% {
+        scale: 1.16;
+        color: var(--link);
+    }
+}
+.flow li > svg {
+    position: absolute;
+    left: -25px;
+    top: calc(50% - 10px);
+    color: var(--ink);
+}
+.sectionTitle {
+    scroll-margin-top: 72px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .button {
+        transition:
+            color 0.16s,
+            background-color 0.16s;
+    }
+    .shot > span {
+        transition: transform 0.24s ease-out;
+    }
+    .shot:hover > span {
+        transform: scale(1.025);
+    }
+}
+
+@media (max-width: 1100px) {
+    .introText {
+        gap: 16px;
+    }
+    .introText .buttons {
+        gap: 8px;
+    }
+    .introText .button {
+        padding: 0 10px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 370px) {
+    .introText .button {
+        padding: 0 6px;
+        font-size: 0.9rem;
+    }
+    .introText .buttons {
+        gap: 5px;
+    }
+}
+
+@media (max-width: 720px) {
+    .sideProject {
+        grid-template-columns: 1fr;
+    }
+    .sideProject .shot {
+        aspect-ratio: 2.4;
+    }
+    .columns .cell:has(.picture) {
+        display: grid;
+        grid-template-columns: 20% 1fr;
+        gap: 6px 16px;
+        padding-block: 18px;
+    }
+    .picture {
+        grid-row: span 2;
+        align-self: center;
+        padding: 0;
+    }
+    .flow {
+        grid-template-columns: 1fr;
+    }
+    .flow li > svg {
+        top: -25px;
+        left: calc(50% - 10px);
+        transform: rotate(90deg);
+    }
+}
+
+.photography a:focus-visible img {
+    outline: 4px solid var(--link);
+    outline-offset: -4px;
+}
+@media (max-width: 720px) {
+    .photography {
+        display: flex;
+        flex-direction: column;
+    }
+    .photographyText {
+        order: -1;
+    }
+    .contact {
+        padding-bottom: 24px;
+    }
+    .cell {
+        gap: 8px;
+    }
+    .job {
+        padding-block: 18px;
+    }
+    .addedRoles {
+        gap: 12px;
+    }
+    .project {
+        padding-block: 20px;
+    }
+    .page .sectionTitle {
+        padding-block: 28px 20px;
     }
 }

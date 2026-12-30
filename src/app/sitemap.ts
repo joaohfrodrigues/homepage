@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...['acultura-te', 'homelab', 'house'].map(slug => ({ url: SITE_URL + '/projects/' + slug, priority: 0.8 })),
     ...collectionRoutes,
     ...standaloneArticleRoutes,
     ...projectRoutes,

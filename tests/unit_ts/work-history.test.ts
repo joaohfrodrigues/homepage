@@ -15,6 +15,7 @@ const job = (
   period,
   current,
   outcome: '',
+  tags: [],
   addedRoles,
 })
 

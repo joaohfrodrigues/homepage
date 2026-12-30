@@ -1,8 +1,13 @@
+import landing from '@/components/landing/landing.module.css'
+import { Picture } from '@/components/landing/pictures'
+import Image from 'next/image'
+import portrait from '@/assets/portrait.jpg'
+import styles from '@/components/house/reader.module.css'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowRight, FileText, Mail } from 'lucide-react'
+import { ArrowDown, FileText, Mail } from 'lucide-react'
 import { PersonJsonLd } from '@/components/person-jsonld'
+import { Interests } from '@/components/house/interests'
 import { HouseOverlay } from '@/components/house/house-overlay'
 import { PageSection } from '@/components/house/look'
 import { cn } from '@/lib/utils'
@@ -11,7 +16,7 @@ import { employers } from '@/lib/work-history'
 import { buildOpenGraphMetadata, GITHUB_URL, LINKEDIN_URL } from '@/lib/site-config'
 
 const description =
-  'João Rodrigues, senior data engineer in Lisbon: experience, side projects, stack and education.'
+  'João Rodrigues, senior data engineer in Lisbon: street photography, films, drums, a Raspberry Pi home server and a career in data engineering.'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -55,26 +60,40 @@ export default async function AboutPage() {
 
   return (
     <HouseOverlay
-      eyebrow="Work"
+      eyebrow="About"
       title="About João"
       intro={
         <>
+          <Image
+            src={portrait}
+            alt="João Rodrigues holding a camera"
+            className={styles.portrait}
+            sizes="(min-width: 960px) 320px, (min-width: 640px) 180px, 96px"
+            loading="eager"
+            placeholder="blur"
+          />
           <p className="font-pixel text-(--link) site:font-semibold site:tracking-normal">{work.headline}</p>
           {work.availability && (
             <p className="mt-3 inline-block border-2 border-[#2d6b4f] bg-[#e3efe6] px-3 py-1 text-sm text-[#1f4d38]">
               {work.availability}
             </p>
           )}
-          <p className="mt-4 max-w-prose leading-relaxed">{work.summary}</p>
-
-          <nav aria-label="Contact" className="mt-5 flex flex-wrap gap-3">
+          <p className="mt-4 max-w-prose leading-relaxed">
+            Lisbon is home. When I’m away, the camera usually comes along. Back home, the photos
+            end up on a Raspberry Pi that was originally supposed to do just one thing.
+          </p>
+          <p className="mt-3 max-w-prose leading-relaxed">
+            That’s how a lot of my side projects start. Even this site grew into a little
+            pixel-art flat you can walk around.
+          </p>
+          <nav aria-label="Contact" className="clear-both mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap max-sm:[&>a]:justify-center max-sm:[&>a:first-child]:col-span-2">
+            <a href="#career" className={LINK}>Experience &amp; skills <ArrowDown size={16} aria-hidden /></a>
             <a href={LINKEDIN_URL} className={`${LINK} bg-(--link) site:hover:bg-(--ink)`} target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
             <a href={GITHUB_URL} className={LINK} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
-            {/* Both are off by default (content/work.yaml), to keep them from scrapers. */}
             {work.cvUrl && (
               <a href={work.cvUrl} className={LINK} target="_blank" rel="noopener">
                 <FileText size={14} />
@@ -93,6 +112,9 @@ export default async function AboutPage() {
     >
       <PersonJsonLd work={work} />
 
+      <Interests />
+
+      <div id="career" className="scroll-mt-16" tabIndex={-1} />
       {work.experience.length > 0 && (
         <PageSection title="Experience" flush>
           <ol className="space-y-6 site:space-y-0">
@@ -138,31 +160,21 @@ export default async function AboutPage() {
         </PageSection>
       )}
 
-      {work.projects.length > 0 && (
-        <PageSection title="Side projects" flush>
-          <ul className="grid gap-4 sm:grid-cols-3 site:gap-0 site:border-t site:border-(--line) site:sm:grid-cols-1 site:lg:grid-cols-3">
-            {work.projects.map((project) => (
-              <li key={project.title} className="site:border-(--line) site:not-first:border-t site:lg:not-first:border-t-0 site:lg:not-first:border-l">
-                <Link
-                  href={project.href}
-                  className="group flex h-full flex-col border-2 border-[#2a2233] p-4 hover:bg-(--wash) site:border-0 site:px-4.5 site:py-7 site:sm:px-8"
-                >
-                  <span className="font-pixel text-base group-hover:underline underline-offset-4 site:text-xl">{project.title}</span>
-                  <span className="mt-2 flex-1 text-sm leading-relaxed text-[#4a4038] site:text-lg site:leading-normal site:text-(--ink)">
-                    {project.blurb}
+      {(work.stack.length > 0 || work.strengths.length > 0) && (
+        <PageSection title="Skills & tools" flush>
+          {work.strengths.length > 0 && (
+            <ul className={landing.columns}>
+              {work.strengths.map(({ title, text, picture }) => (
+                <li key={title} className={landing.cell}>
+                  <span className={landing.picture}>
+                    <Picture name={picture} />
                   </span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm text-(--link) site:text-base site:font-semibold">
-                    {project.linkLabel || 'Read more'} <ArrowRight size={12} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </PageSection>
-      )}
-
-      {work.stack.length > 0 && (
-        <PageSection title="Stack" flush>
+                  <h3 className={landing.itemTitle}>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr] site:gap-0 site:sm:grid-cols-1">
             {work.stack.map(({ group, items }) => (
               <div key={group} className={cn('contents', ROW, 'site:py-5')}>

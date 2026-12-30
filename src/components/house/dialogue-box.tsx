@@ -27,7 +27,8 @@ export function DialogueBox({ dialogue, onChoose, onClose, touch = false }: Prop
   const boxRef = useRef<HTMLDivElement>(null)
 
   const line = dialogue.lines[lineIndex] ?? ''
-  const typing = shown < line.length
+  const [still] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const typing = !still && shown < line.length
   const lastLine = lineIndex === dialogue.lines.length - 1
   const showChoices = lastLine && !typing
 
@@ -98,8 +99,8 @@ export function DialogueBox({ dialogue, onChoose, onClose, touch = false }: Prop
           </div>
         )}
         <p className="font-pixel min-h-[3.5rem] text-base leading-relaxed sm:text-lg" aria-live="polite">
-          {line.slice(0, shown)}
-          <span className="invisible">{line.slice(shown)}</span>
+          {still ? line : line.slice(0, shown)}
+          <span className="invisible">{!still && line.slice(shown)}</span>
         </p>
 
         {showChoices ? (
@@ -128,7 +129,7 @@ export function DialogueBox({ dialogue, onChoose, onClose, touch = false }: Prop
           </div>
         ) : (
           <div className="font-pixel mt-2 flex justify-end text-xs text-[#6d6359]">
-            <span className="animate-pulse">{typing ? '…' : touch ? 'Tap to continue ▾' : 'Click or press E ▾'}</span>
+            <span className="motion-safe:animate-pulse">{typing ? '…' : touch ? 'Tap to continue ▾' : 'Click or press E ▾'}</span>
           </div>
         )}
       </div>

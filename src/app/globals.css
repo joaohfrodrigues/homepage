@@ -172,6 +172,9 @@
 }
 
 .site {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-kerning: normal;
     --link: #1b3fc4;
     --wash: #dde4f5;
     --ink: #10204a;
@@ -290,4 +293,50 @@
     height: 100dvh !important;
     padding-top: env(safe-area-inset-top) !important;
     box-sizing: border-box !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site [data-testid='lightbox'] {
+        animation: gallery-open 180ms ease-out;
+    }
+
+    .site #site-menu a {
+        text-decoration: none;
+        background: linear-gradient(var(--link), var(--link)) left bottom 6px / 0 2px no-repeat;
+        transition:
+            color 160ms ease,
+            background-size 190ms ease;
+    }
+    .site #site-menu a:is([aria-current], :hover, :focus-visible) {
+        background-size: 100% 2px;
+    }
+    .site main > article:not(:has(figure nav[aria-label='Photo navigation'])),
+    .site main > div:has(h1) {
+        animation: interior-in 190ms ease-out;
+    }
+    .site #site-menu a:hover {
+        color: var(--link);
+    }
+}
+
+@keyframes interior-in {
+    from {
+        opacity: 0.65;
+    }
+}
+
+@keyframes gallery-open {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site *,
+    .site *::before,
+    .site *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
 }

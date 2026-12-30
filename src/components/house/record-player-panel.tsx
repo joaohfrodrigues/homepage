@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { Play, Square, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play, Square, Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { VOLUME_STEP, getSound, setSoundOn, setVolume, useSound } from './audio'
 import { PanelWindow } from './panel-window'
@@ -109,7 +109,7 @@ export function RecordPlayerPanel({ onClose }: Props) {
       </div>
       <p className="mt-4 text-xs text-[#6d6359]">
         <span className="hidden sm:inline">
-          <kbd>Enter</kbd> plays or stops the record, <kbd>←</kbd> <kbd>→</kbd> turn the volume down and up.{' '}
+          <kbd>Enter</kbd> plays or stops the record, <kbd><ArrowLeft role="img" aria-label="Left arrow" size="1em" className="inline-block" /></kbd> <kbd><ArrowRight role="img" aria-label="Right arrow" size="1em" className="inline-block" /></kbd> turn the volume down and up.{' '}
         </span>
         The volume and mute are for the whole house, not just the music. The record stops when you switch to another
         tab.

@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import type { TouchEvent } from 'react'
-import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
+import { usePhotoNavigation } from './use-photo-navigation'
+import { FullPhoto } from './full-photo'
 import { X, ChevronLeft, ChevronRight, Camera, MapPin, ExternalLink } from 'lucide-react'
 import type { Photo } from '@/lib/photos'
 
 interface Props {
+  origin?: DOMRect
   photos: Photo[]
   index: number
   onClose: () => void
@@ -23,23 +24,18 @@ function ExifRow({ label, value }: { label: string; value: string | null }) {
   )
 }
 
-export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
+export function Lightbox({ photos, index, onClose, onNavigate, origin }: Props) {
   const photo = photos[index]
+  const [direction, setDirection] = useState(0)
+  function move(target: number) {
+    setDirection(Math.sign(target - index))
+    onNavigate(target)
+  }
   const closeRef = useRef<HTMLButtonElement>(null)
-  const touchStartX = useRef<number | null>(null)
-
-  function onTouchStart(e: TouchEvent) {
-    touchStartX.current = e.touches[0].clientX
-  }
-
-  function onTouchEnd(e: TouchEvent) {
-    if (touchStartX.current === null) return
-    const dx = e.changedTouches[0].clientX - touchStartX.current
-    touchStartX.current = null
-    if (Math.abs(dx) < 50) return
-    if (dx < 0 && index < photos.length - 1) onNavigate(index + 1)
-    if (dx > 0 && index > 0) onNavigate(index - 1)
-  }
+  const gestures = usePhotoNavigation(direction => {
+    const target = index + direction
+    if (target >= 0 && target < photos.length) move(target)
+  })
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -48,12 +44,10 @@ export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') { onClose(); return }
-      if (e.key === 'ArrowLeft' && index > 0) onNavigate(index - 1)
-      if (e.key === 'ArrowRight' && index < photos.length - 1) onNavigate(index + 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, photos.length, onClose, onNavigate])
+  }, [onClose])
 
   // Prevent background scroll; restore exactly what was there before (not unconditionally blank)
   useEffect(() => {
@@ -90,7 +84,7 @@ export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
       {/* Previous */}
       {index > 0 && (
         <button
-          onClick={(e) => { e.stopPropagation(); onNavigate(index - 1) }}
+          onClick={(e) => { e.stopPropagation(); move(index - 1) }}
           className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
           aria-label="Previous photo"
         >
@@ -101,7 +95,7 @@ export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
       {/* Next */}
       {index < photos.length - 1 && (
         <button
-          onClick={(e) => { e.stopPropagation(); onNavigate(index + 1) }}
+          onClick={(e) => { e.stopPropagation(); move(index + 1) }}
           className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
           aria-label="Next photo"
         >
@@ -116,22 +110,11 @@ export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
       >
         {/* Image */}
         <div
-          className="flex-1 flex items-center justify-center p-4 lg:p-12 min-h-0"
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          className="flex-1 flex items-center justify-center p-4 lg:p-12 min-h-0 touch-pan-y touch-pinch-zoom"
+          {...gestures}
         >
           <div className="relative max-w-full max-h-[70vh] lg:max-h-full">
-            <Image
-              src={photo.url}
-              alt={photo.altDescription || photo.title || 'Photograph'}
-              width={photo.width || 1080}
-              height={photo.height || 720}
-              className="max-h-[70vh] lg:max-h-[85vh] w-auto max-w-full object-contain"
-              placeholder={photo.blurDataURL ? 'blur' : 'empty'}
-              blurDataURL={photo.blurDataURL || undefined}
-              priority
-              sizes="100vw"
-            />
+            <FullPhoto key={photo.id} photo={photo} lightbox direction={direction} origin={origin} />
           </div>
         </div>
 
@@ -187,6 +170,7 @@ export function Lightbox({ photos, index, onClose, onNavigate }: Props) {
                 {photo.photographer.name}
               </a>
             </span>
+            <a href={'/photography/photo/' + photo.id} className="inline-flex min-h-11 items-center text-sm text-white underline">Permanent photo link</a>
             {photo.unsplashUrl && (
               <a
                 href={photo.unsplashUrl}

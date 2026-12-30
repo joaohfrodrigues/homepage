@@ -16,20 +16,19 @@ export async function GET() {
     `> ${work?.headline ?? 'Data Engineer · Lisbon'}`,
     ...(work ? [work.claim, work.summary, work.availability].filter(Boolean) : []),
     ...section('Contact', [`- LinkedIn: ${LINKEDIN_URL}`, `- GitHub: ${GITHUB_URL}`]),
-    ...section('What I bring', work?.strengths.map(({ title, text }) => `- ${title}: ${text}`) ?? []),
     ...section(
-      'Experience',
-      work?.experience.flatMap(({ role, company, period, outcome, addedRoles }) => [
-        `- ${role}, ${company}, ${period}: ${outcome}`,
-        ...addedRoles.map((added) => `  - Also ${added.role}, ${added.period}: ${added.outcome}`),
-      ]) ?? [],
+      'Selected projects',
+      work?.projects.map(({ title, href, siteUrl, blurb, tags }) => {
+        const writeUp = siteUrl ? ` Write-up: ${url(href)}` : ''
+        return `- [${title}](${siteUrl || url(href)}): ${blurb} ${tags.join(', ')}.${writeUp}`
+      }) ?? [],
     ),
     ...section(
-      'Projects',
-      work?.projects.map(({ title, href, siteUrl, blurb }) => {
-        const writeUp = siteUrl ? ` Write-up: ${url(href)}` : ''
-        return `- [${title}](${siteUrl || url(href)}): ${blurb}${writeUp}`
-      }) ?? [],
+      'Experience',
+      work?.experience.flatMap(({ role, company, period, outcome, addedRoles, tags }) => [
+        `- ${role}, ${company}, ${period}: ${outcome} ${tags.join(', ')}.`,
+        ...addedRoles.map((added) => `  - Also ${added.role}, ${added.period}: ${added.outcome}`),
+      ]) ?? [],
     ),
     ...section('Skills', work?.stack.map(({ group, items }) => `- ${group}: ${items.join(', ')}`) ?? []),
     ...section('Education', work?.education.map(({ degree, school, period }) => `- ${degree}, ${school}, ${period}`) ?? []),

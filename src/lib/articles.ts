@@ -7,12 +7,12 @@ export type ArticleSummary = {
   description: string
   project: string
   draft: boolean
+  readingTime: number
 }
 
 export type ArticleDetail = ArticleSummary & {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body: any[]
-  readingTime: number
 }
 
 async function getAllEntries() {
@@ -46,6 +46,7 @@ export async function getPublishedArticles(): Promise<ArticleSummary[]> {
       description: e.entry.description,
       project: e.entry.project ?? '',
       draft: e.entry.draft,
+      readingTime: minutesToRead(e.entry.body as NodeLike[]),
     }))
 }
 
@@ -69,9 +70,6 @@ async function getArticle(slug: string): Promise<ArticleDetail | null> {
   if (!entry) return null
 
   const body = entry.body as unknown[]
-  const wordCount = extractText(body as NodeLike[]).split(/\s+/).filter(Boolean).length
-  const readingTime = Math.max(1, Math.round(wordCount / 200))
-
   return {
     slug,
     title: entryTitle(entry.title),
@@ -80,7 +78,7 @@ async function getArticle(slug: string): Promise<ArticleDetail | null> {
     project: entry.project ?? '',
     draft: entry.draft,
     body,
-    readingTime,
+    readingTime: minutesToRead(body as NodeLike[]),
   }
 }
 
@@ -124,4 +122,9 @@ function extractText(nodes: NodeLike[]): string {
   return nodes
     .map((n) => (n.text ?? '') + (n.children ? extractText(n.children) : ''))
     .join(' ')
+}
+
+function minutesToRead(body: NodeLike[]) {
+  const words = extractText(body).split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / 200))
 }

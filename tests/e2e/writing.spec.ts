@@ -31,14 +31,37 @@ function raspberryPiArticles() {
 }
 
 test.describe('/writing', () => {
-  test('renders the project card and no tag filter', async ({ page }) => {
+  test('filters show published counts and survive reload and browser history', async ({ page }) => {
     await page.goto('/writing')
-    await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
-    const projects = page.getByRole('region', { name: 'Projects' })
-    await expect(projects.getByRole('link', { name: 'Raspberry Pi Home Server', exact: true })).toBeVisible()
+    const home = page.getByRole('button', { name: /Home Server/ })
+    const count = raspberryPiArticles().published.length
+    await expect(home).toContainText(String(count))
+    await home.click()
+    await expect(page).toHaveURL('/writing?topic=raspberry-pi')
+    await page.reload()
+    await expect(home).toHaveAttribute('aria-pressed', 'true')
+    const rows = page.getByRole('region', { name: 'All articles' }).getByRole('article')
+    await expect(rows).toHaveCount(count)
+    await expect(rows.first()).toContainText(/\d+ min read/)
+    await page.getByRole('button', { name: /All articles/ }).click()
+    await expect(page).toHaveURL('/writing')
+    await page.goBack()
+    await expect(home).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('clicking a project card navigates to its project page', async ({ page }) => {
+  test('the filter bar stays below the mobile header while browsing', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 })
+    await page.goto('/writing')
+    await page.evaluate(() => window.scrollTo(0, 700))
+    const filters = page.getByRole('group', { name: 'Filter by topic' })
+    await expect(filters).toBeInViewport()
+    const header = (await page.locator('header').boundingBox())!
+    expect((await filters.boundingBox())!.y).toBeCloseTo(header.height, 0)
+    await filters.getByRole('button', { name: /Acultura-te/ }).click()
+    await expect(page.getByRole('region', { name: 'All articles' }).getByRole('article').first()).toBeInViewport()
+  })
+
+  test('the article topic still links to the project series', async ({ page }) => {
     await page.goto('/writing')
     const projectLink = page.getByRole('link', { name: /Raspberry Pi Home Server/ }).first()
     await projectLink.click()
@@ -62,7 +85,10 @@ test.describe('/writing/projects/[project-slug]', () => {
 
   test('clicking an article navigates to the project article page', async ({ page }) => {
     await page.goto('/writing/projects/raspberry-pi')
-    const firstLink = page.getByRole('link').filter({ hasText: /What my home server runs today/ }).first()
+    const firstLink = page
+      .getByRole('link')
+      .filter({ hasText: /What my home server runs today/ })
+      .first()
     const href = await firstLink.getAttribute('href')
     await firstLink.click()
     await expect(page).toHaveURL(href!)

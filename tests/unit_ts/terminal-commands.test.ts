@@ -39,7 +39,7 @@ function run(...commands: string[]) {
 }
 
 const printed = (output: TerminalOutput[]) =>
-  output.map((o) => (o.kind === 'text' ? o.text : o.links.map((link) => link.label).join(' '))).join('\n')
+  output.map((o) => (o.kind === 'text' ? o.text : o.kind === 'links' ? o.links.map((link) => link.label).join(' ') : '')).join('\n')
 const hrefs = (output: TerminalOutput[]) => output.flatMap((o) => (o.kind === 'links' ? o.links.map((link) => link.href) : []))
 
 describe('Getting around the site', () => {
