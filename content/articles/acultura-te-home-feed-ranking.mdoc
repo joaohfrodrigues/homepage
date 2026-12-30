@@ -13,8 +13,8 @@ In December 2026 the acultura-te home page became a feed: an endless list of eve
 A feed needs an order, and a bad order loses visitors at the first card. The ranking also had to meet three conditions:
 
 - **Free per visit.** The website runs on a free hosting plan, so scrolling cannot cost server time.
-- **No profiles.** I did not want to store a profile or score for anyone.
-- **Explainable.** There is not yet enough data to train or test a model, so every position has to be something I can read and check.
+- **No profiles.** The site should not store a profile or score for anyone.
+- **Explainable.** There is not yet enough data to train or test a model, so every position has to be something a person can read and check.
 
 ## How
 
@@ -30,9 +30,9 @@ Before the visitor does anything, each event has a score from 0 to 1 called prom
 
 ![The parts of an event's prominence score.](/images/articles/prominence-anatomy.svg "Figure 1. Forty percent of an event's prominence is its venue.")
 
-The largest part comes from the venue: its following, how complete its listings are, how often its events are saved, and a tier I set by hand. The rest comes from the event: a known artist, a complete listing, and urgency, such as a last day or an opening night. A recent Instagram post lowers the score, so the feed does not repeat yesterday's post. Two of the weekly Instagram posts, new events and events about to start, go further and use the feed's own ranking for a visitor with no history.
+The largest part comes from the venue: its following, how complete its listings are, how often its events are saved, and a tier set by hand. The rest comes from the event: a known artist, a complete listing, and urgency, such as a last day or an opening night. A recent Instagram post lowers the score, so the feed does not repeat yesterday's post. Two of the weekly Instagram posts, new events and events about to start, go further and use the feed's own ranking for a visitor with no history.
 
-I set the weights with a dry run over 547 events and 256 venues, which caught two mistakes:
+The weights were set with a dry run over 547 events and 256 venues, which caught two mistakes:
 
 - The hand-set tier first worked as a fixed floor, so every top venue scored exactly 0.60 and could not be told apart. Now the tier sets the floor and the computed part fills the space above it.
 - A missing follower count was scored as zero. That ranked a smaller theatre above the Coliseu, only because the lookup had not reached the Coliseu yet. A missing value now counts as average.
@@ -62,9 +62,9 @@ The visitor can save an event (Quero ir), like it (Gosto), dismiss it, open it o
 
 ### What it deliberately does not do
 
-The feed never ranks using other people's behaviour, as in "people who saved this also saved that". In December there were about 60 personal signals in total, far too few for a learned model to beat a few hand-set weights. By my estimate, testing a change properly would need about 17,000 views per variant. Events also expire within a week, which suits that kind of model poorly. If it comes, it will start with venues and artists, which last, once about 200 people a week give a signal.
+The feed never ranks using other people's behaviour, as in "people who saved this also saved that". In December there were about 60 personal signals in total, far too few for a learned model to beat a few hand-set weights. By a rough estimate, testing a change properly would need about 17,000 views per variant. Events also expire within a week, which suits that kind of model poorly. If it comes, it will start with venues and artists, which last, once about 200 people a week give a signal.
 
-The one shared number I use is anonymous popularity, inside prominence. It has no user id and only ever adds.
+The one shared number in use is anonymous popularity, inside prominence. It has no user id and only ever adds.
 
 Money does not change the ranking either. A venue can pay for one slot, the third card, which is always labelled as sponsored. The event is moved into that slot, and every other card keeps its order.
 
@@ -82,4 +82,4 @@ Money does not change the ranking either. A venue can pay for one slot, the thir
 
 ## What's next
 
-The weights are my best guesses, tuned by reading the top of the feed. I cannot yet show that visitors are better off with them than with others. Prominence also favours well-known venues, and I have not measured how often a small night with a known artist beats an ordinary evening at a big venue. Measuring both is the next step, once there is enough traffic.
+The weights are best guesses, tuned by reading the top of the feed. There is no proof yet that visitors are better off with them than with others. Prominence also favours well-known venues, and nobody has measured how often a small night with a known artist beats an ordinary evening at a big venue. Measuring both is the next step, once there is enough traffic.

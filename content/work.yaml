@@ -1,97 +1,97 @@
 headline: Senior Data Engineer · Lisbon, Portugal
 claim: Building data products and helping teams grow.
 summary: >-
-  Working on AWS data pipelines and product strategy at Critical TechWorks
-  (BMW Group), with experience across banking and automotive since 2019.
-  Outside work, usually tinkering with a home server or carrying a camera.
+    Working on AWS data pipelines and product strategy at Critical TechWorks
+    (BMW Group), with experience across banking and automotive since 2019.
+    Outside work, usually tinkering with a home server or carrying a camera.
 availability: ''
 cvUrl: /joao-rodrigues-cv.pdf
 email: ''
 experience:
-  - role: Senior Data Engineer
-    tags: [AWS, Python, Data modelling, Product ownership]
-    company: Critical TechWorks (BMW Group)
-    period: May 2024 – now
-    current: true
-    outcome: >-
-      Designing data pipelines on AWS, mentoring engineers and helping with technical
-      interviews. Also helping with onboarding, and with using AI agents for technical
-      documentation and technical debt.
-    addedRoles:
-      - role: Product Owner
-        period: Jul 2025 – now
-        outcome: Planning the roadmap with BMW stakeholders, and turning business needs into clear work for new data APIs.
-  - role: Data Engineer
-    tags: [Kinesis, Glue, Apache Iceberg, Terraform]
-    company: Critical TechWorks (BMW Group)
-    period: May 2021 – May 2024
-    current: false
-    outcome: >-
-      Moving decades of legacy data to a streaming lakehouse on AWS, and reusing
-      infrastructure through Terraform to help reduce costs.
-    addedRoles:
-      - role: Scrum Master
-        period: Jan 2022 – Jul 2025
-        outcome: Helping the product grow from one feature team to three, using Large-Scale Scrum (LeSS).
-  - role: Data Engineer / Data Analyst
-    tags: [PySpark, Hive, Risk reporting]
-    company: BNP Paribas
-    period: Nov 2019 – 2021
-    current: false
-    outcome: >-
-      Building ETL pipelines in PySpark and Hive for European Banking Authority stress
-      tests, and automated dashboards for reporting compliance KPIs.
-    addedRoles: []
+    - role: Senior Data Engineer
+      tags: [AWS, Python, Data modelling, Product ownership]
+      company: Critical TechWorks (BMW Group)
+      period: May 2024 – now
+      current: true
+      outcome: >-
+          Designing data pipelines on AWS, mentoring engineers and helping with technical
+          interviews. Also helping with onboarding, and with using AI agents for technical
+          documentation and technical debt.
+      addedRoles:
+          - role: Product Owner
+            period: Jul 2025 – now
+            outcome: Planning the roadmap with BMW stakeholders, and turning business needs into clear work for new data APIs.
+    - role: Data Engineer
+      tags: [AWS, Python, PySpark, Kinesis, Glue, Apache Iceberg, Terraform]
+      company: Critical TechWorks (BMW Group)
+      period: May 2021 – May 2024
+      current: false
+      outcome: >-
+          Moving decades of legacy data to a streaming lakehouse on AWS, and reusing
+          infrastructure through Terraform to help reduce costs.
+      addedRoles:
+          - role: Scrum Master
+            period: Jan 2022 – Jul 2025
+            outcome: Helping the product grow from one feature team to three, using Large-Scale Scrum (LeSS).
+    - role: Data Engineer / Data Analyst
+      tags: [Python, SQL, PySpark, Hive, Risk reporting]
+      company: BNP Paribas
+      period: Nov 2019 – 2021
+      current: false
+      outcome: >-
+          Building ETL pipelines in PySpark and Hive for European Banking Authority stress
+          tests, and automated dashboards for reporting compliance KPIs.
+      addedRoles: []
 stack:
-  - group: Data
-    items: Python, SQL, PySpark, Apache Iceberg, Hive, PostgreSQL
-  - group: Cloud
-    items: AWS, Terraform, ECS, Glue, Lambda, Kinesis, S3, CI/CD, Docker
-  - group: AI
-    items: AI agents, embeddings and semantic search
-  - group: Leadership
-    items: Team scaling, Mentoring, Scrum and LeSS, Roadmap and backlog ownership
-  - group: Web
-    items: TypeScript, Next.js, Supabase
+    - group: Data
+      items: Python, SQL, PySpark, Apache Iceberg, Hive, PostgreSQL
+    - group: Cloud
+      items: AWS, Terraform, ECS, Glue, Lambda, Kinesis, S3, CI/CD, Docker
+    - group: AI
+      items: AI agents, embeddings and semantic search
+    - group: Leadership
+      items: Team scaling, Mentoring, Scrum and LeSS, Roadmap and backlog ownership
+    - group: Web
+      items: TypeScript, Next.js, Supabase
 projects:
-  - title: Acultura-te
-    tags: [Python, PostgreSQL, AI, Data pipelines]
-    blurb: >-
-      A daily feed of about 3,000 cultural events around Lisbon. Each morning,
-      a Raspberry Pi starts the import. The pipeline combines venue listings and city
-      calendars, removes duplicates, uses AI to enrich and translate the events, and
-      ranks them for each visitor.
-    picture: posters
-    href: /projects/acultura-te
-    linkLabel: Explore the architecture
-    siteUrl: https://aculturate.pt
-  - title: Home Server
-    tags: [Raspberry Pi, Docker, Networking, Automation]
-    blurb: >-
-      A Raspberry Pi 5 that runs about a dozen services at home, with mirrored
-      disks, nightly backups and private remote access. It also starts
-      Acultura-te’s daily jobs on time.
-    picture: raspberry-pi
-    href: /projects/homelab
-    linkLabel: Explore the setup
-    siteUrl: ''
-  - title: The House
-    tags: [Next.js, Phaser]
-    blurb: >-
-      A small pixel-art game that runs in the browser, built with Next.js and
-      Phaser. It has missions, sound made in code and shared leaderboards.
-    picture: house
-    href: /projects/house
-    linkLabel: Explore the house
-    siteUrl: ''
+    - title: Acultura-te
+      tags: [Python, PostgreSQL, AI, Data pipelines]
+      blurb: >-
+          A daily feed of about 3,000 cultural events around Lisbon. Each morning,
+          a Raspberry Pi starts the import. The pipeline combines venue listings and city
+          calendars, removes duplicates, uses AI to enrich and translate the events, and
+          ranks them for each visitor.
+      picture: posters
+      href: /projects/acultura-te
+      linkLabel: Explore the architecture
+      siteUrl: https://aculturate.pt
+    - title: Home Server
+      tags: [Raspberry Pi, Docker, Networking, Automation]
+      blurb: >-
+          A Raspberry Pi 5 that runs about a dozen services at home, with mirrored
+          disks, nightly backups and private remote access. It also starts
+          Acultura-te’s daily jobs on time.
+      picture: raspberry-pi
+      href: /projects/homelab
+      linkLabel: Explore the setup
+      siteUrl: ''
+    - title: The House
+      tags: [Next.js, Phaser]
+      blurb: >-
+          A small pixel-art game that runs in the browser, built with Next.js and
+          Phaser. It has missions, sound made in code and shared leaderboards.
+      picture: house
+      href: /projects/house
+      linkLabel: Explore the house
+      siteUrl: ''
 education:
-  - degree: M.Sc. Electrical and Computer Engineering
-    school: Instituto Superior Técnico
-    period: 2014 – 2019
-    note: >-
-      Grade 16/20. Exchanges at Université Catholique de Louvain (Erasmus) and
-      Télécom ParisTech (ATHENS).
+    - degree: M.Sc. Electrical and Computer Engineering
+      school: Instituto Superior Técnico
+      period: 2014 – 2019
+      note: >-
+          Grade 16/20. Exchanges at Université Catholique de Louvain (Erasmus) and
+          Télécom ParisTech (ATHENS).
 certifications:
-  - Professional Scrum Master I & II (Scrum.org)
-  - Neural Networks and Deep Learning (Coursera)
-  - Azure Data Fundamentals (Microsoft)
+    - Professional Scrum Master I & II (Scrum.org)
+    - Neural Networks and Deep Learning (Coursera)
+    - Azure Data Fundamentals (Microsoft)

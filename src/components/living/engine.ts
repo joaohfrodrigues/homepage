@@ -1,6 +1,7 @@
 import { HOUSE_COLOURS, HOUSE_PIXELS } from './house-pixels'
 import type { LivingData } from '@/lib/living'
-import { ARRIVING, EVENTS, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type Bar, type Dot, type Scene, type Square } from './scene'
+import type { Pulse } from '@/lib/pulse'
+import { arrivingOf, eventsIn, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type Bar, type Dot, type Scene, type Square } from './scene'
 
 /*
  * Draws the living page's canvas and moves its marks from one scene to the
@@ -19,6 +20,12 @@ const VIOLET_LIGHT = '#cfb2ec'
 const VIOLET_PALE = '#ecdff8'
 
 const TURN = Math.PI * 2
+const LISBON_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+/** Which of the day's 96 quarters of an hour it is there. */
+const quarterInLisbon = () => {
+  const [hour, minute] = LISBON_TIME.format(new Date()).split(':').map(Number)
+  return hour * 4 + Math.floor(minute / 15)
+}
 const MOVE_MS = 1500
 
 /** The parts of the body that open a subject. */
@@ -41,7 +48,7 @@ const ease = (k: number) => {
 }
 
 /** A heartbeat that starts in the middle and travels outwards. */
-const beatAt = (t: number, distance: number) => {
+const beat = (t: number, distance: number) => {
   const p = (((t * 0.75 - distance / 420) % 1) + 1) % 1
   return Math.exp(-(((p - 0.12) / 0.07) ** 2)) + 0.6 * Math.exp(-(((p - 0.34) / 0.08) ** 2))
 }
@@ -65,6 +72,7 @@ export class LivingEngine {
   /** The photograph under the pointer. */
   private marked = -1
   private arrivals: number[][]
+  private pulse: Pulse | null = null
   private arcs: { from: number; to: number; added: boolean }[]
 
   constructor(
@@ -73,7 +81,7 @@ export class LivingEngine {
   ) {
     this.context = canvas.getContext('2d')!
     const random = seeded(11)
-    this.arrivals = Array.from({ length: ARRIVING }, () => [
+    this.arrivals = Array.from({ length: arrivingOf(eventsIn(data)) }, () => [
       random(),
       (random() + random() + random() - 1.5) / 1.5,
     ])
@@ -95,7 +103,7 @@ export class LivingEngine {
     const target: Frame = {
       show: scene.show,
       photos: scene.photos ?? old?.photos ?? this.data.photos.map(() => [scene.body.x, scene.body.y, 0]),
-      dots: scene.dots ?? old?.dots ?? Array.from({ length: EVENTS }, () => [scene.body.acultura.x, scene.body.acultura.y]),
+      dots: scene.dots ?? old?.dots ?? Array.from({ length: eventsIn(this.data) }, () => [scene.body.acultura.x, scene.body.acultura.y]),
       bars: scene.bars ?? old?.bars ?? Array.from({ length: 14 }, () => [0, scene.height / 2, 0, 12]),
       server: scene.server ?? old?.server ?? [scene.body.x, scene.body.y, scene.body.unit, 0],
       house: scene.house ?? old?.house ?? [scene.body.x, scene.body.y, 2, 1],
@@ -133,6 +141,12 @@ export class LivingEngine {
 
   setRole(role: number) {
     this.role = role
+    this.refresh()
+  }
+
+  /** The home server's real state. While it is down, nothing beats. */
+  setPulse(pulse: Pulse | null) {
+    this.pulse = pulse
     this.refresh()
   }
 
@@ -179,6 +193,10 @@ export class LivingEngine {
       if (this.still && this.visible) this.draw()
     }
     return marked >= 0
+  }
+
+  private beatAt(t: number, distance: number) {
+    return this.pulse === 'down' ? 0 : beat(t, distance)
   }
 
   private refresh() {
@@ -248,7 +266,7 @@ export class LivingEngine {
         const a = Math.atan2(dy, dx)
         const n = d / body.photos[1]
         const out = Math.sin(a * 3 + t * 0.45) * 0.04 + Math.sin(a * 5 - t * 0.3) * 0.025 + Math.sin(a * 2 - t * 0.22) * 0.035
-        const grow = 1 + b * (out * n * n + 0.035 * beatAt(t, d))
+        const grow = 1 + b * (out * n * n + 0.035 * this.beatAt(t, d))
         const turn = b * t * 0.035
         ox += (dx * Math.cos(turn) - dy * Math.sin(turn)) * grow - dx
         oy += (dx * Math.sin(turn) + dy * Math.cos(turn)) * grow - dy
@@ -270,7 +288,7 @@ export class LivingEngine {
       c.globalAlpha = f.show.photos
       f.photos.forEach(([px, py, size], i) => {
         const [x, y] = sway(px, py, i)
-        const z = this.still ? size : size * (1 + b * 0.12 * beatAt(t, Math.hypot(px - body.x, py - body.y)))
+        const z = this.still ? size : size * (1 + b * 0.12 * this.beatAt(t, Math.hypot(px - body.x, py - body.y)))
         c.fillStyle = BLUES[this.data.photos[i].tint]
         c.fillRect(x - z / 2, y - z / 2, z, z)
       })
@@ -312,7 +330,7 @@ export class LivingEngine {
     const r = phone ? 1.1 : 1.5
     f.dots.forEach(([px, py], i) => {
       let [x, y] = [px, py]
-      if (b > 0.001 && i < ARRIVING) {
+      if (b > 0.001 && i < this.arrivals.length) {
         const [offset, side] = this.arrivals[i]
         const m = 1 - ((offset + t * 0.025) % 1)
         const lx = phone ? acultura.x - (6 + side * 30) * m * unit : acultura.x + (44 + m * 205) * unit
@@ -323,8 +341,8 @@ export class LivingEngine {
         y = mix(y, ly, b)
       }
       if (b < 0.5) [x, y] = sway(x, y, i)
-      const done = b < 0.5 && i % 4 > 1
-      const size = b > 0.5 && i >= ARRIVING ? r * 0.8 : done ? r * 1.6 : r
+      const done = b < 0.5 && (scene!.view === 'category' || i % 4 > 1)
+      const size = phone && scene!.view === 'category' ? 0.85 : b > 0.5 && i >= this.arrivals.length ? r * 0.8 : done ? r * 1.6 : r
       const path = done ? filled : outline
       path.moveTo(x + size, y)
       path.arc(x, y, size, 0, TURN)
@@ -337,7 +355,8 @@ export class LivingEngine {
     c.lineWidth *= 0.6
     c.globalAlpha = f.show.dots
     c.fill(filled)
-    c.stroke(filled)
+    // On a phone the clusters are too dense for outlines.
+    if (!(phone && scene!.view === 'category')) c.stroke(filled)
   }
 
   /** Work holds the body, one band per role; Acultura-te hangs beside it. */
@@ -347,14 +366,14 @@ export class LivingEngine {
     c.globalAlpha = b
     this.arcs.forEach((arc, i) => {
       const ring = arc.added ? added : work
-      const breath = this.still ? 0 : 2 * unit * Math.sin(t * 0.8 + i * 0.4) + 2.5 * unit * beatAt(t, 200)
+      const breath = this.still ? 0 : 2 * unit * Math.sin(t * 0.8 + i * 0.4) + 2.5 * unit * this.beatAt(t, 200)
       c.strokeStyle = arc.added ? INK_SOFT : INK
       c.lineWidth = ring.width
       c.beginPath()
       c.arc(x, y, ring.radius + breath, arc.from, arc.to)
       c.stroke()
     })
-    const r = acultura.r * (this.still ? 1 : 1 + 0.05 * beatAt(t, 240))
+    const r = acultura.r * (this.still ? 1 : 1 + 0.05 * this.beatAt(t, 240))
     c.fillStyle = c.strokeStyle = YELLOW
     c.beginPath()
     c.arc(acultura.x, acultura.y, r, 0, TURN)
@@ -375,8 +394,11 @@ export class LivingEngine {
     c.globalAlpha = visible
     if (open < 0.5) {
       c.beginPath()
-      c.arc(x, y, 17 * k * (this.still ? 1 : 1 + 0.1 * beatAt(t, 0)), 0, TURN)
-      c.fill()
+      c.arc(x, y, 17 * k * (this.still ? 1 : 1 + 0.1 * this.beatAt(t, 0)), 0, TURN)
+      if (this.pulse === 'down') {
+        c.lineWidth = 2 * k
+        c.stroke()
+      } else c.fill()
     } else {
       c.fillRect(x - 14.5 * k, y - 13 * k, 13 * k, 26 * k)
       c.fillRect(x + 1.5 * k, y - 13 * k, 13 * k, 26 * k)
@@ -401,12 +423,14 @@ export class LivingEngine {
       c.stroke()
     }
     c.lineWidth = 1.2 * k
-    const now = this.still ? 0 : (t * 8) % 96
+    // The day so far, a mark every quarter of an hour, with the current one standing out.
+    const now = quarterInLisbon()
     for (let i = 0; i < 96; i++) {
       const a = (i / 96) * TURN - TURN / 4
-      const fresh = this.still ? 0.5 : Math.max(0, 1 - ((now - i + 96) % 96) / 24)
+      const breath = this.still ? 1 : 0.75 + 0.25 * Math.sin(t * 3)
+      const fresh = this.pulse === 'down' || i > now ? 0 : i === now ? breath : 0.45
       const outer = (87 + 8 * fresh) * k
-      c.globalAlpha = visible * open * (0.4 + 0.6 * fresh)
+      c.globalAlpha = visible * open * (0.3 + 0.7 * fresh)
       c.beginPath()
       c.moveTo(x + 79 * k * Math.cos(a), y + 79 * k * Math.sin(a))
       c.lineTo(x + outer * Math.cos(a), y + outer * Math.sin(a))

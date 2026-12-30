@@ -55,10 +55,11 @@ export interface Scene {
   labels: Label[]
 }
 
-/** The events on the canvas, about as many as Acultura-te holds. */
-export const EVENTS = 3000
-/** How many of them are still on their way in, in the body. */
-export const ARRIVING = 1700
+/** One dot per event in Acultura-te, or about as many when the count can't be read. */
+export const eventsIn = (data: LivingData) => data.events?.total ?? 3000
+/** In the body, how many are already in the catalogue; the others are on their way in. */
+const CATALOGUED = 1300
+export const arrivingOf = (events: number) => Math.max(0, events - CATALOGUED)
 /** Bars are matched one to one between scenes, so every scene has this many. */
 const BARS = 14
 const GOLDEN = Math.PI * (3 - Math.sqrt(5))
@@ -106,11 +107,12 @@ function sunflower(n: number, body: Body): Square[] {
 }
 
 /** Events between the project and its catalogue: the arriving ones first, then the ones in order. */
-function catalogue({ acultura, unit }: Body, phone: boolean): Dot[] {
+function catalogue(events: number, { acultura, unit }: Body, phone: boolean): Dot[] {
   const [columns, gap, dx, dy] = phone ? [22, 3.1, -14, 168] : [44, 5, 20, 160]
-  return Array.from({ length: EVENTS }, (_, i) => {
-    if (i < ARRIVING) return [acultura.x, acultura.y]
-    const n = i - ARRIVING
+  const arriving = arrivingOf(events)
+  return Array.from({ length: events }, (_, i) => {
+    if (i < arriving) return [acultura.x, acultura.y]
+    const n = i - arriving
     return [
       acultura.x + (dx + (n % columns) * gap) * unit,
       acultura.y + (dy + Math.floor(n / columns) * gap) * unit,
@@ -119,7 +121,7 @@ function catalogue({ acultura, unit }: Body, phone: boolean): Dot[] {
 }
 
 /** Acultura-te's four steps, a quarter of the events in each: loose, clustered, in rows, in order. */
-function steps(width: number, height: number, phone: boolean): { dots: Dot[]; labels: Label[] } {
+function steps(events: number, width: number, height: number, phone: boolean): { dots: Dot[]; labels: Label[] } {
   const random = seeded(7)
   const loose = () => (random() + random() + random() - 1.5) / 1.5
   const across = phone ? 2 : 4
@@ -128,7 +130,8 @@ function steps(width: number, height: number, phone: boolean): { dots: Dot[]; la
   const h = phone ? height / 2 - 44 : height - 110
   const corner = (step: number) => [(step % across) * (w + gap), 8 + Math.floor(step / across) * (h + 44)]
   const spread = phone ? 4 : 8
-  const dots = Array.from({ length: EVENTS }, (_, i): Dot => {
+  const lines = Math.ceil(events / 4 / 30)
+  const dots = Array.from({ length: events }, (_, i): Dot => {
     const step = i % 4
     const n = i >> 2
     const [x, y] = corner(step)
@@ -141,7 +144,7 @@ function steps(width: number, height: number, phone: boolean): { dots: Dot[]; la
       ]
     }
     if (step === 2) return [x + random() * w, y + (((n % 15) + 0.5) * h) / 15 + loose() * 1.5]
-    return [x + (((n % 30) + 0.5) * w) / 30, y + ((Math.floor(n / 30) + 0.5) * h) / 25]
+    return [x + (((n % 30) + 0.5) * w) / 30, y + ((Math.floor(n / 30) + 0.5) * h) / lines]
   })
   const labels = [
     ['Collect', 'Listings arrive in every shape.'],
@@ -153,6 +156,37 @@ function steps(width: number, height: number, phone: boolean): { dots: Dot[]; la
     return { x, y: y + h + (phone ? 6 : 18), text, note: phone ? undefined : note }
   })
   return { dots, labels }
+}
+
+/** The events gathered by category: a round cluster each, whose area goes by its count. */
+function clusters(
+  events: number,
+  counts: LivingData['events'],
+  width: number,
+  height: number,
+  phone: boolean,
+): { dots: Dot[]; labels: Label[] } {
+  const groups = counts?.categories ?? [{ name: '', count: events }]
+  const across = Math.min(groups.length, phone ? 2 : 4)
+  const down = Math.ceil(groups.length / across)
+  const cell = { w: width / across, h: height / down }
+  const line = phone ? 24 : 58 // the room its name takes below it
+  const most = Math.max(...groups.map(({ count }) => count))
+  const largest = Math.min(cell.w * 0.46, (cell.h - line) / 2 - 4)
+  const gap = Math.min(largest / Math.sqrt(most), phone ? 3 : 6)
+  const dots: Dot[] = []
+  const labels = groups.map(({ name, count }, g): Label => {
+    const x = ((g % across) + 0.5) * cell.w
+    const y = Math.floor(g / across) * cell.h + (cell.h - line) / 2
+    for (let i = 0; i < count; i++) {
+      const r = gap * Math.sqrt(i + 0.5)
+      dots.push([x + r * Math.cos(i * GOLDEN), y + r * Math.sin(i * GOLDEN)])
+    }
+    const n = count.toLocaleString('en-GB')
+    const top = y + gap * Math.sqrt(count) + (phone ? 4 : 8)
+    return { x, y: top, text: phone ? `${name}, ${n}` : name, note: phone ? undefined : `${n} events`, align: 'center' }
+  })
+  return { dots, labels: counts ? labels : [] }
 }
 
 /**
@@ -305,7 +339,7 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
     case 'heart':
       show.body = show.photos = show.dots = show.server = show.house = 1
       scene.photos = sunflower(data.photos.length, body)
-      scene.dots = catalogue(body, phone)
+      scene.dots = catalogue(eventsIn(data), body, phone)
       scene.server = [body.x, body.y, body.unit * (phone ? 0.72 : 1.1), 0]
       scene.house = [body.x, body.y, 2, 1]
       break
@@ -329,7 +363,8 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
       const { bars, labels } = rows(
         data.skills.map(({ name: text, start, end }) => ({ text, start, end })),
         data.span,
-        width,
+        // The role's text has the rest.
+        phone ? width : width * 0.62,
         height,
         phone,
         phone ? 8 : 12,
@@ -348,7 +383,14 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
     }
     case 'step': {
       show.dots = 1
-      const { dots, labels } = steps(width, height, phone)
+      const { dots, labels } = steps(eventsIn(data), width, height, phone)
+      scene.dots = dots
+      scene.labels = labels
+      break
+    }
+    case 'category': {
+      show.dots = 1
+      const { dots, labels } = clusters(eventsIn(data), data.events, width, height, phone)
       scene.dots = dots
       scene.labels = labels
       break

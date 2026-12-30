@@ -7,7 +7,8 @@ The aim is that someone who closes the page feels they know him a little.
 
 ## How it fits together
 
-- `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db` and the published articles.
+- `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db`, the published articles and
+    Acultura-te's event counts.
 - `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`.
     Each way also has its text: a sentence or two and at most two links, always shown under the title.
 - `scene.ts` says where every mark goes for a view and a size, and `engine.ts` moves and draws them.
@@ -18,8 +19,21 @@ The aim is that someone who closes the page feels they know him a little.
 - `src/app/page.tsx` adds the same content as a plain list under it. Screen readers, search engines
     and AI agents read that list and `/llms.txt`, so **anything new on the canvas goes in the list too**.
 
+- The right and left arrow keys and a swipe do the same as a click on the first word, both ways. That word nudges
+    once, for a visitor who hasn't moved on after five seconds (remembered in `localStorage`).
+
 To add a view: add it to `views.ts`, give it a case in `sceneFor` (and in `Panel` if it needs more
 than its text), and describe it in `DESCRIPTIONS`.
+
+## Live data
+
+| What | Where it comes from | How fresh | Without it |
+| --- | --- | --- | --- |
+| Events, by category | `src/lib/events.ts`, from the two public files Acultura-te publishes after its import | An hour | About 3,000 dots, and no numbers |
+| The server's heartbeat | `/api/pulse`, from a Healthchecks badge (`SERVER_STATUS_BADGE_URL`) | A minute | It beats, and nothing says it is up |
+
+When the monitor says the server is down, the body stops beating. `/api/pulse` passes on only `up`, `down` or `null`:
+the badge's address stays on the server.
 
 ## Colours
 
@@ -41,7 +55,9 @@ Headings use Anybody at 88% width, and everything else Hanken Grotesk.
 
 - Events are thin outlines outside the body, because João didn't attend them. Only Acultura-te's work on them is yellow.
 - The articles were written with AI, and the pages that list or show them say so.
+- A subject's `words` in `views.ts` are João's own. Only he adds to them or changes them.
 - Work is the largest part of the body.
 - A skill's bar covers the roles that list it as a tag in `content/work.yaml`, and any other job whose outcome names it.
 - Movement stops with the Pause button, off screen, and with reduced motion.
-- The numbers for the home server and the events are written in `living.tsx` and `scene.ts`; they aren't live.
+- The home server's other numbers (checks, backups, services, disks) are written in `views.ts` and
+    `engine.ts`; they aren't live.

@@ -9,6 +9,7 @@ export type View =
   | 'skill'
   | 'place'
   | 'step'
+  | 'category'
   | 'day'
   | 'room'
   | 'reading'
@@ -28,6 +29,8 @@ export interface Subject {
   label: string
   /** Its name in the site's menu. */
   short: string
+  /** What João says about it, as he wrote it: only he adds to these or changes them. */
+  words?: string
   /** The subject's own colour, as text. */
   color: string
   /** The project whose articles this subject shows; null for the ones about this site. */
@@ -49,6 +52,8 @@ export const SUBJECTS: Subject[] = [
     key: 'joao',
     label: 'João',
     short: 'João',
+    words:
+      'I really give it all when I am surrounded by curious people who are motivated, like to discuss and brainstorm and push me. I like to take projects until the finish line but I also like new technologies and trying to build new things.',
     color: INK,
     ways: [
       {
@@ -64,6 +69,7 @@ export const SUBJECTS: Subject[] = [
     key: 'work',
     label: 'João’s work',
     short: 'Work',
+    words: 'I feel like the end result is always better when you have someone to ping pong your ideas with.',
     color: INK,
     ways: [
       {
@@ -79,17 +85,25 @@ export const SUBJECTS: Subject[] = [
     key: 'acultura-te',
     label: 'Acultura-te',
     short: 'Acultura-te',
+    words:
+      'I started Acultura-te as a way to join mine and my girlfriend’s worlds. We attend various Lisbon cultural events but usually forget about them and this was initially a way to keep a diary of what events we have been to.',
     color: '#7a5600',
     project: 'acultura-te',
     ways: [
       {
         key: 'step',
         view: 'step',
-        text: 'About 3,000 cultural events around Lisbon, put in order every morning.',
+        text: 'Cultural events around Lisbon, put in order every morning.',
         links: [
           { href: 'https://aculturate.pt', label: 'Visit Acultura-te' },
           { href: '/projects/acultura-te', label: 'How it works' },
         ],
+      },
+      {
+        key: 'category',
+        view: 'category',
+        text: 'One dot for each event, by the kind of event it is.',
+        links: [{ href: 'https://aculturate.pt', label: 'Visit Acultura-te' }],
       },
       { key: 'articles', view: 'reading', text: BY_AI },
     ],
@@ -98,6 +112,8 @@ export const SUBJECTS: Subject[] = [
     key: 'home-server',
     label: 'the home server',
     short: 'Home server',
+    words:
+      'I really like to keep a movie library, and that was the main reason. Recently, I started exploring how I could use it to learn about networking, privacy and self storage for my photos, documents, passwords and also how to build an agentic system on top of it.',
     color: '#14704c',
     project: 'raspberry-pi',
     ways: [
@@ -132,6 +148,8 @@ export const SUBJECTS: Subject[] = [
     key: 'photography',
     label: 'João’s photography',
     short: 'Photography',
+    words:
+      'What I do most is travel photography, but I do like to photograph strangers in their daily lives, I think those moments are always beautiful.',
     color: '#1b46a8',
     ways: [{ key: 'place', view: 'place', text: PLACE, links: [GALLERY] }],
   },

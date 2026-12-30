@@ -3,13 +3,18 @@ import Link from 'next/link'
 import { ScrollControls } from '@/components/landing/scroll-controls'
 import { Living } from '@/components/living/living'
 import styles from '@/components/living/living.module.css'
+import { SUBJECTS } from '@/components/living/views'
 import { PersonJsonLd } from '@/components/person-jsonld'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { eventsInWords, type EventCounts } from '@/lib/events'
 import { getLivingData } from '@/lib/living'
 import { AUTHOR_NAME, buildOpenGraphMetadata, PLAIN_TEXT_PATH } from '@/lib/site-config'
 import { getWork, type Work } from '@/lib/work'
 import { employers } from '@/lib/work-history'
+
+/** Acultura-te's events are counted again at most once an hour. */
+export const revalidate = 3600
 
 const description =
   'João Rodrigues, senior data engineer in Lisbon: data products at work, and Acultura-te and a home server on the side.'
@@ -36,7 +41,7 @@ export default async function HomePage() {
       <SiteHeader home headline={work?.headline} cvUrl={work?.cvUrl} />
       <main>
         {data.roles.length > 0 && <Living data={data} />}
-        {work && <Words work={work} articles={data.articles} photos={data.photos.length} />}
+        {work && <Words work={work} articles={data.articles} photos={data.photos.length} events={data.events} />}
       </main>
       <SiteFooter cvUrl={work?.cvUrl} email={work?.email} />
     </div>
@@ -48,10 +53,12 @@ function Words({
   work,
   articles,
   photos,
+  events,
 }: {
   work: Work
   articles: { title: string; href: string; minutes: number }[]
   photos: number
+  events: EventCounts | null
 }) {
   return (
     <div id="words" className={styles.words}>
@@ -59,6 +66,19 @@ function Words({
         {work.claim && <p className="font-semibold">{work.claim}</p>}
         <p>{work.summary}</p>
         {work.availability && <p>{work.availability}</p>}
+      </Section>
+
+      <Section title="In João’s own words">
+        {SUBJECTS.flatMap(({ key, short, words }) =>
+          words
+            ? [
+                <figure key={key}>
+                  <figcaption className={styles.note}>{key === 'joao' ? 'What drives him' : short}</figcaption>
+                  <blockquote>{words}</blockquote>
+                </figure>,
+              ]
+            : [],
+        )}
       </Section>
 
       <Section title="Experience" id="experience">
@@ -86,6 +106,7 @@ function Words({
           <article key={title}>
             <h3>{title}</h3>
             <p>{blurb}</p>
+            {picture === 'posters' && events && <p>{eventsInWords(events)}</p>}
             <p className={styles.note}>{tags.join(', ')}</p>
             <p className={styles.links}>
               <Link href={href}>{linkLabel}</Link>

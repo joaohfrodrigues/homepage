@@ -1,6 +1,7 @@
 import 'server-only'
 import { articleHref } from '@/components/house/writing-centerpieces'
 import { getPublishedArticles } from './articles'
+import { getEventCounts, type EventCounts } from './events'
 import { getPhotoMarks, type PhotoMark } from './photos'
 import type { Work } from './work'
 import { skillSpans, timeline, type SkillSpan } from './work-history'
@@ -26,10 +27,12 @@ export interface LivingData {
   /** Brightest first. */
   photos: PhotoMark[]
   articles: { title: string; href: string; minutes: number; project: string }[]
+  /** Null when Acultura-te's files can't be read. */
+  events: EventCounts | null
 }
 
 export async function getLivingData(work: Work | null): Promise<LivingData> {
-  const articles = await getPublishedArticles()
+  const [articles, events] = await Promise.all([getPublishedArticles(), getEventCounts()])
   const experience = work?.experience ?? []
   const jobs = experience.flatMap((job) => [
     { ...job, added: false },
@@ -61,5 +64,6 @@ export async function getLivingData(work: Work | null): Promise<LivingData> {
       minutes: article.readingTime,
       project: article.project,
     })),
+    events,
   }
 }

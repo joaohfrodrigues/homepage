@@ -24,7 +24,7 @@ test.describe('SEO', () => {
     await page.goto('/writing/projects/raspberry-pi/home-server-part-1-foundation')
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       'content',
-      /What my home server runs today/
+      /What the home server runs today/
     )
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
     await expect(page.locator('meta[property="og:image"]')).toHaveCount(1)

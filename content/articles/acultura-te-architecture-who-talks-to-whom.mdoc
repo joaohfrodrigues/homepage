@@ -15,7 +15,7 @@ acultura-te is a cultural event feed and diary for the Lisbon area. Behind it is
 Three constraints shaped the design:
 
 - **No budget.** Every part has to fit a free plan. The tightest is the website host, which allows 10 ms of processor time per request.
-- **One person.** When a number on the site looks wrong, I need to find the cause in minutes.
+- **One person.** When a number on the site looks wrong, it has to be possible to find the cause in minutes.
 - **Fresh by morning.** The day's emails and Instagram posts go out in the morning, so the catalog must be updated before then.
 
 ## How
@@ -30,11 +30,11 @@ That keeps the system easy to debug. If a number is wrong, there is one place to
 
 Every morning a GitHub Actions workflow fetches the sources, cleans and enriches the events, and writes them to the database. GitHub's built-in scheduler is not a promise, though. In November and December 2026 it started these runs 8 to 10 hours late, and an import that feeds the morning emails is no use if it starts at 13:00.
 
-So a bot on a Raspberry Pi at home starts each job itself, at fixed times in Lisbon time, through GitHub's API. Failed calls are retried three times, then send me one Telegram message. GitHub's own schedule stays as a fallback, switched off by a repository setting while the Pi is in charge, so nothing runs twice.
+So a bot on a Raspberry Pi at home starts each job itself, at fixed times in Lisbon time, through GitHub's API. Failed calls are retried three times, then send João one Telegram message. GitHub's own schedule stays as a fallback, switched off by a repository setting while the Pi is in charge, so nothing runs twice.
 
 ![The jobs that run in a day, in Lisbon time.](/images/articles/a-day-on-the-clock.svg "Figure 2. A day on the clock. The Pi is the conductor; GitHub does the heavy lifting.")
 
-The trade-off is that the Pi is now a dependency for timing. If it is down, nothing starts until I hand the clock back to GitHub.
+The trade-off is that the Pi is now a dependency for timing. If it is down, nothing starts until the clock is handed back to GitHub.
 
 ### The website serves files, not queries
 
@@ -48,11 +48,11 @@ Personal data takes its own path. A visitor's diary and follows go straight from
 
 Besides keeping the clock, the Pi runs:
 
-- **A Telegram bot** that finds duplicate events and tags, answers questions about the data in plain language, and publishes Instagram posts. Its AI steps never change data themselves: they record a proposal, and I apply it with a confirm command.
-- **An admin tool** where I merge venues, approve artist pages and review flagged duplicates.
+- **A Telegram bot** that finds duplicate events and tags, answers questions about the data in plain language, and publishes Instagram posts. Its AI steps never change data themselves: they record a proposal, and João applies it with a confirm command.
+- **An admin tool** for merging venues, approving artist pages and reviewing flagged duplicates.
 - **The Instagram slide renderer**, which needs more memory than a free web host allows.
 
-These parts are reachable only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the private network from my home server series, so none of them is open to the internet.
+These parts are reachable only over [Tailscale](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel), the private network from the home server series, so none of them is open to the internet.
 
 ### AI assistants get their own door
 
@@ -63,10 +63,10 @@ An MCP server, the standard way for assistants like Claude or ChatGPT to use out
 - **04:00:** the import fetches, cleans and enriches events, then writes them to the database.
 - **00:05:** the catalog files are rebuilt and published.
 - **09:00:** notification emails go out, plus a weekend email on Thursdays.
-- **Instagram:** the bot renders and publishes the posts I set up in the admin tool.
+- **Instagram:** the bot renders and publishes the posts set up in the admin tool.
 - **Always:** any failure sends one Telegram message.
 
-My manual work is curation in the admin tool and confirming the bot's proposals.
+The manual work is curation in the admin tool and confirming the bot's proposals.
 
 ## Results
 
@@ -76,4 +76,4 @@ My manual work is curation in the admin tool and confirming the bot's proposals.
 
 ## What's next
 
-Each new part now has to answer three questions. Can it be a file instead of a request? Can the work happen at import time instead of on every visit? Can personal data skip the web server? The weak point is the Pi as the clock: if GitHub's scheduler becomes reliable, I will hand the timing back to it.
+Each new part now has to answer three questions. Can it be a file instead of a request? Can the work happen at import time instead of on every visit? Can personal data skip the web server? The weak point is the Pi as the clock: if GitHub's scheduler becomes reliable, the timing will go back to it.

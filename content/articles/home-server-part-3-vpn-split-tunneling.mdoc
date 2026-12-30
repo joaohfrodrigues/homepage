@@ -10,7 +10,7 @@ This part routes one device on the home network, the Smart TV, through a VPN, wh
 
 ## Why
 
-A VPN for the whole Pi locks you out of your own network: Plex becomes unreachable from the living room and every SSH session drops. I only needed the TV to appear to be in another country, to watch geo-blocked content. Routing just one device through a VPN is called a **split tunnel**, and WireGuard can do it with a little policy-based routing.
+A VPN for the whole Pi locks you out of your own network: Plex becomes unreachable from the living room and every SSH session drops. Only the TV needed to appear to be in another country, to watch geo-blocked content. Routing just one device through a VPN is called a **split tunnel**, and WireGuard can do it with a little policy-based routing.
 
 ## How
 
@@ -58,7 +58,7 @@ ip rule show table 51820
 
 ### The fix: a script that cleans up first
 
-Instead of running `wg-quick up` by hand, I switch servers with a small script that always starts from a clean state:
+Instead of running `wg-quick up` by hand, a small script switches servers and always starts from a clean state:
 
 ```bash
 #!/bin/bash
@@ -89,4 +89,4 @@ It does three things in order: stop every active WireGuard connection, empty the
 
 ## Result
 
-The TV streams through whichever VPN server I pick, while the dashboard, Plex and SSH stay reachable on the home network. Switching servers is one command, with no manual clean-up after a crash. [Part 4](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel) covers the opposite direction: reaching the Pi from outside the house without opening a port on the router.
+The TV streams through whichever VPN server is picked, while the dashboard, Plex and SSH stay reachable on the home network. Switching servers is one command, with no manual clean-up after a crash. [Part 4](/writing/projects/raspberry-pi/home-server-part-4-secure-tunnel) covers the opposite direction: reaching the Pi from outside the house without opening a port on the router.
