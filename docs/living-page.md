@@ -1,7 +1,8 @@
 # The living page
 
 The home page (`/`) shows João as a body made of his own data, under a sentence with two words to
-change: "Get to know **João** by **heart**". Changing a word rearranges the same marks into a chart.
+change: "Get to know **João** by **heart**". Clicking a word moves it on to the next, in the order of `views.ts`,
+and rearranges the same marks into a chart.
 The aim is that someone who closes the page feels they know him a little.
 
 ## How it fits together

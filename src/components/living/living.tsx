@@ -187,58 +187,47 @@ const DESCRIPTIONS: Record<Choice['way']['view'], string> = {
   project: '',
 }
 
+/** The one after it, and back to the first after the last. */
+const after = <T,>(items: T[], item: T) => items[(items.indexOf(item) + 1) % items.length]
+
 function Sentence({ choice: { subject, way } }: { choice: Choice }) {
   return (
     <p className={styles.sentence}>
-      Get to know{' '}
-      <Word
-        label="Subject"
-        value={subject.key}
-        color={subject.color}
-        options={SUBJECTS.map(({ key, label }) => ({ key, label }))}
-        onChange={(key) => open(key, way.key)}
-      />{' '}
+      Get to know <br className={styles.phoneBreak} />
+      <Word hint="next subject" color={subject.color} onNext={() => open(after(SUBJECTS, subject).key, way.key)}>
+        {subject.label}
+      </Word>{' '}
+      <br className={styles.phoneBreak} />
       <span className="whitespace-nowrap">
         by{' '}
-        <Word
-          label="Seen by"
-          value={way.key}
-          options={subject.ways.map(({ key }) => ({ key, label: key }))}
-          onChange={(key) => open(subject.key, key)}
-        />
+        <Word hint="next way to see it" onNext={() => open(subject.key, after(subject.ways, way).key)}>
+          {way.key}
+        </Word>
       </span>
     </p>
   )
 }
 
-/** A word of the sentence with the browser's own menu over it, so keyboards, phones and screen readers all work. */
+/** A word of the sentence that moves on to the next one when clicked, always in the same order. */
 function Word({
-  label,
-  value,
+  hint,
   color,
-  options,
-  onChange,
+  onNext,
+  children,
 }: {
-  label: string
-  value: string
+  hint: string
   color?: string
-  options: { key: string; label: string }[]
-  onChange: (key: string) => void
+  onNext: () => void
+  children: string
 }) {
   return (
-    <span className={styles.word} style={{ color }}>
-      <span aria-hidden>{options.find(({ key }) => key === value)?.label}</span>
-      <svg aria-hidden viewBox="0 0 22 16" fill="none" stroke="currentColor" strokeWidth="3.4">
-        <path d="M3 4l8 8 8-8" />
+    <button type="button" className={styles.word} style={{ color }} title={`Click for the ${hint}`} onClick={onNext}>
+      {children}
+      <span className="sr-only">, {hint}</span>
+      <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3">
+        <path d="M16.5 10a6.5 6.5 0 1 1-2-4.7M15.5 1v5h-5" />
       </svg>
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </span>
+    </button>
   )
 }
 

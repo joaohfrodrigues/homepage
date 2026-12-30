@@ -24,48 +24,26 @@
 }
 
 .word {
-    position: relative;
     display: inline-block;
     border-bottom: 3px solid;
+    font: inherit;
+    font-stretch: inherit;
     line-height: 1.12;
+    letter-spacing: inherit;
     white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
 }
 
 .word svg {
     display: inline-block;
-    width: 0.4em;
-    margin-left: 0.18em;
-    vertical-align: 0.1em;
+    width: 0.42em;
+    margin-left: 0.22em;
+    vertical-align: 0.06em;
 }
 
-/* Over the word, so the browser's own menu opens from it. */
-.word select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    appearance: none;
-    border: 0;
-    background: none;
-    color: transparent;
-    font-family: var(--font-text), sans-serif;
-    font-size: 1.125rem;
-    font-stretch: 100%;
-    letter-spacing: 0;
-    cursor: pointer;
-}
-
-.word option {
-    background: var(--paper);
-    color: var(--ink);
-}
-
-.word:has(select:focus-visible) {
-    outline: 3px solid var(--ink);
-    outline-offset: 6px;
-}
-
-.word select:focus-visible {
-    outline: 0;
+.phoneBreak {
+    display: none;
 }
 
 .stage {
@@ -476,6 +454,11 @@ button.label[aria-pressed='true'] .labelText {
         padding: 6px 0 18px;
     }
 
+    /* Each word keeps its own line, so it stays put under a thumb that keeps tapping. */
+    .phoneBreak {
+        display: block;
+    }
+
     .stage,
     .stage:is([data-view='facts'], [data-view='reading'], [data-view='project']) {
         height: auto;
@@ -540,6 +523,14 @@ button.label[aria-pressed='true'] .labelText {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .word svg {
+        transition: rotate 300ms ease-out;
+    }
+
+    .word:hover svg {
+        rotate: 90deg;
+    }
+
     .panel,
     .label {
         animation: words-in 500ms ease-out 300ms backwards;

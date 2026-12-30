@@ -1,5 +1,9 @@
 import { addressOf, SUBJECTS } from '../../src/components/living/views'
-import { test, expect } from './fixtures'
+import { test, expect, type Page } from './fixtures'
+
+/** The sentence's two words, which move on when clicked. */
+const subjectWord = (page: Page) => page.getByRole('button', { name: /, next subject$/ })
+const wayWord = (page: Page) => page.getByRole('button', { name: /, next way to see it$/ })
 
 test.describe('The living page', () => {
   const sentence = 'Get to know'
@@ -7,8 +11,8 @@ test.describe('The living page', () => {
   test('opens on João, and leads into the house without starting the game itself', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('João Rodrigues')
-    await expect(page.getByLabel('Subject')).toHaveValue('joao')
-    await expect(page.getByLabel('Seen by')).toHaveValue('heart')
+    await expect(subjectWord(page)).toContainText('João,')
+    await expect(wayWord(page)).toContainText('heart')
     await expect(page.locator('#game canvas')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'A small house to play in' }).click()
@@ -18,19 +22,22 @@ test.describe('The living page', () => {
     await expect(page.locator('canvas')).toBeVisible()
   })
 
-  test('both words change the view, its address and the way back', async ({ page }) => {
+  test('each word moves on in order, with its own address and a way back', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Subject').selectOption('João’s work')
-    await expect(page).toHaveURL('/?know=work&by=skill')
-    await page.getByLabel('Seen by').selectOption('time')
-    await expect(page).toHaveURL('/?know=work&by=time')
-    // The second word stays when the new subject has it too.
-    await page.getByLabel('Subject').selectOption('João')
+    await wayWord(page).click()
     await expect(page).toHaveURL('/?know=joao&by=time')
+    // The second word stays when the new subject has it too.
+    await subjectWord(page).click()
+    await expect(page).toHaveURL('/?know=work&by=time')
+    await wayWord(page).click()
+    await expect(page).toHaveURL('/?know=work&by=skill')
     await page.goBack()
-    await expect(page.getByLabel('Subject')).toHaveValue('work')
+    await expect(wayWord(page)).toContainText('time')
     await page.reload()
-    await expect(page.getByLabel('Seen by')).toHaveValue('time')
+    await expect(subjectWord(page)).toContainText('João’s work')
+    // Going round brings João back.
+    for (let i = 1; i < SUBJECTS.length; i++) await subjectWord(page).click()
+    await expect(page).toHaveURL('/')
   })
 
   test('a role opens to what it was about', async ({ page }) => {
@@ -38,7 +45,7 @@ test.describe('The living page', () => {
     const stage = page.getByRole('region', { name: sentence })
     await stage.getByRole('button', { name: /Scrum Master/ }).click()
     await expect(stage.getByText(/three, using Large-Scale Scrum/)).toBeVisible()
-    await page.getByLabel('Seen by').selectOption('skill')
+    await wayWord(page).click()
     await stage.getByRole('button', { name: 'Data Engineer', exact: true }).click()
     await expect(stage.getByText(/streaming lakehouse/)).toBeVisible()
   })
@@ -104,7 +111,7 @@ test.describe('The living page', () => {
     for (const subject of SUBJECTS) {
       for (const way of subject.ways) {
         await page.goto(addressOf({ subject, way }))
-        await expect(page.getByLabel('Seen by')).toHaveValue(way.key)
+        await expect(wayWord(page)).toContainText(way.key)
         expect(await page.evaluate(() => document.documentElement.scrollWidth), way.key).toBeLessThanOrEqual(360)
       }
     }
