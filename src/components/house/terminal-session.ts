@@ -1,5 +1,7 @@
+import { WORK_PATH } from '@/lib/site-links'
+
 /** A page the terminal can list as a file or folder. */
-export interface SitePage {
+interface SitePage {
   slug: string
   title: string
 }
@@ -27,8 +29,8 @@ export interface TerminalLink {
   download?: boolean
 }
 
-/** The About page, where the work lives. */
-export const WORK_LINK = { label: 'work.html: experience, projects, stack', href: '/about' }
+/** The work, on the home page outside the house. */
+export const WORK_LINK = { label: 'work.html: experience, projects, stack', href: WORK_PATH }
 
 /** The machine a prompt is on: the desk itself, or the Pi once logged in. */
 export type TerminalHost = 'desk' | 'pi'
@@ -45,7 +47,7 @@ export interface TerminalEntry {
 }
 
 /** Where the session ends up, and so where the cursor waits. */
-export const SESSION_HOST = 'pi'
+const SESSION_HOST = 'pi'
 
 /**
  * The session already on the workstation's screen when the visitor sits down:

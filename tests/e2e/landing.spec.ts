@@ -40,6 +40,21 @@ test.describe('The living page', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('the marks at the bottom open their subject, and the text stays in one place', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    const marks = page.getByRole('navigation', { name: sentence }).getByRole('link')
+    await expect(marks).toHaveCount(SUBJECTS.length)
+    const tops = new Set<number>()
+    for (const [i, subject] of SUBJECTS.entries()) {
+      await marks.nth(i).click()
+      await expect(marks.nth(i)).toHaveAttribute('aria-current', 'true')
+      await expect(marks.nth(i)).toHaveAccessibleName(subject.short)
+      tops.add(Math.round((await page.getByText(subject.ways[0].text).boundingBox())!.y))
+    }
+    expect(tops.size).toBe(1)
+  })
+
   test('nothing covers the links and buttons of any view', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     for (const subject of SUBJECTS) {
@@ -160,35 +175,35 @@ test.describe('Reader mode', () => {
     await page.goto('/house')
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Explore the house' }).click()
-    await page.getByRole('link', { name: 'About & work' }).click()
-    await expect(page.getByRole('dialog', { name: 'About João' })).toBeVisible()
+    await page.keyboard.press('m')
+    await page.getByRole('navigation', { name: 'Subjects' }).getByRole('link', { name: /^Writing/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Writing' })).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(1)
   })
 })
 
-test.describe('Landing page on a phone', () => {
+test.describe('On a phone', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
-  test('sticky menu links to projects and back to top works', async ({ page }) => {
+  test('the plain list is one tap away, and so is the way back up', async ({ page }) => {
     await page.goto('/')
-    const bar = page.getByRole('navigation', { name: 'Site', exact: true })
     const toTop = page.getByRole('button', { name: 'Back to top' })
-    await expect(bar).toBeHidden()
     await expect(toTop).toBeHidden()
-
-    const menu = page.getByRole('button', { name: 'Menu' })
-    await menu.click()
-    await bar.getByRole('link', { name: 'Projects' }).click()
-    await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport()
-    await menu.click()
-    await expect(bar.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
-    await expect(bar).toBeInViewport()
-
-    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'Plain list' }).click()
+    await expect(page.getByRole('heading', { name: 'In words' })).toBeInViewport()
     await page.locator('#experience').scrollIntoViewIfNeeded()
     await expect(toTop).toBeVisible()
     await toTop.click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('the plain pages keep their menu', async ({ page }) => {
+    await page.goto('/projects/homelab')
+    const bar = page.getByRole('navigation', { name: 'Site', exact: true })
+    await expect(bar).toBeHidden()
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await expect(bar.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
+    await page.keyboard.press('Escape')
     await expect(bar).toBeHidden()
   })
 })
@@ -217,7 +232,6 @@ test.describe('The other plain pages', () => {
     '/writing/projects/acultura-te',
     '/writing/projects/raspberry-pi/home-server-part-1-foundation',
     '/photography',
-    '/about',
     '/no-such-page',
   ]) {
     test(`${path} fits a phone without scrolling sideways`, async ({ page }) => {
@@ -256,31 +270,8 @@ test('writing can be filtered by topic', async ({ page }) => {
   await expect(articles.locator('article').first()).toBeVisible()
 })
 
-test('About puts interests first and links directly to the professional details', async ({ page }) => {
-  await page.goto('/about')
-  await expect(page.getByRole('region', {name: 'Outside work'}).getByRole('img')).toHaveCount(3)
-  await expect(page.getByRole('heading', {name: 'Side projects'})).toHaveCount(0)
-  await page.getByRole('link', {name: 'Experience & skills'}).click()
-  await expect(page.getByRole('heading', {name:'Experience', exact:true})).toBeInViewport()
-  await expect(page.getByRole('heading', {name:'Skills & tools'})).toBeVisible()
-})
-
-test('About illustrations respond to keyboard focus and respect reduced motion', async ({ page }) => {
-  await page.goto('/about')
-  const film = page.getByRole('link', { name: 'Explore the home server' })
-  await film.focus()
-  await expect.poll(() => page.evaluate(() => document.getAnimations().some(a => a instanceof CSSAnimation && a.animationName.includes('clap')))).toBe(true)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.getByRole('link', { name: 'Visit the house' }).focus()
-  expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0)
-})
-
-test('the plain list goes from experience to education, and skills are drawn on About', async ({ page }) => {
+test('the plain list goes from experience to education', async ({ page }) => {
   await page.goto('/')
   const headings = await page.locator('#words h2').allTextContents()
   expect(headings).toEqual(['In words', 'Experience', 'Projects', 'Skills', 'Articles', 'Photography', 'Education'])
-  await page.goto('/about')
-  const skills = page.getByRole('region', { name: 'Skills & tools' })
-  await expect(skills.locator('[data-animate="drawing"]')).toHaveCount(4)
-  await expect(skills.getByText('PySpark', { exact: true })).toBeVisible()
 })

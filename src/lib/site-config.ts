@@ -5,7 +5,7 @@ export const SITE_NAME = 'João Rodrigues'
 export const AUTHOR_NAME = 'João Rodrigues'
 
 export const GITHUB_URL = 'https://github.com/joaohfrodrigues'
-export const UNSPLASH_URL = 'https://unsplash.com/@joaohfrodrigues'
+const UNSPLASH_URL = 'https://unsplash.com/@joaohfrodrigues'
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/joaohfrodrigues/'
 
 /** The landing page as plain text, for AI agents and anyone who prefers it. */
@@ -32,7 +32,6 @@ export function buildOpenGraphMetadata({
   image,
   url,
   publishedTime,
-  ownImage = false,
 }: {
   type: 'article' | 'website'
   title: string
@@ -40,16 +39,14 @@ export function buildOpenGraphMetadata({
   image?: string | null
   url: string
   publishedTime?: string
-  /** The route has its own opengraph-image and twitter-image files, which only apply when no images are set here. */
-  ownImage?: boolean
 }) {
-  const images = ownImage ? {} : { images: image ? [image] : [DEFAULT_OG_IMAGE] }
+  const images = image ? [image] : [DEFAULT_OG_IMAGE]
   return {
     openGraph: {
       type,
       title,
       description,
-      ...images,
+      images,
       url,
       ...(publishedTime ? { publishedTime } : {}),
     },
@@ -57,7 +54,7 @@ export function buildOpenGraphMetadata({
       card: 'summary_large_image' as const,
       title,
       description,
-      ...images,
+      images,
     },
   }
 }

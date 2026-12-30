@@ -40,10 +40,11 @@ test.describe('SEO', () => {
     expect(response.headers()['content-type']).toContain('image/png')
   })
 
-  test('/work moved to /about, which has its own profile preview', async ({ page }) => {
-    await page.goto('/work')
-    await expect(page).toHaveURL('/about')
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/about\/opengraph-image/)
+  test('/about and /work lead to the work on the home page', async ({ page }) => {
+    for (const path of ['/about', '/work']) {
+      await page.goto(path)
+      await expect(page).toHaveURL('/?know=work&by=time')
+    }
   })
 
   test('removed pages and files answer 404', async ({ request }) => {

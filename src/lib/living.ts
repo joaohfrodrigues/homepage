@@ -5,7 +5,7 @@ import { getPhotoMarks, type PhotoMark } from './photos'
 import type { Work } from './work'
 import { skillSpans, timeline, type SkillSpan } from './work-history'
 
-export interface LivingRole {
+interface LivingRole {
   role: string
   company: string
   period: string
@@ -35,7 +35,7 @@ export async function getLivingData(work: Work | null): Promise<LivingData> {
     { ...job, added: false },
     ...job.addedRoles.map((added) => ({ ...added, company: job.company, added: true })),
   ])
-  const { bars } = timeline(experience, new Date().getFullYear())
+  const bars = timeline(experience, new Date().getFullYear())
   const roles = bars
     .flatMap(({ label, start, end, added }) => {
       const job = jobs.find((item) => item.role === label && item.added === added)

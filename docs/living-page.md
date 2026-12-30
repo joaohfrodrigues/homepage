@@ -9,12 +9,13 @@ The aim is that someone who closes the page feels they know him a little.
 
 - `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db` and the published articles.
 - `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`.
+    Each way also has its text: a sentence or two and at most two links, always shown under the title.
 - `scene.ts` says where every mark goes for a view and a size, and `engine.ts` moves and draws them.
-- `living.tsx` holds the sentence, the labels and the text beside the canvas.
+- `living.tsx` holds the sentence, the labels and whatever a view has beside the canvas; `mark.tsx` holds the subjects' small signs.
 - `src/app/page.tsx` adds the same content as a plain list under it. Screen readers, search engines
     and AI agents read that list and `/llms.txt`, so **anything new on the canvas goes in the list too**.
 
-To add a view: add it to `views.ts`, give it a case in `sceneFor` and in `Panel`, and describe it in `DESCRIPTIONS`.
+To add a view: add it to `views.ts`, give it a case in `sceneFor` (and in `Panel` if it needs more than its text), and describe it in `DESCRIPTIONS`.
 
 ## Colours
 

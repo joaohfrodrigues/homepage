@@ -13,6 +13,7 @@ import type { HouseData } from '@/lib/house'
 import { HOUSE_PATH } from '@/lib/site-config'
 import { isNight, nextSun, offsetToLisbonTime, skyAt, type Sky } from '@/lib/sun'
 import { isWeather, type Weather } from '@/lib/weather'
+import { WORK_PATH } from '@/lib/site-links'
 import { setSoundOn, useSound } from './audio'
 import { BicaPanel } from './bica-panel'
 import { ComicStrip, type ComicId } from './comic-strip'
@@ -716,7 +717,7 @@ export function HouseShell({ data, children }: Props) {
               >
                 {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
               </button>
-              <Link href="/about" scroll={false} className="pixel-button pointer-events-auto max-sm:hidden" aria-label="About & work">
+              <Link href={WORK_PATH} scroll={false} className="pixel-button pointer-events-auto max-sm:hidden" aria-label="About & work">
                 <Briefcase size={14} />
                 <span className="hidden sm:inline">About</span>
               </Link>

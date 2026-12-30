@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import type { HouseData } from '@/lib/house'
-import { Motion } from '@/components/landing/motion'
 import { ScrollControls } from '@/components/landing/scroll-controls'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -15,8 +14,8 @@ import { HouseShell } from './house-shell'
  * house (the landing page, a shared link, a search result) shows it as a plain
  * page. Opened from inside the house, the same page is a window over it.
  */
-export function isReaderPath(pathname: string): boolean {
-  return pathname === '/about' || ['/writing', '/photography'].some((root) => pathname === root || pathname.startsWith(`${root}/`))
+function isReaderPath(pathname: string): boolean {
+  return ['/writing', '/photography'].some((root) => pathname === root || pathname.startsWith(`${root}/`))
 }
 
 /**
@@ -39,8 +38,6 @@ export function HouseFrame({ data, children, cvUrl, email }: { data: HouseData; 
         <div className="site min-h-screen">
           <SiteHeader cvUrl={cvUrl} />
           <ScrollControls />
-          {/* Each page has its own pictures to animate. */}
-          <Motion key={pathname} />
           <main>{children}</main>
           <SiteFooter cvUrl={cvUrl} email={email} />
         </div>

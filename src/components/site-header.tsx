@@ -3,34 +3,18 @@
 import { ArrowDown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { AUTHOR_NAME } from '@/lib/site-config'
 import { SITE_LINKS } from '@/lib/site-links'
 
 const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline'
 
+/** The plain pages' header; the home page has its own bar. */
 export function SiteHeader({ cvUrl }: { cvUrl?: string }) {
   const path = usePathname()
-  const [section, setSection] = useState('')
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (path !== '/') return
-    const update = () => {
-      const middle = window.innerHeight / 2
-      setSection(
-        SITE_LINKS.find(({ href }) => {
-          if (!href.startsWith('/#')) return false
-          const rect = document.getElementById(href.slice(2))?.getBoundingClientRect()
-          return rect && rect.top <= middle && rect.bottom > middle
-        })?.href ?? '',
-      )
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
-  }, [path])
-  const active = path === '/' ? section : path.startsWith('/projects/') ? '/#projects' : '/' + path.split('/')[1]
+  const active = path.startsWith('/projects/') ? '/#projects' : '/' + path.split('/')[1]
   return (
     <header
       className="sticky top-0 z-30 border-b border-(--line) bg-(--paper) px-3.5 sm:px-10"

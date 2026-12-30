@@ -26,7 +26,7 @@ export const CHARACTER_ANIMS: CharacterAnim[] = ['idle', 'walk']
 export const CHARACTER_DIRECTIONS: Direction[] = ['right', 'up', 'left', 'down']
 
 export type PartName = keyof typeof PIECES.parts
-export interface PieceVariant {
+interface PieceVariant {
   id: string
   slot: number
   swatch: string

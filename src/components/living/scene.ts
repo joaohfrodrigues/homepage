@@ -22,7 +22,7 @@ export interface Label {
 }
 
 /** The body's measures: João's photography inside his work, with the projects around it. */
-export interface Body {
+interface Body {
   x: number
   y: number
   /** Everything outside the photography scales with this. */
@@ -214,6 +214,12 @@ function map(photos: LivingData['photos'], width: number, height: number, phone:
   const boxes = squares.map(([x, y, s]) => [x - s / 2, y - s / 2, x + s / 2, y + s / 2])
   const line = phone ? 15 : 22
   const labels: Label[] = []
+  if (unplaced.length > 0) {
+    const y = height - (phone ? 14 : 16) - Math.ceil(unplaced.length / perRow) * cell - (phone ? 14 : 20)
+    const text = `${unplaced.length} with no place recorded`
+    labels.push({ x: 0, y, text })
+    boxes.push([0, y, text.length * (phone ? 7 : 8.6), y + line])
+  }
   const place = [...groups].sort(([, a], [, b]) => b.n - a.n)
   for (const [name, group] of place) {
     // Vatican City's squares sit among Rome's.
@@ -236,14 +242,6 @@ function map(photos: LivingData['photos'], width: number, height: number, phone:
     if (!free) continue
     boxes.push([free[0], free[1], free[0] + w, free[1] + line])
     labels.push({ x: free[0], y: free[1], text: name })
-  }
-  if (unplaced.length > 0) {
-    const rows = Math.ceil(unplaced.length / perRow)
-    labels.push({
-      x: 0,
-      y: height - (phone ? 14 : 16) - rows * cell - (phone ? 14 : 20),
-      text: `${unplaced.length} with no place recorded`,
-    })
   }
   return { squares, labels }
 }
@@ -357,12 +355,12 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
     }
     case 'day':
       show.server = 1
-      scene.server = [width * (phone ? 0.5 : 0.68), height / 2, Math.min(height, width) / (phone ? 196 : 206), 1]
+      scene.server = [width / 2, height / 2, Math.min(height, width) / (phone ? 196 : 206), 1]
       break
     case 'room': {
       show.house = 1
-      const tile = Math.min((phone ? width : width * 0.52) / MAP_WIDTH, height / MAP_HEIGHT)
-      const x = width * (phone ? 0.5 : 0.7)
+      const tile = Math.min(width / MAP_WIDTH, height / MAP_HEIGHT)
+      const x = width / 2
       scene.house = [x, height / 2, tile, 0]
       const named = phone ? ['living', 'bedroom', 'kitchen', 'study'] : ['living', 'bedroom', 'kitchen', 'study', 'bathroom']
       scene.labels = ROOMS.filter(({ id }) => named.includes(id)).map(({ name, rect }) => ({

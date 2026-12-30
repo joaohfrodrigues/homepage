@@ -7,19 +7,6 @@ summary: >-
 availability: ''
 cvUrl: /joao-rodrigues-cv.pdf
 email: ''
-strengths:
-  - title: Data engineering
-    text: Building pipelines with Python, SQL and PySpark, from raw events to datasets people can query.
-    picture: lakehouse
-  - title: Cloud & automation
-    text: Reusable infrastructure with Terraform and automated deployments on AWS.
-    picture: schema
-  - title: Product thinking
-    text: Turning business needs into API design decisions and roadmap priorities.
-    picture: agents
-  - title: Growing teams
-    text: Technical interviews, onboarding and mentoring, plus internal courses on DevOps, CI/CD and generative AI.
-    picture: teams
 experience:
   - role: Senior Data Engineer
     tags: [AWS, Python, Data modelling, Product ownership]

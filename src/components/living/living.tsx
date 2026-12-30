@@ -7,14 +7,14 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { LivingData } from '@/lib/living'
 import { cn } from '@/lib/utils'
-import { BLUES, HOUSE_COLOURS, HOUSE_PIXELS, LivingEngine, type Part } from './engine'
+import { BLUES, LivingEngine, type Part } from './engine'
+import { Mark } from './mark'
 import { sceneFor, type Label } from './scene'
 import styles from './living.module.css'
 import { addressOf, choose, SUBJECTS, type Choice, type Subject } from './views'
 
 interface Props {
   data: LivingData
-  facts: { term: string; text: string }[]
 }
 
 /** The sentence, and the body of data that rearranges to match it. */
@@ -48,7 +48,7 @@ const go = (choice: Choice) => window.history.pushState(null, '', addressOf(choi
 /** Opens a subject, by the same way as now when it has it. */
 const open = (key: string, by?: string) => go(choose(key, by))
 
-function LivingStage({ data, facts, choice }: Props & { choice: Choice }) {
+function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const { subject, way } = choice
   const view = way.view
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -95,6 +95,14 @@ function LivingStage({ data, facts, choice }: Props & { choice: Choice }) {
   return (
     <section aria-label="Get to know João" className={styles.living}>
       <Sentence choice={choice} />
+      <div key={subject.key + way.key} className={styles.text}>
+        <p>{way.text}</p>
+        {way.links?.map(({ href, label }) => (
+          <Link key={href} href={href}>
+            {label}
+          </Link>
+        ))}
+      </div>
       <div className={styles.stage} data-view={view}>
         <canvas
           ref={canvas}
@@ -140,32 +148,30 @@ function LivingStage({ data, facts, choice }: Props & { choice: Choice }) {
         )}
         {photo && size && <PhotoCard data={data} picked={photo} width={size.width} height={size.height} />}
         <div key={subject.key + way.key} className={styles.panel} data-view={view}>
-          <Panel data={data} facts={facts} choice={choice} role={shownRole} onRole={setRole} />
+          <Panel data={data} choice={choice} role={shownRole} onRole={setRole} />
         </div>
       </div>
       <div className={styles.controls}>
-        <nav aria-label="Get to know" className={styles.subjects}>
+        <nav aria-label="Get to know" className={styles.marks}>
           {SUBJECTS.map((item) => (
             <a
               key={item.key}
               href={addressOf(choose(item.key))}
               aria-current={item === subject ? 'true' : undefined}
-              style={{ '--subject': item.color } as React.CSSProperties}
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey) return
                 event.preventDefault()
                 open(item.key)
               }}
             >
-              {item.short}
+              <Mark subject={item.key} />
+              <span className={styles.markName}>{item.short}</span>
             </a>
           ))}
-          <a href="#words">Plain list</a>
         </nav>
         {!reduced && (
-          <button type="button" className={styles.pause} onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-            {paused ? 'Move' : 'Pause'}
+          <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-label={paused ? 'Move' : 'Pause'}>
+            {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
           </button>
         )}
       </div>
@@ -179,7 +185,6 @@ const DESCRIPTIONS: Record<Choice['way']['view'], string> = {
   time: 'João’s roles as bars from the first job to today',
   skill: 'The main skills of each role as bars from the first job to today',
   place: 'João’s photographs, each near where it was taken',
-  facts: '',
   step: 'About 3,000 events in four groups, from loose to ordered',
   day: 'A dial with 96 health checks, seven nightly backups, a dozen services and two disks',
   room: 'The floor plan of The House',
@@ -292,122 +297,36 @@ interface PanelProps extends Props {
   onRole: (role: number) => void
 }
 
-/** The words beside the canvas. */
-function Panel({ data, facts, choice: { subject, way }, role, onRole }: PanelProps) {
+/** What some views have beside the canvas or in its place. */
+function Panel({ data, choice: { subject, way }, role, onRole }: PanelProps) {
   switch (way.view) {
     case 'heart':
       return <Legend data={data} />
     case 'time':
     case 'skill':
       return <Role data={data} role={role} onRole={onRole} picker={way.view === 'skill'} />
-    case 'facts':
-      return (
-        <dl className={styles.facts}>
-          {facts.map(({ term, text }) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{text}</dd>
-            </div>
-          ))}
-        </dl>
-      )
-    case 'place':
-      return <p className={styles.hint}>Choose a square to see the photograph.</p>
-    case 'step':
-      return (
-        <p className={styles.links}>
-          <a href="https://aculturate.pt">Visit Acultura-te</a>
-          <Link href="/projects/acultura-te">How it works</Link>
-        </p>
-      )
-    case 'day':
-      return (
-        <>
-          <ul className={styles.rhythms}>
-            <li>96 health checks a day</li>
-            <li>A backup every night of the week</li>
-            <li>About a dozen services</li>
-            <li>Two disks with the same data</li>
-          </ul>
-          <p>It also starts Acultura-te’s jobs every day, on time.</p>
-          <p className={styles.links}>
-            <Link href="/projects/homelab">See how it runs</Link>
-          </p>
-        </>
-      )
-    case 'room':
-      return (
-        <>
-          <p>
-            A pixel-art flat in Lisbon to walk around, with missions and shared leaderboards. João and Zeno are home.
-          </p>
-          <p className={styles.links}>
-            <Link href="/house">Play the game</Link>
-            <Link href="/projects/house">How it is made</Link>
-          </p>
-        </>
-      )
     case 'reading':
     case 'project':
       return <Articles data={data} subject={subject} grouped={way.view === 'project'} />
+    default:
+      return null
   }
 }
 
 function Legend({ data }: { data: LivingData }) {
-  const rows: { part: Part; text: string; mark: React.ReactNode }[] = [
-    {
-      part: 'work',
-      text: `Data work since ${Math.floor(data.span[0])}`,
-      mark: <path d="M4 18A15 15 0 0 1 20 6" stroke="#16213a" strokeWidth="8" />,
-    },
-    {
-      part: 'photography',
-      text: `Photography, ${data.photos.length} pictures`,
-      mark: <rect x="4" y="4" width="16" height="16" fill="#1b46a8" />,
-    },
-    {
-      part: 'home-server',
-      text: 'A home server that keeps the beat',
-      mark: <circle cx="12" cy="12" r="8" fill="#2a9d6f" />,
-    },
-    {
-      part: 'acultura-te',
-      text: 'Acultura-te, and the events it puts in order',
-      mark: (
-        <>
-          <circle cx="9" cy="14" r="7" fill="#f2bd3a" />
-          {[
-            [18, 5],
-            [21, 11],
-            [19, 18],
-          ].map(([x, y]) => (
-            <circle key={y} cx={x} cy={y} r="2" stroke="#16213a" strokeWidth="1.2" />
-          ))}
-        </>
-      ),
-    },
-    {
-      part: 'house',
-      text: 'A small house to play in',
-      mark: (
-        <g transform="translate(.2 1.5) scale(1.4)" shapeRendering="crispEdges">
-          {HOUSE_PIXELS.flatMap((row, y) =>
-            [...row].map((pixel, x) =>
-              pixel === '.' ? null : <rect key={`${x},${y}`} x={x} y={y} width="1" height="1" fill={HOUSE_COLOURS[pixel]} />,
-            ),
-          )}
-        </g>
-      ),
-    },
+  const rows: { part: Part; text: string }[] = [
+    { part: 'work', text: `Data work since ${Math.floor(data.span[0])}` },
+    { part: 'photography', text: `Photography, ${data.photos.length} pictures` },
+    { part: 'home-server', text: 'A home server that keeps the beat' },
+    { part: 'acultura-te', text: 'Acultura-te, and the events it puts in order' },
+    { part: 'house', text: 'A small house to play in' },
   ]
   return (
     <ul className={styles.legend}>
-      {rows.map(({ part, text, mark }) => (
+      {rows.map(({ part, text }) => (
         <li key={part}>
           <button type="button" onClick={() => open(part)}>
-            <svg aria-hidden viewBox="0 0 24 24" fill="none">
-              {mark}
-            </svg>
+            <Mark subject={part} />
             <span>{text}</span>
           </button>
         </li>
@@ -449,7 +368,6 @@ function Role({
         </p>
         <p>{shown.outcome}</p>
       </div>
-      {picker && <p className={styles.note}>Bars show the main skills of each role, not everything used.</p>}
     </>
   )
 }
@@ -466,8 +384,7 @@ function Articles({ data, subject, grouped }: { data: LivingData; subject: Subje
       }))
     : [{ title: '', items: shown }]
   return (
-    <>
-      <div className={cn(grouped && styles.groups)}>
+    <div className={cn(grouped && styles.groups)}>
         {groups.map(({ title, items }) => (
           <div key={title}>
             {title && <h2 className={styles.roleName}>{title}</h2>}
@@ -488,8 +405,6 @@ function Articles({ data, subject, grouped }: { data: LivingData; subject: Subje
             </ul>
           </div>
         ))}
-      </div>
-      <p className={styles.note}>These articles were written with AI. The longer the bar, the longer the read.</p>
-    </>
+    </div>
   )
 }

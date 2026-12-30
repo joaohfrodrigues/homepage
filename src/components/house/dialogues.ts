@@ -2,6 +2,7 @@ import type { DialogueId, PanelId } from '@/game/bridge'
 import { isMissionComplete, type MissionId } from '@/game/missions'
 import type { Season } from '@/game/seasons'
 import type { Weather } from '@/lib/weather'
+import { WORK_PATH } from '@/lib/site-links'
 import { DOZE_AT, TIPSY_AT } from './intoxication'
 import type { VisitorStats } from './visitor-stats'
 
@@ -57,8 +58,8 @@ function rotate<T>(options: T[], turn: number): T {
   return options[turn % options.length]
 }
 
-/** João's one personal topic: his work, on the About page. */
-const WORK_CHOICE: DialogueChoice = { label: 'What do you do for work?', kind: 'link', href: '/about' }
+/** João's one personal topic: his work, on the home page. */
+const WORK_CHOICE: DialogueChoice = { label: 'What do you do for work?', kind: 'link', href: WORK_PATH }
 
 /** How the host ends a chat, varied the same way. */
 const GOODBYES = ['See you around', 'Catch you later', 'Até já!']
@@ -242,9 +243,9 @@ export function buildDialogue(
       return {
         lines: [
           'Today’s post, stacked on the console by the door.',
-          'A postcard on top: “Curious who built this place? It’s all on the About page.”',
+          'A postcard on top: “Curious who built this place? It’s all outside, on the site.”',
         ],
-        choices: [{ label: 'Who built this place?', kind: 'link', href: '/about' }, { label: 'Put it back', kind: 'close' }],
+        choices: [{ label: 'Who built this place?', kind: 'link', href: WORK_PATH }, { label: 'Put it back', kind: 'close' }],
       }
     case 'front-door':
       return {

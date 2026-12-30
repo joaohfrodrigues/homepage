@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Briefcase } from 'lucide-react'
 import type { Weather } from '@/lib/weather'
 import { openPage } from './house-navigation'
+import { WORK_PATH } from '@/lib/site-links'
 import { Sorter } from './sorter'
 import { PanelWindow } from './panel-window'
 import * as sfx from './sfx'
@@ -97,7 +98,7 @@ function MatrixRain({ onDone }: { onDone: () => void }) {
 
 /**
  * The study workstation: a terminal on the desk monitor, logged into the Pi at
- * the end of the desk. The session the host left on screen links the About page;
+ * the end of the desk. The session the host left on screen links his work;
  * from there the visitor can `ls`, `cd` and `open` their way round the site,
  * run the home server series' commands, or look for what `help` leaves out.
  */
@@ -279,7 +280,7 @@ export function TerminalPanel({ info, weather, onClose }: Props) {
         Type <kbd>help</kbd> to look around, <kbd>exit</kbd> or Escape to step away.
       </p>
       <div className="mt-4 flex justify-center">
-        <Link href="/about" scroll={false} className="pixel-button pointer-coarse:min-h-11">
+        <Link href={WORK_PATH} scroll={false} className="pixel-button pointer-coarse:min-h-11">
           <Briefcase size={14} />
           Experience and projects
         </Link>

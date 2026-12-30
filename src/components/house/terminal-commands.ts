@@ -14,7 +14,7 @@ export type FsNode =
   | { kind: 'file'; name: string; href?: string; download?: boolean; text?: string; hidden?: boolean }
 
 /** Secrets the shell keeps; finding a few earns the Root access sticker. */
-export type TerminalEgg = 'sudo' | 'bica' | 'zeno' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
+type TerminalEgg = 'sudo' | 'bica' | 'zeno' | 'rm' | 'vim' | 'matrix' | 'plan' | 'lisbon'
 
 export type TerminalSound = 'bell' | 'meow' | 'steam'
 
@@ -38,7 +38,7 @@ export interface ShellContext {
   random: () => number
 }
 
-export type ShellEffect =
+type ShellEffect =
   | { type: 'open'; href: string; download?: boolean }
   | { type: 'clear' }
   | { type: 'close' }
@@ -111,11 +111,11 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
     kind: 'dir',
     name: '~',
     children: [
-      { kind: 'file', name: 'about.md', href: '/about', text: 'Who built this house, and what they do for a living.' },
+      { kind: 'file', name: 'about.md', href: WORK_LINK.href, text: 'Who built this house, and what they do for a living.' },
       {
         kind: 'dir',
         name: 'work',
-        href: '/about',
+        href: WORK_LINK.href,
         children: [page('work.html', WORK_LINK.href)],
       },
       {

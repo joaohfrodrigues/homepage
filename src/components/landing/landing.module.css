@@ -92,7 +92,7 @@
 /* Columns of cells */
 
 .columns {
-    --columns: 4;
+    --columns: 3;
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     border-top: 1px solid var(--line);
@@ -103,24 +103,6 @@
 .columns > * {
     margin-left: -1px;
     border-left: 1px solid var(--line);
-}
-
-.picture {
-    display: block;
-    width: 100%;
-    max-width: 180px;
-    margin: 0 auto;
-    padding: 8px 0 16px;
-}
-
-/* Each piece of a drawing grows from its own middle. */
-.page [data-animate='drawing'] svg * {
-    transform-box: fill-box;
-    transform-origin: center;
-}
-
-.columns.jobs {
-    --columns: 3;
 }
 
 .more {
@@ -177,18 +159,14 @@
     .lead {
         grid-template-columns: 1fr;
     }
-
-    .columns {
-        --columns: 2;
-    }
 }
 
 @media (max-width: 900px) {
-    .columns.jobs {
+    .columns {
         --columns: 1;
     }
 
-    .jobs > * + * {
+    .columns > * + * {
         border-top: 1px solid var(--line);
     }
 }
@@ -200,14 +178,6 @@
 
     .band {
         padding: 0 14px;
-    }
-
-    .columns {
-        --columns: 1;
-    }
-
-    .columns > * + * {
-        border-top: 1px solid var(--line);
     }
 
     .cell,
@@ -319,17 +289,6 @@
 }
 
 @media (max-width: 720px) {
-    .columns .cell:has(.picture) {
-        display: grid;
-        grid-template-columns: 20% 1fr;
-        gap: 6px 16px;
-        padding-block: 18px;
-    }
-    .picture {
-        grid-row: span 2;
-        align-self: center;
-        padding: 0;
-    }
     .flow {
         grid-template-columns: 1fr;
     }

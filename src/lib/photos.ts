@@ -67,7 +67,7 @@ export interface Collection {
 
 export type SortOrder = 'popular' | 'recent'
 
-export type AlbumBadgeType = 'recent' | 'popular' | 'downloads' | 'updated'
+type AlbumBadgeType = 'recent' | 'popular' | 'downloads' | 'updated'
 
 export interface AlbumBadge {
   type: AlbumBadgeType
@@ -154,7 +154,7 @@ export function computeAlbumBadges(collections: Collection[]): Map<string, Album
  * Render them as "Munich/Vienna · 2023" for clarity. Titles that don't match the
  * prefix pattern are returned unchanged.
  */
-export function formatCollectionTitle(title: string): string {
+function formatCollectionTitle(title: string): string {
   const match = title.match(/^(\d{2})'\s*(.+)$/)
   if (!match) return title
   return `${match[2]} · 20${match[1]}`

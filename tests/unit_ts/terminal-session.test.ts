@@ -18,7 +18,7 @@ const links = (info: WorkstationInfo, command: string) =>
     .output.flatMap((output) => (output.kind === 'links' ? output.links : []))
 
 describe('The workstation terminal', () => {
-  test('logs into the Pi, then lists the projects and the way to the About page', () => {
+  test('logs into the Pi, then lists the projects and the way to the work', () => {
     const session = workstationSession(INFO)
     expect(session.map((entry) => `${entry.host}$ ${entry.command}`)).toEqual([
       'desk$ ssh pi',
@@ -32,8 +32,8 @@ describe('The workstation terminal', () => {
     expect(links(INFO, 'ls ~/projects')).toContainEqual({ label: 'home-server/', href: '/writing/projects/raspberry-pi' })
   })
 
-  test('ends on a link to the About page', () => {
-    expect(links(INFO, 'open ~/work')).toEqual([{ label: 'work.html: experience, projects, stack', href: '/about' }])
+  test('ends on a link to the work', () => {
+    expect(links(INFO, 'open ~/work')).toEqual([{ label: 'work.html: experience, projects, stack', href: '/?know=work&by=time' }])
   })
 
   test('skips what it does not know', () => {

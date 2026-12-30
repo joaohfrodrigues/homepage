@@ -111,17 +111,17 @@ test.describe('House', () => {
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('m')
     const directory = page.getByRole('dialog', { name: 'What are you after?' })
-    await directory.getByRole('navigation', { name: 'Subjects' }).getByRole('link', { name: /^About & work/ }).click()
-    const about = page.getByRole('dialog', { name: 'About João' })
-    await expect(about).toBeVisible()
+    await directory.getByRole('navigation', { name: 'Subjects' }).getByRole('link', { name: /^Writing/ }).click()
+    const writing = page.getByRole('dialog', { name: 'Writing' })
+    await expect(writing).toBeVisible()
     await expect(directory).not.toBeVisible()
     await page.getByRole('button', { name: 'Close and return to the house' }).click()
     await expect(page).toHaveURL('/house')
-    await expect(about).not.toBeVisible()
+    await expect(writing).not.toBeVisible()
     await expect(directory).not.toBeVisible()
     // Back steps out of the house rather than reopening the page just closed.
     await page.goBack()
-    await expect(page).not.toHaveURL(/\/about/)
+    await expect(page).not.toHaveURL(/\/writing/)
   })
 
   test('Escape steps up from a collection to the gallery, then to the house', async ({ page }) => {
@@ -544,11 +544,10 @@ test.describe('Back closes what is open over the house', () => {
   test('a page opened from the directory takes its place in history', async ({ page }) => {
     await page.keyboard.press('m')
     await subjects(page).getByRole('link', { name: /^About & work/ }).click()
-    const about = page.getByRole('dialog', { name: 'About João' })
-    await expect(about).toBeVisible()
+    await expect(page).toHaveURL('/?know=work&by=time')
+    await expect(page.locator('#game canvas')).toHaveCount(0)
     await page.goBack()
     await expect(page).toHaveURL('/house')
-    await expect(about).not.toBeVisible()
     await expect(page.getByRole('dialog', { name: 'What are you after?' })).not.toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(BLANK)
@@ -598,15 +597,14 @@ test.describe('Welcome card', () => {
     await expect(card).not.toBeVisible()
   })
 
-  test('its link opens the About page and closing it returns to the house without the card', async ({ page }) => {
+  test('its link leads to the home page, and Back returns to the house without the card', async ({ page }) => {
     await page.goto('/house')
     const card = page.getByRole('dialog', { name: 'Welcome to the house' })
     await card.getByRole('link', { name: 'Who built it?' }).click()
-    const about = page.getByRole('dialog', { name: 'About João' })
-    await expect(about).toBeVisible()
-    await expect(card).not.toBeVisible()
-    await page.getByRole('button', { name: 'Close and return to the house' }).click()
+    await expect(page).toHaveURL('/?know=work&by=time')
+    await page.goBack()
     await expect(page).toHaveURL('/house')
+    await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await expect(card).not.toBeVisible()
   })
 

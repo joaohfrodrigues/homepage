@@ -5,7 +5,6 @@ import { Living } from '@/components/living/living'
 import styles from '@/components/living/living.module.css'
 import { PersonJsonLd } from '@/components/person-jsonld'
 import { SiteFooter } from '@/components/site-footer'
-import { SiteHeader } from '@/components/site-header'
 import { getLivingData } from '@/lib/living'
 import { AUTHOR_NAME, buildOpenGraphMetadata, PLAIN_TEXT_PATH } from '@/lib/site-config'
 import { getWork, type Work } from '@/lib/work'
@@ -32,35 +31,28 @@ export default async function HomePage() {
   return (
     <div className="site min-h-screen">
       <PersonJsonLd work={work} />
-      <SiteHeader cvUrl={work?.cvUrl} />
       <ScrollControls />
-      <main>
-        <div className={styles.name}>
-          <h1>{AUTHOR_NAME}</h1>
-          <p>{work?.headline}</p>
+      <header className={styles.bar}>
+        <div>
+          <div className={styles.name}>
+            <h1>{AUTHOR_NAME}</h1>
+            <p>{work?.headline}</p>
+          </div>
+          <a href="#words">Plain list</a>
+          {work?.cvUrl && (
+            <a download href={work.cvUrl} aria-label="Download CV (PDF)" className="font-semibold text-(--link)">
+              CV
+            </a>
+          )}
         </div>
-        {data.roles.length > 0 && <Living data={data} facts={factsOf(work)} />}
+      </header>
+      <main>
+        {data.roles.length > 0 && <Living data={data} />}
         {work && <Words work={work} articles={data.articles} photos={data.photos.length} />}
       </main>
       <SiteFooter cvUrl={work?.cvUrl} email={work?.email} />
     </div>
   )
-}
-
-/** The short version, for "Get to know João by facts". */
-function factsOf(work: Work | null) {
-  if (!work) return []
-  const [now, ...before] = work.experience
-  const named = ({ role, company, period }: Work['experience'][number]) => `${role} at ${company}, ${period}.`
-  const added = work.experience.flatMap(({ addedRoles }) => addedRoles)
-  return [
-    { term: 'Now', text: named(now) },
-    { term: 'Before', text: before.map(named).join(' ') },
-    { term: 'Added roles', text: added.map(({ role, period }) => `${role}, ${period}.`).join(' ') },
-    { term: 'Works with', text: `${work.stack.slice(0, 2).flatMap(({ items }) => items).join(', ')}.` },
-    { term: 'Projects', text: `${work.projects.map(({ title }) => title).join(', ')}.` },
-    { term: 'Studied', text: work.education.map(({ degree, school }) => `${degree}, ${school}.`).join(' ') },
-  ].filter(({ text }) => text.length > 1)
 }
 
 /** Everything the canvas shows, as a plain list. */

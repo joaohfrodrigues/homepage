@@ -57,7 +57,7 @@ test.describe('The workstation terminal', () => {
     const panel = await openTerminal(page)
     await page.keyboard.type('open about.md')
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/about')
+    await expect(page).toHaveURL('/?know=work&by=time')
     await expect(panel).not.toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL('/house')

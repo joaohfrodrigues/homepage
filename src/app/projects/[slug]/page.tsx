@@ -56,15 +56,15 @@ const details = {
     steps: [
       [
         'Explore',
-        'Walk around my Lisbon flat in the browser. The camera opens my photographs and the bookshelves lead to my writing.',
+        'Walk around a Lisbon flat in the browser. The camera opens the photography, and the bookshelves lead to the articles.',
       ],
       [
         'Draw',
-        'I use code to draw pixel sprites and Phaser to run the game. Next.js serves the same articles and photos outside the house.',
+        'Most of the furniture is drawn in code, and Phaser runs the game. Next.js serves the same articles and photography outside the house.',
       ],
       [
         'Update',
-        'A scheduled Python pipeline brings in new photographs and viewing history so the objects in the flat can change over time.',
+        'A daily Python job brings in new photographs. The light, the weather and the seasons in the flat follow the real ones in Lisbon.',
       ],
     ],
   },
@@ -139,7 +139,7 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             </div>
             <h2 className={styles.sectionTitle}>{slug === 'homelab' ? 'Inside the home server' : 'How it works'}</h2>
-            <div className={styles.columns + ' ' + styles.jobs}>
+            <div className={styles.columns}>
               {detail.steps.map(([title, text]) => (
                 <section key={title} className={styles.cell}>
                   <h3 className={styles.itemTitle}>{title}</h3>

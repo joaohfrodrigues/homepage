@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { Home, User } from 'lucide-react'
+import { WORK_PATH } from '@/lib/site-links'
 import { PanelWindow } from './panel-window'
 
 const BUTTON = 'pixel-button justify-center pointer-coarse:min-h-11'
@@ -23,7 +24,7 @@ export function WelcomeCard({ onClose }: { onClose: () => void }) {
           <Home size={14} />
           Explore the house
         </button>
-        <Link href="/about" scroll={false} onClick={onClose} className={BUTTON}>
+        <Link href={WORK_PATH} scroll={false} onClick={onClose} className={BUTTON}>
           <User size={14} />
           Who built it?
         </Link>

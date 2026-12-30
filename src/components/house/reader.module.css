@@ -107,31 +107,3 @@
         padding: 12px 18px 40px;
     }
 }
-
-.portrait {
-    float: right;
-    width: clamp(88px, 24vw, 180px);
-    height: auto;
-    margin: 0 0 16px 20px;
-}
-
-@media (min-width: 960px) {
-    .header:has(.portrait) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) min(26vw, 320px);
-        column-gap: 48px;
-        align-items: start;
-    }
-
-    .intro:has(.portrait) {
-        grid-column: 1;
-    }
-
-    .intro .portrait {
-        position: absolute;
-        top: 48px;
-        right: 32px;
-        width: min(26vw, 320px);
-        margin: 0;
-    }
-}
