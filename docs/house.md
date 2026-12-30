@@ -6,7 +6,8 @@ a plain HTML version for screen readers, crawlers and visitors without JavaScrip
 
 ## Reader mode
 
-Writing (`/writing/**`) and photography (`/photography/**`) have one source each but two looks. Reached from outside the house (the home page, a shared link, a search result),
+Writing (`/writing/**`) and photography (`/photography/**`) have one source each but two looks.
+Reached from outside the house (the home page, a shared link, a search result),
 they show as plain pages under the site header, and the game doesn't load. The `.site` class in
 `globals.css` swaps the pixel font, buttons and accent for the plain look, on the project pages'
 grid. Opened from inside the house, they're windows over it. `HouseFrame` (`house-frame.tsx`) picks
@@ -51,7 +52,8 @@ article they come from. `help` doesn't list everything; finding three secret com
 sticker.
 
 João and Zeno, his cat, are characters here (`host` and `cat` in the code). Keep other personal
-details out of the house: it links to his work on the home page (`WORK_PATH`) for the rest. João gives a welcome on the first
+details out of the house: it links to his work on the home page (`WORK_PATH`) for the rest. João
+gives a welcome on the first
 chat, then one tip per chat about something the visitor hasn't found yet (`hostTips` in `dialogues.ts`).
 
 ## Progress

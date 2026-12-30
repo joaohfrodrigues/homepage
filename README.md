@@ -15,7 +15,8 @@ a small game of its own.
     data, with the same content as a plain list under it and as plain text at `/llms.txt`.
     See [docs/living-page.md](./docs/living-page.md).
 - **Project pages** (`/projects/<slug>`, `src/app/projects/[slug]/page.tsx`) — title, blurb and tags come
-    from `content/work.yaml`; the three steps are in `details` in the page and the drawings in `public/images/landing/`. A new project needs both,
+    from `content/work.yaml`; the three steps are in `details` in the page and the drawings in
+    `public/images/landing/`. A new project needs both,
     plus its slug in `src/app/sitemap.ts`.
 - **Work content** (`content/work.yaml`, the Keystatic `work` singleton) — feeds the home page, the project
     pages and `/llms.txt`. The charts are drawn from the periods, so write them as `May 2021 – now`.
