@@ -2,47 +2,19 @@
 
 import { useEffect } from 'react'
 
-const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.3, 1)'
-const OVERSHOOT = 'cubic-bezier(0.25, 1.08, 0.4, 1)'
+const EASING = 'cubic-bezier(0.25, 1.08, 0.4, 1)'
+const DURATION = 360
+/** How long a drawing's pieces take to all get going. */
+const SPREAD = 160
 
-type Kind = 'drawing' | 'timeline' | 'photo'
-
-/** What moves in each kind of element, how it starts out, and how long the pieces take to all get going. */
-const KINDS: Record<
-  Kind,
-  { pieces: (el: Element) => Element[]; from: Keyframe; duration: number; spread: number; easing: string }
-> = {
-  // A drawing's shapes pop in one after the other, back to front.
-  drawing: {
-    pieces: (el) => {
-      const shapes = [...el.querySelectorAll(':scope > svg > *')]
-      return shapes.length === 1 ? [...shapes[0].children] : shapes
-    },
-    from: { opacity: 0, transform: 'translateY(8px) scale(0.94)' },
-    duration: 360,
-    spread: 160,
-    easing: OVERSHOOT,
-  },
-  // The timeline's bars grow from their start date, oldest first.
-  timeline: {
-    pieces: (el) => [...el.querySelectorAll('[data-bar]')],
-    from: { clipPath: 'inset(0 100% 0 0)' },
-    duration: 480,
-    spread: 240,
-    easing: EASE_OUT,
-  },
-  // Not with a clip-path: the observer never sees an element that is clipped away.
-  photo: {
-    pieces: (el) => [el],
-    from: { opacity: 0, transform: 'scale(0.98)' },
-    duration: 420,
-    spread: 0,
-    easing: EASE_OUT,
-  },
+/** A drawing's shapes, which pop in one after the other, back to front. */
+function piecesOf(drawing: Element) {
+  const shapes = [...drawing.querySelectorAll(':scope > svg > *')]
+  return shapes.length === 1 ? [...shapes[0].children] : shapes
 }
 
 /**
- * Animates the page's `data-animate` elements the first time each scrolls into
+ * Animates the page's drawings (`data-animate`) the first time each scrolls into
  * view. Only pictures move, never text. The server's HTML shows everything, so
  * nothing is missing without JavaScript or with reduced motion.
  */
@@ -57,13 +29,12 @@ export function Motion() {
           if (!isIntersecting) continue
           observer.unobserve(target)
           if (target.getBoundingClientRect().top < 0 || reduced.matches) continue
-          const { pieces, from, duration, spread, easing } = KINDS[target.getAttribute('data-animate') as Kind]
-          const parts = pieces(target)
+          const parts = piecesOf(target)
           parts.forEach((part, i) => {
-            const animation = part.animate([from, {}], {
-              duration,
-              delay: (i / parts.length) * spread,
-              easing,
+            const animation = part.animate([{ opacity: 0, transform: 'translateY(8px) scale(0.94)' }, {}], {
+              duration: DURATION,
+              delay: (i / parts.length) * SPREAD,
+              easing: EASING,
               fill: 'backwards',
             })
             active.add(animation)

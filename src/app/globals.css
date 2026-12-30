@@ -175,25 +175,26 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-kerning: normal;
-    --link: #1b3fc4;
-    --wash: #dde4f5;
-    --ink: #10204a;
-    --paper: #eef1ed;
-    --line: #bac4c4;
-    --quiet: #46546f;
-    --muted-foreground: 220 23% 35%;
-    --border: 180 8% 75%;
-    --ring: 227 76% 44%;
-    --font-pixel: var(--font-archivo);
-    --font-pixel-digits: var(--font-archivo);
+    --link: #1b46a8;
+    --wash: #e6ecf8;
+    --ink: #16213a;
+    --paper: #f7f8f6;
+    --line: #d2d7d8;
+    --quiet: #56607a;
+    --muted-foreground: 223 17% 41%;
+    --border: 190 7% 84%;
+    --ring: 222 72% 38%;
+    --font-pixel: var(--font-text);
+    --font-pixel-digits: var(--font-text);
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-archivo), Arial, sans-serif;
+    font-family: var(--font-text), Arial, sans-serif;
 }
 
 .site h1 {
-    font-stretch: 125%;
-    font-weight: 700;
+    font-family: var(--font-display), var(--font-text), sans-serif;
+    font-stretch: 88%;
+    font-weight: 600;
     letter-spacing: -0.02em;
 }
 
@@ -211,7 +212,7 @@
     --tw-prose-links: var(--link);
     --tw-prose-code: var(--ink);
     --tw-prose-pre-bg: var(--ink);
-    --tw-prose-pre-code: #eef1ed;
+    --tw-prose-pre-code: #f7f8f6;
     --tw-prose-bullets: var(--link);
     --tw-prose-counters: var(--quiet);
     --tw-prose-hr: var(--line);
@@ -224,9 +225,8 @@
 }
 
 .site .prose :is(h2, h3) {
-    font-stretch: 125%;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .site .prose pre {
@@ -244,14 +244,14 @@
 /* The article charts' neutral colours; their coloured parts stay as drawn. */
 .site svg.af {
     --bg: #fff;
-    --ink: #10204a;
-    --mut: #46546f;
-    --line: #bac4c4;
-    --soft: #eef1ed;
+    --ink: #16213a;
+    --mut: #56607a;
+    --line: #d2d7d8;
+    --soft: #f7f8f6;
 }
 
 .site svg.af .serif {
-    font-family: var(--font-archivo), Arial, sans-serif;
+    font-family: var(--font-text), Arial, sans-serif;
 }
 
 .site a:focus-visible,

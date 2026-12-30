@@ -5,7 +5,7 @@ import { getWork } from '@/lib/work'
 
 export const dynamic = 'force-static'
 
-/** The landing page as plain text (llmstxt.org), from the same content, so the two can't disagree. */
+/** The home page as plain text (llmstxt.org), from the same content, so the two can't disagree. */
 export async function GET() {
   const [work, articles] = await Promise.all([getWork(), getPublishedArticles()])
   const url = (href: string) => (href.startsWith('/') ? `${SITE_URL}${href}` : href)
@@ -33,7 +33,7 @@ export async function GET() {
     ...section('Skills', work?.stack.map(({ group, items }) => `- ${group}: ${items.join(', ')}`) ?? []),
     ...section('Education', work?.education.map(({ degree, school, period }) => `- ${degree}, ${school}, ${period}`) ?? []),
     ...section('Certifications', work?.certifications.map((certification) => `- ${certification}`) ?? []),
-    ...section('Writing', articles.map((article) => `- [${article.title}](${url(articleHref(article))}): ${article.description}`)),
+    ...section('Articles (written with AI)', articles.map((article) => `- [${article.title}](${url(articleHref(article))}): ${article.description}`)),
   ].join('\n\n')
 
   return new Response(`${text}\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } })

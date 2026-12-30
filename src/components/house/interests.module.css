@@ -14,7 +14,6 @@
 .copy h3 {
     font-size: clamp(1.4rem, 2.2vw, 2rem);
     font-weight: 700;
-    font-stretch: 115%;
     line-height: 1.1;
 }
 .copy a {
@@ -61,7 +60,7 @@
     padding: 12px;
 }
 .cinema {
-    background: #1b3fc4;
+    background: #1b46a8;
 }
 .drums {
     background: #a9c1f5;

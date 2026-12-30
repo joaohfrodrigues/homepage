@@ -1,25 +1,90 @@
+import { addressOf, SUBJECTS } from '../../src/components/living/views'
 import { test, expect } from './fixtures'
 
-test.describe('Landing page', () => {
-  test('shows the work without the game, and leads into the house', async ({ page }) => {
+test.describe('The living page', () => {
+  const sentence = 'Get to know'
+
+  test('opens on João, and leads into the house without starting the game itself', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('João Rodrigues')
-    await expect(page.getByRole('heading', { name: 'Senior Data Engineer' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Selected projects' })).toBeVisible()
-    // The game only boots inside the house.
-    await expect(page.locator('canvas')).toHaveCount(0)
+    await expect(page.getByLabel('Subject')).toHaveValue('joao')
+    await expect(page.getByLabel('Seen by')).toHaveValue('heart')
+    await expect(page.locator('#game canvas')).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Play the game' }).click()
+    await page.getByRole('button', { name: 'A small house to play in' }).click()
+    await expect(page).toHaveURL('/?know=house&by=room')
+    await page.getByRole('region', { name: sentence }).getByRole('link', { name: 'Play the game' }).click()
     await expect(page).toHaveURL('/house')
     await expect(page.locator('canvas')).toBeVisible()
   })
 
-  test('the introduction leads with career details and contact actions', async ({ page }) => {
+  test('both words change the view, its address and the way back', async ({ page }) => {
     await page.goto('/')
-    const intro = page.getByRole('region', { name: 'Introduction' })
-    await expect(intro.getByText(/Senior Data Engineer/)).toBeVisible()
-    await expect(intro.getByRole('link', {name:'Download CV'})).toBeVisible()
-    await expect(intro.getByRole('checkbox')).toHaveCount(0)
+    await page.getByLabel('Subject').selectOption('João’s work')
+    await expect(page).toHaveURL('/?know=work&by=skill')
+    await page.getByLabel('Seen by').selectOption('time')
+    await expect(page).toHaveURL('/?know=work&by=time')
+    // The second word stays when the new subject has it too.
+    await page.getByLabel('Subject').selectOption('João')
+    await expect(page).toHaveURL('/?know=joao&by=time')
+    await page.goBack()
+    await expect(page.getByLabel('Subject')).toHaveValue('work')
+    await page.reload()
+    await expect(page.getByLabel('Seen by')).toHaveValue('time')
+  })
+
+  test('a role opens to what it was about', async ({ page }) => {
+    await page.goto('/?know=work&by=time')
+    const stage = page.getByRole('region', { name: sentence })
+    await stage.getByRole('button', { name: /Scrum Master/ }).click()
+    await expect(stage.getByText(/three, using Large-Scale Scrum/)).toBeVisible()
+    await page.getByLabel('Seen by').selectOption('skill')
+    await stage.getByRole('button', { name: 'Data Engineer', exact: true }).click()
+    await expect(stage.getByText(/streaming lakehouse/)).toBeVisible()
+  })
+
+  test('the body and the photographs can be clicked', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    const canvas = page.locator('main canvas')
+    const middle = async (dx: number) => {
+      const box = (await canvas.boundingBox())!
+      return { x: box.width / 2 + 40 * Math.min(box.width / 1200, box.height / 600) + dx, y: box.height / 2 }
+    }
+    await expect.poll(async () => (await canvas.getAttribute('width')) !== '300').toBe(true)
+    await canvas.click({ position: await middle(0) })
+    await expect(page).toHaveURL('/?know=home-server&by=day')
+
+    await page.goto('/?know=photography&by=light')
+    await expect.poll(async () => (await canvas.getAttribute('width')) !== '300').toBe(true)
+    // The marks take a moment to arrive.
+    await expect(async () => {
+      await canvas.click({ position: await middle(0) })
+      await expect(page.locator('main a[href^="/photography/photo/"]')).toBeVisible({ timeout: 500 })
+    }).toPass()
+  })
+
+  test('stops moving on request, and never starts with reduced motion', async ({ page }) => {
+    const still = async () => {
+      const canvas = page.locator('main canvas')
+      const before = await canvas.screenshot()
+      await page.waitForTimeout(300)
+      return before.equals(await canvas.screenshot())
+    }
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Pause' }).click()
+    expect(await still()).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0)
+    expect(await still()).toBe(true)
+  })
+
+  test('says everything in words too, in the HTML itself', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    for (const text of ['Senior Data Engineer', 'streaming lakehouse', 'Product Owner', 'BNP Paribas', 'Acultura-te', 'PySpark', 'written with AI', '/joao-rodrigues-cv.pdf']) {
+      expect(html).toContain(text)
+    }
   })
 
   test('is also there as plain text', async ({ page, request }) => {
@@ -30,13 +95,19 @@ test.describe('Landing page', () => {
     const text = await response.text()
     expect(text).toContain('# João Rodrigues')
     expect(text).toContain('Senior Data Engineer, Critical TechWorks')
+    expect(text).toContain('written with AI')
     expect(text).toContain('Write-up: https://joaohfrodrigues.com/projects/acultura-te')
   })
 
-  test('fits a phone without scrolling sideways', async ({ page }) => {
+  test('every view fits a phone without scrolling sideways', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 })
-    await page.goto('/')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    for (const subject of SUBJECTS) {
+      for (const way of subject.ways) {
+        await page.goto(addressOf({ subject, way }))
+        await expect(page.getByLabel('Seen by')).toHaveValue(way.key)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), way.key).toBeLessThanOrEqual(360)
+      }
+    }
   })
 })
 
@@ -87,11 +158,7 @@ test.describe('Landing page on a phone', () => {
     const menu = page.getByRole('button', { name: 'Menu' })
     await menu.click()
     await bar.getByRole('link', { name: 'Projects' }).click()
-    await expect(page.getByRole('heading', { name: 'Selected projects' })).toBeInViewport()
-    const cards = page.locator('#projects article')
-    const first = (await cards.first().boundingBox())!
-    const second = (await cards.nth(1).boundingBox())!
-    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+    await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport()
     await menu.click()
     await expect(bar.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
     await expect(bar).toBeInViewport()
@@ -102,37 +169,6 @@ test.describe('Landing page on a phone', () => {
     await toTop.click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
     await expect(bar).toBeHidden()
-  })
-})
-
-test.describe('Landing page animations', () => {
-  const opacity = () =>
-    getComputedStyle(document.querySelector('#projects [data-animate="drawing"] > svg > *')!).opacity
-
-  test('a drawing further down is put together when it scrolls into view', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.goto('/')
-    await expect.poll(() => page.evaluate(opacity)).toBe('1')
-    await page.locator('#projects [data-animate="drawing"]').first().scrollIntoViewIfNeeded()
-    await expect.poll(() => page.evaluate(opacity)).toBe('1')
-  })
-
-  test('the photos show once they scroll into view', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.goto('/')
-    const photos = await page.locator('img[data-animate="photo"]').all()
-    for (const photo of photos) await expect(photo).toHaveCSS('opacity', '1')
-    for (const photo of photos) {
-      await photo.scrollIntoViewIfNeeded()
-      await expect(photo).toHaveCSS('opacity', '1')
-    }
-  })
-
-  test('nothing is hidden with reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState !== 'finished').length)).toBe(0)
-    expect(await page.evaluate(opacity)).toBe('1')
   })
 })
 
@@ -218,15 +254,10 @@ test('About illustrations respond to keyboard focus and respect reduced motion',
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0)
 })
 
-test('projects lead into experience and the four expertise illustrations live on About', async ({ page }) => {
+test('the plain list goes from experience to education, and skills are drawn on About', async ({ page }) => {
   await page.goto('/')
-  const headings = await page.locator('main h2').allTextContents()
-  expect(headings).toEqual(['Selected projects', 'Experience', 'Latest writing', 'Photography'])
-  const featured = page.locator('#projects article').filter({ has: page.locator('ul') })
-  await expect(featured).toHaveCount(2)
-  await expect(featured.first()).toContainText('PostgreSQL')
-  await expect(featured.last()).toContainText('Docker')
-  await expect(page.locator('#experience')).toContainText('Data modelling')
+  const headings = await page.locator('#words h2').allTextContents()
+  expect(headings).toEqual(['In words', 'Experience', 'Projects', 'Skills', 'Articles', 'Photography', 'Education'])
   await page.goto('/about')
   const skills = page.getByRole('region', { name: 'Skills & tools' })
   await expect(skills.locator('[data-animate="drawing"]')).toHaveCount(4)

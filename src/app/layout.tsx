@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Pixelify_Sans } from 'next/font/google'
+import { Anybody, Hanken_Grotesk, Pixelify_Sans } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from '@/lib/site-config'
 
-// The plain pages' face; the width axis draws the wide headings.
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' })
+// The plain pages: Anybody for the big headings (its width axis is part of the look), Hanken Grotesk for the rest.
+const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display' })
+const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-text' })
 const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel' })
 // Pixelify's digits are hard to read (5 passes for S), so the pixel stack
 // takes 0-9 from VT323 instead. The file is subset to the ten digits, and the
@@ -55,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${pixel.variable} ${pixelDigits.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${pixel.variable} ${pixelDigits.variable}`}>
       <body className="font-sans min-h-screen flex flex-col">{children}</body>
     </html>
   )

@@ -100,3 +100,34 @@ export function timeline(experience: Work['experience'], thisYear: number): Time
   const firstYear = Math.floor(Math.min(thisYear, ...bars.map(({ start }) => start)))
   return { years: Array.from({ length: endOfTime - firstYear }, (_, i) => firstYear + i), bars, rows: row }
 }
+
+export interface SkillSpan {
+  name: string
+  start: number
+  end: number
+  /** The roles it was a main skill in, as indexes. */
+  roles: number[]
+}
+
+/**
+ * Each role's tags as spans of time, by start date. A tag also counts for the
+ * roles next to it whose outcome names it, so AWS runs through both.
+ */
+export function skillSpans(
+  roles: { start: number; end: number; tags: readonly string[]; outcome: string; added: boolean }[],
+): SkillSpan[] {
+  const names = [...new Set(roles.flatMap(({ tags }) => tags))]
+  return names
+    .map((name) => {
+      const used = roles.flatMap(({ tags, outcome, added }, i) =>
+        !added && (tags.includes(name) || outcome.split(/[^\w-]+/).includes(name)) ? [i] : [],
+      )
+      return {
+        name,
+        roles: used,
+        start: Math.min(...used.map((i) => roles[i].start)),
+        end: Math.max(...used.map((i) => roles[i].end)),
+      }
+    })
+    .sort((a, b) => a.start - b.start)
+}

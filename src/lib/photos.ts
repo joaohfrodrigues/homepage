@@ -246,6 +246,65 @@ export function getPhotosByIds(ids: string[]): Photo[] {
   })
 }
 
+/** One photo as a mark on the living page. */
+export interface PhotoMark {
+  id: string
+  /** The path on images.unsplash.com. */
+  image: string
+  alt: string
+  /** 0 (light) to 4 (dark). */
+  tint: number
+  lat: number
+  lon: number
+  /** The city, or the nearest name worth showing; empty when no place was recorded. */
+  near: string
+  country: string
+}
+
+/** The same city under its names in the database. */
+const CITY_NAMES: Record<string, string> = {
+  Firenze: 'Florence',
+  Roma: 'Rome',
+  'Città del Vaticano': 'Vatican City',
+  Padova: 'Padua',
+  València: 'Valencia',
+  Venezia: 'Venice',
+  Wien: 'Vienna',
+}
+
+/** Every photo as a mark, brightest first. */
+export function getPhotoMarks(): PhotoMark[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT id, url_regular, alt_description, color, location_city, location_country,
+        location_latitude AS lat, location_longitude AS lon FROM photos`,
+    )
+    .all() as RawRow[]
+  const brightness = (color: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+    return 0.299 * r + 0.587 * g + 0.114 * b
+  }
+  return rows
+    .map((row) => ({ row, light: brightness((row.color as string) || '#888888') }))
+    .sort((a, b) => b.light - a.light)
+    .map(({ row }, i) => {
+      const [lat, lon] = [(row.lat as number) || 0, (row.lon as number) || 0]
+      const city = (row.location_city as string) || ''
+      const country = (row.location_country as string) || ''
+      const near = lon < -20 ? 'Azores' : CITY_NAMES[city] || city || country
+      return {
+        id: row.id as string,
+        image: new URL(row.url_regular as string).pathname,
+        alt: (row.alt_description as string) || '',
+        tint: Math.floor((i / rows.length) * 5),
+        lat,
+        lon,
+        near: lat || lon ? near : '',
+        country,
+      }
+    })
+}
+
 export function searchPhotos(opts: {
   query: string
   page?: number
