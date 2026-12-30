@@ -684,7 +684,7 @@ export function HouseShell({ data, children }: Props) {
 
       {!ready && (
         <div className="font-pixel absolute inset-0 flex items-center justify-center text-lg text-[#a69cba]">
-          <span className="animate-pulse">Unlocking the front door…</span>
+          <span className="motion-safe:animate-pulse">Unlocking the front door…</span>
         </div>
       )}
 

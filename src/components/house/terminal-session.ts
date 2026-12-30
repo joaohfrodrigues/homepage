@@ -14,10 +14,12 @@ export interface WorkstationInfo {
 }
 
 export type TerminalOutput =
+  | { kind: 'sorter' }
   | { kind: 'text'; text: string }
   | { kind: 'links'; links: TerminalLink[] }
 
 export interface TerminalLink {
+  showArrow?: boolean
   label: string
   /** Where it goes; without one it's just a name, like a file with no page of its own. */
   href?: string

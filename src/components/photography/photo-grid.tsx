@@ -13,7 +13,7 @@ interface AlbumPhoto extends AlbumPhotoBase {
 
 interface Props {
   photos: Photo[]
-  onPhotoClick: (index: number) => void
+  onPhotoClick: (index: number, origin: DOMRect) => void
 }
 
 export function PhotoGrid({ photos, onPhotoClick }: Props) {
@@ -37,7 +37,7 @@ export function PhotoGrid({ photos, onPhotoClick }: Props) {
       photos={albumPhotos}
       spacing={12}
       targetRowHeight={(width) => (width < 640 ? 170 : width < 1024 ? 220 : 260)}
-      onClick={({ index }) => onPhotoClick(index)}
+      onClick={({ index, event }) => onPhotoClick(index, event.currentTarget.getBoundingClientRect())}
       componentsProps={{
         button: {
           className:

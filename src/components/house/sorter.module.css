@@ -1,0 +1,88 @@
+.sorter {
+    position: relative;
+    background: #1b3fc4;
+    max-width: 440px;
+    margin-block: 12px;
+    color: #10204a;
+    padding: 18px 18px 76px;
+}
+
+.tiles {
+    position: relative;
+    aspect-ratio: 14 / 6;
+}
+
+.tiles span {
+    position: absolute;
+    padding: 0.7%;
+    transform: var(--mixed);
+    transition: transform 560ms cubic-bezier(0.22, 0.9, 0.3, 1) calc(var(--x) * 18ms);
+}
+
+/* Keep the entrance independent of the toggle so mixing never replays it. */
+.tiles svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    shape-rendering: geometricPrecision;
+    image-rendering: auto;
+    animation: pop 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--x) * 22ms + var(--y) * 12ms)
+        backwards;
+}
+
+@keyframes pop {
+    from {
+        scale: 0.68;
+        opacity: 0;
+    }
+}
+
+.sortToggle {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    width: 46px;
+    height: 46px;
+    opacity: 0;
+}
+
+.sorter label {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 20px;
+    background: #fff;
+    font-weight: 550;
+    text-rendering: optimizeLegibility;
+    cursor: pointer;
+}
+
+.sortToggle:checked ~ .tiles span {
+    transform: none;
+}
+
+.whenSorted,
+.sortToggle:checked ~ label .whenMixed {
+    display: none;
+}
+
+.sortToggle:checked ~ label .whenSorted {
+    display: inline;
+}
+
+.sortToggle:focus-visible ~ label {
+    outline: 3px solid #ffc72e;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tiles span {
+        transition: none;
+    }
+    .tiles svg {
+        animation: none;
+    }
+}

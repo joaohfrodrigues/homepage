@@ -19,6 +19,7 @@ export interface Photo {
   altDescription: string
   url: string
   urlThumb: string
+  urlFull: string
   urlRaw: string
   width: number
   height: number
@@ -178,6 +179,7 @@ function rowToPhoto(row: RawRow): Photo {
     altDescription: (row.alt_description as string) || '',
     url: (row.url_regular as string) || '',
     urlThumb: (row.url_small as string) || '',
+    urlFull: (row.url_full || row.url_raw || row.url_regular) as string,
     urlRaw: (row.url_raw as string) || '',
     width: (row.width as number) || 0,
     height: (row.height as number) || 0,
@@ -221,6 +223,18 @@ export function getPhotos(opts: {
     .prepare(`SELECT * FROM photos ORDER BY ${orderClause(sort)} LIMIT ? OFFSET ?`)
     .all(perPage + 1, (page - 1) * perPage) as RawRow[]
   return { photos: rows.slice(0, perPage).map(rowToPhoto), hasMore: rows.length > perPage }
+}
+
+export const SELECTED_IDS = ['u8DwxjnviiA', 'SMnc0kIFLqA', 'bXTqi9Cm0k0']
+
+/** Follow the photography page from selected work into the popular grid, skipping duplicates. */
+export function photoNeighbours(id: string) {
+  const rows = getDb().prepare(`SELECT id FROM photos ORDER BY ${orderClause('popular')}, id`).all() as { id: string }[]
+  const remaining = new Set(rows.map(row => row.id))
+  const ids = [...SELECTED_IDS.filter(key => remaining.delete(key)), ...remaining]
+  const index = ids.indexOf(id)
+  const href = (offset: number) => '/photography/photo/' + ids[(index + offset + ids.length) % ids.length]
+  return { previous: href(-1), next: href(1), count: ids.length }
 }
 
 /** The photos with these ids, in this order, leaving out any no longer in the database. */

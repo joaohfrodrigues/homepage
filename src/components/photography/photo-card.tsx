@@ -51,7 +51,7 @@ export function PhotoImage({
         sizes={SIZES}
         priority={priority}
         onLoad={() => setLoaded(true)}
-        className={`object-cover transition duration-700 ease-out ${
+        className={`object-cover motion-safe:transition motion-safe:duration-300 ease-out ${
           loaded ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
         }`}
       />
@@ -62,7 +62,7 @@ export function PhotoImage({
 /** Unsplash attribution overlay — fades in on hover. Rendered as album `extras`. */
 export function PhotoOverlay({ photo }: { photo: Photo }) {
   return (
-    <div className="font-pixel pointer-events-none absolute inset-x-0 bottom-0 border-t-2 border-[#2a2233] site:border-0 site:bg-(--ink)/90 site:py-2 site:text-left bg-[#2a2233]/85 px-2 py-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+    <div className="font-pixel pointer-events-none absolute inset-x-0 bottom-0 border-t-2 border-[#2a2233] site:border-0 site:bg-(--ink)/90 site:py-2 site:text-left bg-[#2a2233]/85 px-2 py-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
       <a
         href={photo.photographer.profileUrl || `https://unsplash.com/@${photo.photographer.username}`}
         target="_blank"

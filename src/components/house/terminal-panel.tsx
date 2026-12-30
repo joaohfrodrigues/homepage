@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Briefcase } from 'lucide-react'
+import { ArrowRight, Briefcase } from 'lucide-react'
 import type { Weather } from '@/lib/weather'
 import { openPage } from './house-navigation'
+import { Sorter } from './sorter'
 import { PanelWindow } from './panel-window'
 import * as sfx from './sfx'
 import {
@@ -38,7 +39,7 @@ function OutputLink({ link }: { link: TerminalLink }) {
   if (link.download) {
     return (
       <a href={link.href} target="_blank" rel="noopener" className={LINK}>
-        {link.label}
+        {link.showArrow && <ArrowRight aria-hidden size="1em" className="mr-1 inline-block" />}{link.label}
       </a>
     )
   }
@@ -55,7 +56,7 @@ function OutputLink({ link }: { link: TerminalLink }) {
       }}
       className={LINK}
     >
-      {link.label}
+      {link.showArrow && <ArrowRight aria-hidden size="1em" className="mr-1 inline-block" />}{link.label}
     </Link>
   )
 }
@@ -106,7 +107,7 @@ export function TerminalPanel({ info, weather, onClose }: Props) {
   const [entries, setEntries] = useState<TerminalEntry[]>(() => workstationSession(info))
   const [shell, setShell] = useState(INITIAL_STATE)
   const [input, setInput] = useState('')
-  // Commands typed so far, oldest first, starting with the host's own; ↑ and ↓ step through them.
+  // Commands typed so far, oldest first, starting with the host's own; Up and Down step through them.
   const [history, setHistory] = useState(() => [...PLANTED_HISTORY, ...workstationSession(info).map((entry) => entry.command)])
   const [recall, setRecall] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
@@ -223,7 +224,9 @@ export function TerminalPanel({ info, weather, onClose }: Props) {
                 <div key={i} className="mb-3">
                   {entry.vim ? <p>:{entry.command}</p> : <Prompt host={entry.host} cwd={entry.cwd} command={entry.command} />}
                   {entry.output.map((output, j) =>
-                    output.kind === 'text' ? (
+                    output.kind === 'sorter' ? (
+                      <Sorter key={j} />
+                    ) : output.kind === 'text' ? (
                       <p key={j} className="overflow-x-auto whitespace-pre text-[#c9d6c3] sm:whitespace-pre-wrap">
                         {output.text}
                       </p>

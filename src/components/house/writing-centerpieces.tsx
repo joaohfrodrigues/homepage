@@ -90,7 +90,7 @@ export function Prompt({ host, cwd = '~', command }: { host: string; cwd?: strin
     <p>
       <span className="text-[#e8c95a]">guest@{host}</span>
       <span className="text-[#a69cba]">:{cwd}$ </span>
-      {command ?? <span className="inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-[#7fd1b9]" aria-hidden />}
+      {command ?? <span className="inline-block h-4 w-2 translate-y-0.5 motion-safe:animate-pulse bg-[#7fd1b9]" aria-hidden />}
     </p>
   )
 }

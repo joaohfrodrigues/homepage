@@ -24,6 +24,16 @@ test.describe('The workstation terminal', () => {
     await page.addInitScript(() => window.localStorage.setItem('house:welcomed', '1'))
   })
 
+  test('the button sorts the shapes, and works from the keyboard', async ({ page }) => {
+    await openTerminal(page)
+    await page.keyboard.type('sort')
+    await page.keyboard.press('Enter')
+    const toggle = page.getByRole('checkbox', { name: 'Sort the data' })
+    await toggle.focus()
+    await page.keyboard.press('Space')
+    await expect(page.getByRole('checkbox', { name: 'Mix it up again' })).toBeChecked()
+  })
+
   test('takes commands from the keyboard, with history on ↑ and Tab completion', async ({ page }) => {
     const panel = await openTerminal(page)
     const prompt = panel.getByRole('textbox', { name: 'Command' })

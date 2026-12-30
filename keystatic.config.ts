@@ -122,7 +122,7 @@ export default config({
             text: fields.text({ label: 'Text', multiline: true }),
             picture: picture(['lakehouse', 'schema', 'agents', 'teams'], 'lakehouse'),
           }),
-          { label: 'What I bring', itemLabel: (props) => props.fields.title.value || 'Strength' }
+          { label: 'Expertise', itemLabel: (props) => props.fields.title.value || 'Strength' }
         ),
         experience: fields.array(
           fields.object({
@@ -131,6 +131,7 @@ export default config({
             period: fields.text({ label: 'Period', description: 'e.g. "May 2022 – now". The landing page draws its timeline from these.' }),
             current: fields.checkbox({ label: 'Current job', defaultValue: false }),
             outcome: fields.text({ label: 'What I did', multiline: true }),
+            tags: fields.array(fields.text({ label: 'Skill' }), { label: 'Key skills' }),
             addedRoles: fields.array(
               fields.object({
                 role: fields.text({ label: 'Role' }),
@@ -157,6 +158,7 @@ export default config({
           fields.object({
             title: fields.text({ label: 'Title' }),
             blurb: fields.text({ label: 'What’s interesting', multiline: true }),
+            tags: fields.array(fields.text({ label: 'Technology' }), { label: 'Technologies' }),
             picture: picture(['posters', 'raspberry-pi', 'house'], 'posters'),
             href: fields.text({ label: 'Link', description: 'The write-up or page on this site' }),
             linkLabel: fields.text({ label: 'Link text', description: 'e.g. "Read how it works"' }),

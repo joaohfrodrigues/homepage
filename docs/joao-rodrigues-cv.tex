@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper,sans]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.55in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[default]{lato}
+
+% --- Configuration ---
+\definecolor{primary}{HTML}{003366}
+\hypersetup{colorlinks=true, urlcolor=primary}
+\urlstyle{same}
+
+% Section formatting
+\titleformat{\section}{\large\bfseries\color{primary}}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{4pt}{3pt} % Tightened spacing
+
+% Custom commands
+\newcommand{\jobheader}[4]{
+    \vspace{2pt}
+    \noindent\textbf{#1} \hfill #2 \\
+    \textit{#3} \hfill \textit{#4} \vspace{2pt}
+}
+
+\newcommand{\subroleheader}[2]{
+    \vspace{2pt}
+    \noindent\textbf{\textit{#1}} \hfill \textit{#2} \vspace{1pt}
+}
+
+\begin{document}
+
+% --- Header ---
+\begin{center}
+    {\huge \textbf{João Fialho Rodrigues}} \\
+    \vspace{3pt}
+    {\large \textbf{Senior Data Engineer}} \\
+    \vspace{3pt}
+    \small
+    Lisbon, Portugal \\
+    \href{https://linkedin.com/in/joaohfrodrigues}{linkedin.com/in/joaohfrodrigues} $|$ \href{https://github.com/joaohfrodrigues}{github.com/joaohfrodrigues} $|$ \href{https://joaohfrodrigues.com}{joaohfrodrigues.com}
+\end{center}
+
+% --- Professional Profile ---
+\section{Profile}
+
+Senior Data Engineer with 5+ years of experience in delivering cloud-native data pipelines while scaling teams and influencing product roadmaps. Combined domain expertise in regulated banking and the automotive industry. Eager learner and optimizer.
+
+% --- Core Competencies & Skills ---
+\section{Core Competencies \& Technical Skills}
+\begin{itemize}[leftmargin=1.5em, nosep]
+    \item \textbf{Engineering \& Architecture:} Cloud-Native (AWS), Microservices, Modular IaC (Terraform), CI/CD Automation, APIs.
+    \item \textbf{Data \& AI:} Apache Iceberg, PySpark, AWS (ECS, Glue, Lambda, Kinesis, S3), SQL, Python, AI agents enabling AI native teams.
+    \item \textbf{Leadership:} Team Scaling, Technical Recruiting, Mentorship, Agile/Scrum, Roadmap \& Backlog Ownership.
+\end{itemize}
+
+% --- Professional Experience ---
+\section{Experience}
+
+\jobheader{Critical Techworks - BMW Group}{2021 – Present}{}{}
+
+\subroleheader{Senior Data Engineer}{May 2024 – Present}
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item \textbf{Recruitment \& Upskilling:} Led technical interviews for Data Engineering hires, standardized the onboarding process, and upskilled the organization by lecturing internal Academy modules on DevOps, CI/CD, and GenAI.
+    \item \textbf{Product \& Technical Strategy:} Led product planning alongside BMW stakeholders, translating business requirements into clear engineering deliverables and defining the architectural path for new API-first data surfaces.
+    \item \textbf{AI \& Workflow Optimization:} Mentored engineers on code quality and spearheaded the integration of AI Agents into daily workflows, automating technical documentation and accelerating technical debt remediation.
+\end{itemize}
+
+\subroleheader{Data Engineer}{May 2021 – May 2024}
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item \textbf{Cloud Architecture:} Engineered the migration of decades of legacy data to an AWS Streaming Lakehouse (ECS, Glue, Kinesis, Iceberg), maximizing infrastructure reuse via Terraform and significantly reducing costs.
+    \item \textbf{Scaling Teams:} Since Jan 2022, helped scale the product teams from 1 to 3 cross-functional Feature Teams by implementing the Large-Scale Scrum (LeSS) framework in a mixed Scrum Master role.
+\end{itemize}
+
+\jobheader{BNP Paribas}{2019 – 2021}{Data Engineer / Data Analyst}{Lisbon, Portugal}
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item \textbf{Regulatory Compliance:} Engineered ETL data pipelines in a strictly regulated banking environment, ensuring total compliance with European Banking Authority (EBA) Stress Testing frameworks.
+    \item \textbf{Stakeholder Delivery:} Processed large-scale risk datasets using PySpark/Hive and built automated tracking dashboards to communicate critical compliance KPIs directly to executive stakeholders.
+\end{itemize}
+
+% --- Education ---
+\section{Education}
+\noindent \textbf{Instituto Superior Técnico} \hfill 2014 – 2019 \\
+\textit{M.Sc. Electrical and Computer Engineering (Grade: 16/20)} \\
+\small \textit{International Exchange: Université Catholique de Louvain (Erasmus) and Télécom ParisTech (ATHENS)}
+
+% --- Projects & Certifications ---
+\section{Projects \& Certifications}
+\begin{itemize}[leftmargin=1.5em, nosep]
+    \item \textbf{Acultura-te (\textit{aculturate.pt}):} Automated ingestion and semantic search of Portuguese cultural events, with a strong CI/CD workflow and integrated AI enrichment and translation.
+    \item \textbf{Certifications:} Professional Scrum Master I \& II (PSM I/II); Neural Networks \& Deep Learning; Azure Data.
+\end{itemize}
+
+\end{document}

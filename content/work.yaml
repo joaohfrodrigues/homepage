@@ -1,62 +1,59 @@
-headline: Senior Data Engineer · Lisbon
-claim: I build data products and lead the teams behind them.
+headline: Senior Data Engineer · Lisbon, Portugal
+claim: Building data products and helping teams grow.
 summary: >-
-  I’m a Senior Data Engineer at Critical TechWorks (BMW Group) in Lisbon, and
-  Product Owner for my team. Thinking about data since 2019.
+  Working on AWS data pipelines and product strategy at Critical TechWorks
+  (BMW Group), with experience across banking and automotive since 2019.
+  Outside work, usually tinkering with a home server or carrying a camera.
 availability: ''
-cvUrl: ''
+cvUrl: /joao-rodrigues-cv.pdf
 email: ''
 strengths:
-  - title: Data pipelines
-    text: >-
-      Building the ETL pipelines that feed data products, with Python, PySpark
-      and AWS.
+  - title: Data engineering
+    text: Building pipelines with Python, SQL and PySpark, from raw events to datasets people can query.
     picture: lakehouse
-  - title: Schema design
-    text: >-
-      Designing schemas that stay clear for the people and products using the
-      data.
+  - title: Cloud & automation
+    text: Reusable infrastructure with Terraform and automated deployments on AWS.
     picture: schema
-  - title: AI inside the pipeline
-    text: >-
-      Using language models as a pipeline step, to enrich and translate data.
+  - title: Product thinking
+    text: Turning business needs into API design decisions and roadmap priorities.
     picture: agents
-  - title: Teams that grow well
-    text: >-
-      Helping new people join and settle in, through technical interviews,
-      onboarding and mentoring.
+  - title: Growing teams
+    text: Technical interviews, onboarding and mentoring, plus internal courses on DevOps, CI/CD and generative AI.
     picture: teams
 experience:
   - role: Senior Data Engineer
+    tags: [AWS, Python, Data modelling, Product ownership]
     company: Critical TechWorks (BMW Group)
     period: May 2024 – now
     current: true
     outcome: >-
-      Building data products on top of an AWS data platform, from schema design
-      to the pipelines behind them. Mentoring engineers and helping with
-      technical interviews.
+      Designing data pipelines on AWS, mentoring engineers and helping with technical
+      interviews. Also helping with onboarding, and with using AI agents for technical
+      documentation and technical debt.
     addedRoles:
       - role: Product Owner
         period: Jul 2025 – now
-        outcome: Planning the roadmap with BMW stakeholders.
+        outcome: Planning the roadmap with BMW stakeholders, and turning business needs into clear work for new data APIs.
   - role: Data Engineer
+    tags: [Kinesis, Glue, Apache Iceberg, Terraform]
     company: Critical TechWorks (BMW Group)
     period: May 2021 – May 2024
     current: false
     outcome: >-
-      Moving legacy data to a streaming lakehouse on AWS, with pipelines built
-      on Kinesis, Glue and Apache Iceberg.
+      Moving decades of legacy data to a streaming lakehouse on AWS, and reusing
+      infrastructure through Terraform to help reduce costs.
     addedRoles:
       - role: Scrum Master
         period: Jan 2022 – Jul 2025
-        outcome: Helping the product grow from one team to three.
+        outcome: Helping the product grow from one feature team to three, using Large-Scale Scrum (LeSS).
   - role: Data Engineer / Data Analyst
+    tags: [PySpark, Hive, Risk reporting]
     company: BNP Paribas
     period: Nov 2019 – 2021
     current: false
     outcome: >-
-      Building pipelines for European stress-testing rules, and dashboards for
-      compliance reporting.
+      Building ETL pipelines in PySpark and Hive for European Banking Authority stress
+      tests, and automated dashboards for reporting compliance KPIs.
     addedRoles: []
 stack:
   - group: Data
@@ -71,32 +68,34 @@ stack:
     items: TypeScript, Next.js, Supabase
 projects:
   - title: Acultura-te
+    tags: [Python, PostgreSQL, AI, Data pipelines]
     blurb: >-
-      To know what’s on in Lisbon, you had to check many websites. Acultura-te
-      puts about 3,000 events in one place, updates them every morning and shows
-      each visitor the most relevant first. It runs by itself on free hosting
-      plans. Simple rules clean the listings, and a language model reads only
-      what the rules can’t.
+      A daily feed of about 3,000 cultural events around Lisbon. Each morning,
+      a Raspberry Pi starts the import. The pipeline combines venue listings and city
+      calendars, removes duplicates, uses AI to enrich and translate the events, and
+      ranks them for each visitor.
     picture: posters
-    href: /writing/projects/acultura-te
-    linkLabel: Read how it works
+    href: /projects/acultura-te
+    linkLabel: Explore the architecture
     siteUrl: https://aculturate.pt
   - title: Home Server
+    tags: [Raspberry Pi, Docker, Networking, Automation]
     blurb: >-
       A Raspberry Pi 5 that runs about a dozen services at home, with mirrored
       disks, nightly backups and private remote access. It also starts
       Acultura-te’s daily jobs on time.
     picture: raspberry-pi
-    href: /writing/projects/raspberry-pi
-    linkLabel: Read how it runs
+    href: /projects/homelab
+    linkLabel: Explore the setup
     siteUrl: ''
   - title: The House
+    tags: [Next.js, Phaser]
     blurb: >-
       A small pixel-art game that runs in the browser, built with Next.js and
       Phaser. It has missions, sound made in code and shared leaderboards.
     picture: house
-    href: /house
-    linkLabel: Play the game
+    href: /projects/house
+    linkLabel: Explore the house
     siteUrl: ''
 education:
   - degree: M.Sc. Electrical and Computer Engineering

@@ -1,4 +1,5 @@
-import styles from './landing.module.css'
+import { useId } from 'react'
+import styles from './sorter.module.css'
 
 const COLUMNS = 14
 const ROWS = 6
@@ -49,9 +50,10 @@ const TILES = scatter()
 
 /** Scattered listings that line up by kind when sorted. A checkbox does the work, so it needs no JavaScript. */
 export function Sorter() {
+  const id = useId()
   return (
     <div className={styles.sorter}>
-      <input type="checkbox" id="sort-data" className={styles.sortToggle} />
+      <input type="checkbox" id={id} className={styles.sortToggle} />
       <div className={styles.tiles} aria-hidden>
         {TILES.map(({ x, y, shape, mixed }) => (
           <span
@@ -68,13 +70,13 @@ export function Sorter() {
               } as React.CSSProperties
             }
           >
-            <svg viewBox="0 0 40 40" className={mixed === 'none' ? undefined : styles.drifting}>
+            <svg viewBox="0 0 40 40">
               <path d={shape.path} fill={shape.color} />
             </svg>
           </span>
         ))}
       </div>
-      <label htmlFor="sort-data">
+      <label htmlFor={id}>
         <span className={styles.whenMixed}>Sort the data</span>
         <span className={styles.whenSorted}>Mix it up again</span>
       </label>

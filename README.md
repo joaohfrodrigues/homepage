@@ -15,11 +15,15 @@ a small game of its own.
     from the Work content; it never boots the game. `/llms.txt` serves the same content
     as plain text for AI agents. Its drawings are SVGs in `public/images/landing/`,
     put together piece by piece on scroll (`motion.tsx`), one step for each top-level shape.
+- **Project pages** (`/projects/<slug>`, `src/app/projects/[slug]/page.tsx`) — title, blurb and tags come
+    from `content/work.yaml`; the three steps are in `details` in the page. A new project needs both,
+    plus its slug in `src/app/sitemap.ts`.
 - **About page** (`/about`) — João's work in one page (`/work` redirects there), from the Keystatic
     `work` singleton (`content/work.yaml`). Roles in a row at one company show as one stay, dated from joining.
     The landing page draws its timeline from the periods, so write them as `May 2021 – now`.
-    The CV and email are off while `cvUrl` and `email` are empty; the CV only shows if its file
-    exists under `public/`.
+    The CV and email are off while `cvUrl` and `email` are empty. Keep `email` empty, so scrapers don't
+    collect the address. The CV only shows if its file exists under `public/`; its source is
+    `docs/joao-rodrigues-cv.tex`, so rebuild the PDF after editing it.
 - **Data pipeline** (`backend/`) — a Python job that runs daily in GitHub Actions and commits
     Unsplash photos into `data/photos.db`. The site never calls that API at request time. See [backend/README.md](./backend/README.md).
 - **Scoreboards** (`src/lib/scores/`) — the only thing visitors write to: opt-in names and scores

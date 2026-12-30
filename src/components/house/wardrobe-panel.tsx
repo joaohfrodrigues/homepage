@@ -38,7 +38,7 @@ const TABS: { part: PartName; label: string }[] = [
   { part: 'skin', label: 'Skin' },
 ]
 const PREVIEW: Direction[] = ['down', 'right', 'up', 'left']
-/** ↑ ↑ ↓ ↓ ← → ← → B A, which opens the host's side of the wardrobe. */
+/** Up Up Down Down Left Right Left Right B A, which opens the host's side of the wardrobe. */
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 
 const sameLook = (a: Outfit, b: Outfit) => (Object.keys(PARTS) as PartName[]).every((part) => a[part] === b[part])
@@ -55,7 +55,7 @@ function useKonamiCode(onEntered: () => void) {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
       if (key === KONAMI[progress]) progress++
-      // A third ↑ still leaves the last two as the start of the code.
+      // A third Up still leaves the last two as the start of the code.
       else if (!(key === 'ArrowUp' && progress === 2)) progress = key === KONAMI[0] ? 1 : 0
       if (progress === KONAMI.length) {
         progress = 0

@@ -1,0 +1,124 @@
+.gallery,
+.pair {
+    display: grid;
+    border-top: 1px solid var(--line, #baa888);
+}
+.copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: clamp(18px, 3vw, 40px);
+    line-height: 1.5;
+}
+.copy h3 {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-weight: 700;
+    font-stretch: 115%;
+    line-height: 1.1;
+}
+.copy a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--link);
+    text-underline-offset: 4px;
+}
+.copy a:hover {
+    text-decoration: underline;
+}
+.prints {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 4px;
+    min-height: clamp(256px, 29vw, 410px);
+}
+.prints a {
+    position: relative;
+    overflow: hidden;
+}
+.prints a:last-child {
+    grid-column: 2;
+    grid-row: 1 / 3;
+}
+.prints img {
+    object-fit: cover;
+}
+.interest {
+    display: flex;
+    flex-direction: column;
+}
+.interest .copy {
+    flex: 1;
+}
+.cinema,
+.drums {
+    width: 100%;
+    height: clamp(160px, 17vw, 226px);
+    padding: 12px;
+}
+.cinema {
+    background: #1b3fc4;
+}
+.drums {
+    background: #a9c1f5;
+}
+.clapper {
+    transform-origin: 87px 76px;
+    transform: rotate(-15deg);
+}
+.cymbal {
+    transform-origin: 66px 57px;
+}
+@media (min-width: 800px) {
+    .gallery,
+    .pair {
+        grid-template-columns: 1fr 1fr;
+    }
+    .gallery {
+        align-items: center;
+    }
+    .prints {
+        align-self: stretch;
+    }
+    .interest + .interest {
+        border-left: 1px solid var(--line, #baa888);
+    }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .prints img,
+    .copy svg {
+        transition: transform 280ms ease-out;
+    }
+    .prints a:is(:hover, :focus-visible) img {
+        transform: scale(1.035);
+    }
+    .copy a:is(:hover, :focus-visible) svg {
+        transform: translateX(4px);
+    }
+    .interest:is(:hover, :focus-within) .clapper {
+        animation: clap 520ms ease-in-out;
+    }
+    .interest:is(:hover, :focus-within) .cymbal {
+        animation: wobble 620ms ease-out;
+    }
+}
+@keyframes clap {
+    45% {
+        transform: rotate(0);
+    }
+}
+@keyframes wobble {
+    20% {
+        rotate: 14deg;
+    }
+    45% {
+        rotate: -7deg;
+    }
+    70% {
+        rotate: 3deg;
+    }
+}

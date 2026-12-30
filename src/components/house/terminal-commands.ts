@@ -58,15 +58,15 @@ export const INITIAL_STATE: ShellState = { host: 'pi', cwd: [], sudoTries: 0, vi
 
 const SERIES = '/writing/projects/raspberry-pi'
 const PART = {
-  today: { label: '→ What my home server runs today', href: `${SERIES}/home-server-part-1-foundation` },
-  storage: { label: '→ Storage and backups', href: `${SERIES}/home-server-storage-and-backups` },
-  access: { label: '→ Reaching the home server from anywhere', href: `${SERIES}/home-server-part-4-secure-tunnel` },
+  today: { showArrow: true, label: 'What my home server runs today', href: `${SERIES}/home-server-part-1-foundation` },
+  storage: { showArrow: true, label: 'Storage and backups', href: `${SERIES}/home-server-storage-and-backups` },
+  access: { showArrow: true, label: 'Reaching the home server from anywhere', href: `${SERIES}/home-server-part-4-secure-tunnel` },
 }
 /** The day the home server series started, which the Pi counts as its last reboot. */
 const BOOTED = new Date('2026-01-13T09:00:00Z')
 
 /**
- * Lines already in the shell's history when the visitor sits down, so ↑ and
+ * Lines already in the shell's history when the visitor sits down, so Up and
  * `history` turn up a few notes the host left about the house.
  */
 export const PLANTED_HISTORY = [
@@ -92,7 +92,7 @@ const HELP = [
   'Get around:   ls [dir]   cd <dir>   pwd   cat <file>   open <file or dir>',
   'At the shell: whoami   history   clear (or Ctrl+L)   exit',
   'On the Pi:    uptime   docker ps   df -h   tailscale status   lsblk',
-  'Try:  cd writing   then   ls   then   open <a name>.  Tab completes names, ↑ recalls commands.',
+  'Try:  cd writing   then   ls   then   open <a name>.  Tab completes names, Up recalls commands.',
 ]
 
 const COMMANDS = [
@@ -292,6 +292,8 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
   }
 
   switch (command) {
+    case 'sort':
+      return done([{ kind: 'sorter' }])
     case 'help':
     case 'man':
       if (command === 'man' && args[0]) return done([text(`No manual entry for ${args[0]}. Try help.`)])
@@ -319,7 +321,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
       if (node.kind === 'dir') return done([text(`cat: ${args[0]}: Is a directory`)], { sound: 'bell' })
       const output: TerminalOutput[] = []
       if (node.text) output.push(text(node.text))
-      if (node.href) output.push(links({ label: `→ open ${node.name}`, href: node.href, download: node.download }))
+      if (node.href) output.push(links({ showArrow: true, label: `open ${node.name}`, href: node.href, download: node.download }))
       return done(output, node.name === '.plan' ? { egg: 'plan' } : {})
     }
     case 'open':

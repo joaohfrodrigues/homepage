@@ -17,12 +17,13 @@ export interface Work {
     company: string
     period: string
     current: boolean
+    tags: readonly string[]
     outcome: string
     /** Held on top of the role, like Scrum Master. */
     addedRoles: readonly { role: string; period: string; outcome: string }[]
   }[]
   stack: { group: string; items: string[] }[]
-  projects: { title: string; blurb: string; picture: PictureName | 'house'; href: string; linkLabel: string; siteUrl: string }[]
+  projects: { title: string; blurb: string; tags: readonly string[]; picture: PictureName | 'house'; href: string; linkLabel: string; siteUrl: string }[]
   education: { degree: string; school: string; period: string; note: string }[]
   certifications: string[]
 }
@@ -32,7 +33,7 @@ export async function getProjectExtras(): Promise<Map<string, { picture?: Pictur
   const work = await getWork()
   return new Map(
     work?.projects.map(({ href, picture, siteUrl }) => [
-      href.split('/').at(-1)!,
+      picture === 'raspberry-pi' ? picture : href.split('/').at(-1)!,
       { picture: picture === 'house' ? undefined : picture, siteUrl },
     ]),
   )
