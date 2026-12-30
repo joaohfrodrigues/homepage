@@ -9,16 +9,21 @@ The aim is that someone who closes the page feels they know him a little.
 
 - `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db`, the published articles and
     Acultura-te's event counts.
-- `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`.
+- `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`,
+    or `/projects/<slug>?by=…` for a project, which can be shared directly.
     Each way also has its text: a sentence or two and at most two links, always shown under the title.
 - `scene.ts` says where every mark goes for a view and a size, and `engine.ts` moves and draws them.
 - `living.tsx` holds the sentence, the labels and whatever a view has beside the canvas; `mark.tsx`
     holds the subjects' small signs.
 - `subject-nav.tsx` is the site's menu: every subject with its mark, in the bar (`site-header.tsx`) that
     all pages outside the house share. A plain page's subject comes from its address (`subjectOf`).
-- `src/app/page.tsx` adds the same content as a plain list under it. Screen readers, search engines
-    and AI agents read that list and `/llms.txt`, so **anything new on the canvas goes in the list too**.
-
+- `living-page.tsx` is the whole page, for both `/` and `/projects/<slug>`. Moving between them keeps the same canvas,
+    so link to a subject with `SubjectLink`, not a plain `Link`.
+- Under the view comes the same in words: `story.tsx` for a project (steps, a picture, its articles) and
+    `words.tsx`, the plain list, for the rest. Screen readers, search engines and AI agents read these and
+    `/llms.txt`, so **anything new on the canvas goes there too**.
+- `server-map.ts` has the home server's parts, their connections and the agent's steps, for the canvas, the story
+    and `/llms.txt`.
 - The right and left arrow keys and a swipe do the same as a click on the first word, both ways. That word nudges
     once, for a visitor who hasn't moved on after five seconds (remembered in `localStorage`).
 
@@ -59,5 +64,7 @@ Headings use Anybody at 88% width, and everything else Hanken Grotesk.
 - Work is the largest part of the body.
 - A skill's bar covers the roles that list it as a tag in `content/work.yaml`, and any other job whose outcome names it.
 - Movement stops with the Pause button, off screen, and with reduced motion.
+- The home server's views by app and by agent show how it works, not its state: they never say which app is down.
+    They name only the parts João chose, with no addresses, ports or security details.
 - The home server's other numbers (checks, backups, services, disks) are written in `views.ts` and
     `engine.ts`; they aren't live.

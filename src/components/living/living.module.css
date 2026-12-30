@@ -99,6 +99,11 @@
     height: clamp(460px, calc(100svh - 350px), 680px);
 }
 
+/* A little shorter, so the start of the project's story shows under it. */
+.stage[data-project] {
+    height: clamp(360px, calc(100svh - 450px), 620px);
+}
+
 .canvas {
     display: block;
     width: 100%;
@@ -130,6 +135,32 @@
     left: 66%;
     gap: 10px;
     max-width: 34%;
+}
+
+.request {
+    display: grid;
+    gap: 6px;
+}
+
+.request button {
+    min-height: 32px;
+    font-weight: 600;
+    text-align: left;
+    text-underline-offset: 5px;
+    cursor: pointer;
+}
+
+.request button:hover,
+.request button[aria-current] {
+    text-decoration: underline;
+}
+
+.request li:has(button:not([aria-current])) p {
+    color: var(--quiet);
+}
+
+.request p {
+    font-size: 1rem;
 }
 
 .panel:is([data-view='reading'], [data-view='project']) {
@@ -216,6 +247,16 @@ button.label {
 button.label .labelText {
     font-size: 1.125rem;
     text-underline-offset: 5px;
+}
+
+/* The lines between the home server's parts stop at the names. */
+.stage:is([data-view='app'], [data-view='agent']) .labelText {
+    padding-inline: 3px;
+    background: var(--paper);
+}
+
+.label[data-part] .labelText {
+    font-size: 1rem;
 }
 
 button.label:hover .labelText,
@@ -360,7 +401,7 @@ button.label[aria-pressed='true'] .labelText {
     line-height: 1.3;
 }
 
-.words h3 {
+.words :is(h3, dt) {
     font-weight: 600;
 }
 
@@ -381,10 +422,29 @@ button.label[aria-pressed='true'] .labelText {
     border-top: 1px solid var(--line);
 }
 
+/* The start of a project's story shows under its view. */
+.story > .section:first-child {
+    padding-top: 20px;
+}
+
 .list {
     display: grid;
     gap: 28px;
     max-width: 68ch;
+}
+
+.list[data-wide] {
+    max-width: none;
+}
+
+.steps {
+    display: grid;
+    gap: 20px;
+}
+
+dl.steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    column-gap: 40px;
 }
 
 /* Below this the canvas and the words stack (scene.ts draws its phone layout). */
@@ -424,6 +484,7 @@ button.label[aria-pressed='true'] .labelText {
     }
 
     .stage,
+    .stage[data-project],
     .stage:is([data-view='reading'], [data-view='project']) {
         height: auto;
         min-height: 0;
@@ -441,6 +502,19 @@ button.label[aria-pressed='true'] .labelText {
         height: 350px;
     }
 
+    .stage[data-view='app'] .canvas {
+        height: 480px;
+    }
+
+    .stage[data-view='agent'] .canvas {
+        height: 320px;
+    }
+
+    /* What a part does comes before the drawing, where it's in sight when the part is tapped. */
+    .stage[data-view='app'] {
+        margin-top: 116px;
+    }
+
     .panel,
     .panel[data-view] {
         position: static;
@@ -448,11 +522,19 @@ button.label[aria-pressed='true'] .labelText {
         padding-top: 18px;
     }
 
+    .panel[data-view='app'] {
+        position: absolute;
+        top: -116px;
+        padding: 0;
+    }
+
     .labelText,
     button.label .labelText {
         font-size: 0.9375rem;
     }
 
+    .stage[data-view='app'] .labelText,
+    .stage[data-view='agent'] .labelText,
     .stage[data-view='skill'] .labelText,
     .stage[data-view='place'] .labelText,
     .stage[data-view='room'] .labelText {

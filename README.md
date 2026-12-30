@@ -14,10 +14,9 @@ a small game of its own.
 - **Home page** (`src/app/page.tsx`, parts in `src/components/living/`) — João as a living body of his own
     data, with the same content as a plain list under it and as plain text at `/llms.txt`.
     See [docs/living-page.md](./docs/living-page.md).
-- **Project pages** (`/projects/<slug>`, `src/app/projects/[slug]/page.tsx`) — title, blurb and tags come
-    from `content/work.yaml`; the three steps are in `details` in the page and the drawings in
-    `public/images/landing/`. A new project needs both,
-    plus its slug in `src/app/sitemap.ts`.
+- **Project pages** (`/projects/<slug>`) — the living page opened on that project, with its story under the
+    view. Title, blurb and tags come from `content/work.yaml`, the steps from `story.tsx`. A new project
+    also needs a subject with that `slug` in `views.ts`.
 - **Work content** (`content/work.yaml`, the Keystatic `work` singleton) — feeds the home page, the project
     pages and `/llms.txt`. The charts are drawn from the periods, so write them as `May 2021 – now`.
     Keep `email` empty, so scrapers don't collect the address. The CV only shows if its file exists

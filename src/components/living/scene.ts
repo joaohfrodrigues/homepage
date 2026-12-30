@@ -1,5 +1,6 @@
 import { FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, ROOMS } from '@/game/layout'
 import type { LivingData } from '@/lib/living'
+import { agentMap, appsMap, type Node, type ServerMap } from './server-map'
 import type { View } from './views'
 
 /*
@@ -19,6 +20,8 @@ export interface Label {
   align?: 'left' | 'center' | 'right'
   /** The role this label opens. */
   role?: number
+  /** The part of the home server this label is about. */
+  part?: string
 }
 
 /** The body's measures: João's photography inside his work, with the projects around it. */
@@ -41,15 +44,19 @@ export interface Scene {
   phone: boolean
   body: Body
   /** How visible each kind of mark is, 0 or 1. */
-  show: { body: number; photos: number; dots: number; bars: number; server: number; house: number }
+  show: { body: number; photos: number; dots: number; bars: number; server: number; links: number; house: number }
   /** Null leaves the marks where they were, for a view that hides them. */
   photos: Square[] | null
   dots: Dot[] | null
   bars: Bar[] | null
   /** Per bar: the roles it belongs to, and whether it is an added role. */
   barInfo: { roles: number[]; added: boolean }[] | null
-  /** x, y, scale, and 0 (the body's core) to 1 (opened into a day). */
+  /** x, y, scale, 0 (the body's core) to 1 (two disks), and how visible the day around it is. */
   server: number[] | null
+  /** The home server's circles; null sends them back to their own circle around it. */
+  nodes: Node[] | null
+  /** What the views by app and by agent draw around the circles. */
+  map: ServerMap | null
   /** x, y, tile size, and 1 (the small house) to 0 (the floor plan). */
   house: number[] | null
   labels: Label[]
@@ -322,12 +329,14 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
     height,
     phone,
     body,
-    show: { body: 0, photos: 0, dots: 0, bars: 0, server: 0, house: 0 },
+    show: { body: 0, photos: 0, dots: 0, bars: 0, server: 0, links: 0, house: 0 },
     photos: null,
     dots: null,
     bars: null,
     barInfo: null,
     server: null,
+    nodes: null,
+    map: null,
     house: null,
     labels: [],
   }
@@ -340,7 +349,7 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
       show.body = show.photos = show.dots = show.server = show.house = 1
       scene.photos = sunflower(data.photos.length, body)
       scene.dots = catalogue(eventsIn(data), body, phone)
-      scene.server = [body.x, body.y, body.unit * (phone ? 0.72 : 1.1), 0]
+      scene.server = [body.x, body.y, body.unit * (phone ? 0.72 : 1.1), 0, 0]
       scene.house = [body.x, body.y, 2, 1]
       break
     case 'time': {
@@ -397,8 +406,18 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
     }
     case 'day':
       show.server = 1
-      scene.server = [width / 2, height / 2, Math.min(height, width) / (phone ? 196 : 206), 1]
+      scene.server = [width / 2, height / 2, Math.min(height, width) / (phone ? 196 : 206), 1, 1]
       break
+    case 'app':
+    case 'agent': {
+      show.server = show.links = 1
+      const map = view === 'app' ? appsMap(width, height, phone) : agentMap(width, height, phone)
+      scene.map = map
+      scene.nodes = map.nodes
+      scene.server = [...map.disks, 1, 0]
+      scene.labels = map.labels
+      break
+    }
     case 'room': {
       show.house = 1
       const tile = Math.min(width / MAP_WIDTH, height / MAP_HEIGHT)

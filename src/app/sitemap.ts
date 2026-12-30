@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SUBJECTS } from '@/components/living/views'
 import { SITE_URL } from '@/lib/site-config'
 import { getAllCollections } from '@/lib/photos'
 import { getAllProjectSlugs } from '@/lib/projects'
@@ -50,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
-    ...['acultura-te', 'homelab', 'house'].map(slug => ({ url: SITE_URL + '/projects/' + slug, priority: 0.8 })),
+    ...SUBJECTS.flatMap(({ slug }) => (slug ? [{ url: `${SITE_URL}/projects/${slug}`, priority: 0.8 }] : [])),
     ...collectionRoutes,
     ...standaloneArticleRoutes,
     ...projectRoutes,

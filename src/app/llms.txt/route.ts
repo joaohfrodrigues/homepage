@@ -1,6 +1,7 @@
 import { getPublishedArticles } from '@/lib/articles'
 import { articleHref } from '@/components/house/writing-centerpieces'
 import { AUTHOR_NAME, GITHUB_URL, LINKEDIN_URL, SITE_URL } from '@/lib/site-config'
+import { DISKS, PARTS, STEPS } from '@/components/living/server-map'
 import { SUBJECTS } from '@/components/living/views'
 import { eventsInWords, getEventCounts } from '@/lib/events'
 import { getWork } from '@/lib/work'
@@ -28,6 +29,8 @@ export async function GET() {
         return `- [${title}](${siteUrl || url(href)}): ${blurb}${counts} ${tags.join(', ')}.${writeUp}`
       }) ?? [],
     ),
+    ...section('Some of the home server’s parts', [...PARTS, DISKS].map(({ name, text }) => `- ${name}: ${text}`)),
+    ...section('A request to the home server’s AI agent', STEPS.map(({ title, text }, i) => `${i + 1}. ${title}: ${text}`)),
     ...section(
       'Experience',
       work?.experience.flatMap(({ role, company, period, outcome, addedRoles, tags }) => [

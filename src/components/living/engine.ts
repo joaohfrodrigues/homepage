@@ -1,6 +1,7 @@
 import { HOUSE_COLOURS, HOUSE_PIXELS } from './house-pixels'
 import type { LivingData } from '@/lib/living'
 import type { Pulse } from '@/lib/pulse'
+import { BUTTON_STEP, DISKS, PARTS, type Node } from './server-map'
 import { arrivingOf, eventsIn, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type Bar, type Dot, type Scene, type Square } from './scene'
 
 /*
@@ -9,6 +10,7 @@ import { arrivingOf, eventsIn, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type B
  */
 
 const INK = '#16213a'
+const PAPER = '#f7f8f6'
 const INK_SOFT = '#8a93a8'
 const INK_FADED = '#cfd4dd'
 export const BLUES = ['#c3d3f1', '#8fabe3', '#5579cc', '#1b46a8', '#122f73']
@@ -37,6 +39,7 @@ interface Frame {
   dots: Dot[]
   bars: Bar[]
   server: number[]
+  nodes: Node[]
   house: number[]
 }
 
@@ -45,6 +48,20 @@ const mixAll = <T extends number[]>(a: T, b: T, k: number) => a.map((n, i) => mi
 const ease = (k: number) => {
   const q = Math.max(0, Math.min(1, k))
   return q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2
+}
+
+/** How long a step's traveller is on its way, in seconds; it rests until the next step. */
+const STEP_TRAVEL = 2.4
+
+/** The point a part of the way along a path. */
+const along = (path: [number, number][], k: number): [number, number] => {
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]))
+  let left = k * lengths.reduce((sum, length) => sum + length, 0)
+  for (let i = 0; i < lengths.length; i++) {
+    if (left <= lengths[i]) return mixAll(path[i], path[i + 1], lengths[i] ? left / lengths[i] : 0)
+    left -= lengths[i]
+  }
+  return path.at(-1)!
 }
 
 /** A heartbeat that starts in the middle and travels outwards. */
@@ -73,6 +90,10 @@ export class LivingEngine {
   private marked = -1
   private arrivals: number[][]
   private pulse: Pulse | null = null
+  /** The home server's chosen part, by app. */
+  private part: string | null = null
+  /** The step under way, by agent, and when it started. */
+  private step = { index: 0, at: 0 }
   private arcs: { from: number; to: number; added: boolean }[]
 
   constructor(
@@ -105,7 +126,8 @@ export class LivingEngine {
       photos: scene.photos ?? old?.photos ?? this.data.photos.map(() => [scene.body.x, scene.body.y, 0]),
       dots: scene.dots ?? old?.dots ?? Array.from({ length: eventsIn(this.data) }, () => [scene.body.acultura.x, scene.body.acultura.y]),
       bars: scene.bars ?? old?.bars ?? Array.from({ length: 14 }, () => [0, scene.height / 2, 0, 12]),
-      server: scene.server ?? old?.server ?? [scene.body.x, scene.body.y, scene.body.unit, 0],
+      server: scene.server ?? old?.server ?? [scene.body.x, scene.body.y, scene.body.unit, 0, 0],
+      nodes: scene.nodes ?? (old?.nodes ?? PARTS.map((): Node => [scene.body.x, scene.body.y, 0, 0])).map(([x, y, r]): Node => [x, y, r, 0]),
       house: scene.house ?? old?.house ?? [scene.body.x, scene.body.y, 2, 1],
     }
     if (this.target && this.target !== this.current && !changed) {
@@ -147,6 +169,16 @@ export class LivingEngine {
   /** The home server's real state. While it is down, nothing beats. */
   setPulse(pulse: Pulse | null) {
     this.pulse = pulse
+    this.refresh()
+  }
+
+  setPart(part: string | null) {
+    this.part = part
+    this.refresh()
+  }
+
+  setStep(index: number) {
+    this.step = { index, at: this.clock }
     this.refresh()
   }
 
@@ -195,6 +227,16 @@ export class LivingEngine {
     return marked >= 0
   }
 
+  /** The part of the home server at a point, by app. */
+  serverPartAt(x: number, y: number): string | null {
+    const map = this.scene?.view === 'app' ? this.scene.map : null
+    if (!map) return null
+    const near = (px: number, py: number) => Math.hypot(px - x, py - y) < 26
+    if (near(map.disks[0], map.disks[1])) return DISKS.key
+    const i = map.nodes.findIndex(([px, py]) => near(px, py))
+    return i < 0 ? null : PARTS[i].key
+  }
+
   private beatAt(t: number, distance: number) {
     return this.pulse === 'down' ? 0 : beat(t, distance)
   }
@@ -235,6 +277,7 @@ export class LivingEngine {
       dots: target.dots.map((p, i) => mixAll(from.dots[i], p, nth(i % 97, 97))),
       bars: target.bars.map((p, i) => mixAll(from.bars[i], p, from.show.bars < 0.01 ? 1 : nth(i, target.bars.length))),
       server: mixAll(from.server, target.server, k),
+      nodes: target.nodes.map((p, i) => mixAll(from.nodes[i], p, nth(i, target.nodes.length))),
       house: mixAll(from.house, target.house, k),
     }
   }
@@ -315,7 +358,12 @@ export class LivingEngine {
         c.fillRect(x, y, w * f.show.bars, h)
       })
     }
+    if (f.show.links > 0.01) {
+      this.drawLinks(f.show.links, t)
+      this.drawStep(f.show.links, t, false)
+    }
     if (f.show.server > 0.01) this.drawServer(f, t)
+    if (f.show.links > 0.01) this.drawStep(f.show.links, t, true)
     if (f.show.house > 0.01) this.drawHouse(f, t)
     c.globalAlpha = 1
   }
@@ -387,8 +435,10 @@ export class LivingEngine {
 
   /** The home server: the body's core, or a day of health checks, a week of backups, its services and its two disks. */
   private drawServer(f: Frame, t: number) {
-    const { context: c } = this
-    const [x, y, k, open] = f.server
+    const { context: c, scene } = this
+    const [x, y, k, open, day] = f.server
+    const map = scene?.map
+    const chosen = this.neighbours()
     const visible = f.show.server
     c.fillStyle = c.strokeStyle = GREEN
     c.globalAlpha = visible
@@ -400,21 +450,49 @@ export class LivingEngine {
         c.stroke()
       } else c.fill()
     } else {
+      c.fillStyle = PAPER
+      if (map) c.fillRect(x - 17 * k, y - 15.5 * k, 34 * k, 31 * k)
+      c.fillStyle = GREEN
+      if (chosen && !chosen.has(DISKS.key)) c.globalAlpha = visible * 0.25
       c.fillRect(x - 14.5 * k, y - 13 * k, 13 * k, 26 * k)
       c.fillRect(x + 1.5 * k, y - 13 * k, 13 * k, 26 * k)
     }
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TURN - TURN / 4 + t * 0.05
       const r = (30 + 8 * open) * k
+      const [nx, ny, nr, free] = f.nodes[i]
+      const size = mix((3 + 2.6 * open) * k, nr, free)
+      if (size < 0.2) continue
       c.beginPath()
-      c.arc(x + r * Math.cos(a), y + r * Math.sin(a), (3 + 2.6 * open) * k, 0, TURN)
-      if (open > 0.5) {
-        c.lineWidth = 1.6 * k
+      c.arc(mix(x + r * Math.cos(a), nx, free), mix(y + r * Math.sin(a), ny, free), size, 0, TURN)
+      if (map) {
+        // The lines end at the circle.
+        c.globalAlpha = visible
+        c.fillStyle = PAPER
+        c.fill()
+      }
+      const paint = map && free > 0.5 ? map.paint[i] : open > 0.5 ? 'outline' : 'full'
+      c.globalAlpha = visible * (map && chosen && !chosen.has(PARTS[i].key) ? 0.25 : 1)
+      c.fillStyle = paint === 'yellow' ? YELLOW : paint === 'ink' ? INK : GREEN
+      if (paint === 'outline') {
+        c.lineWidth = map ? 2.5 : 1.6 * k
         c.stroke()
       } else c.fill()
+      const ring = map?.ring
+      if (ring && paint === 'full' && !this.still && this.pulse !== 'down') {
+        // The check has just passed by.
+        const at = Math.atan2((ny - ring.y) / ring.ry, (nx - ring.x) / ring.rx)
+        const since = (((this.sweep(t) - at) % TURN) + TURN) % TURN
+        c.globalAlpha *= free * Math.exp(-since * 2.2)
+        c.lineWidth = 2
+        c.beginPath()
+        c.arc(nx, ny, size + 3 + since * 6, 0, TURN)
+        c.stroke()
+      }
     }
-    if (open < 0.02) return
-    c.globalAlpha = visible * open
+    c.fillStyle = c.strokeStyle = GREEN
+    if (day < 0.02) return
+    c.globalAlpha = visible * day
     c.lineWidth = 5.6 * k
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * TURN - TURN / 4
@@ -430,12 +508,100 @@ export class LivingEngine {
       const breath = this.still ? 1 : 0.75 + 0.25 * Math.sin(t * 3)
       const fresh = this.pulse === 'down' || i > now ? 0 : i === now ? breath : 0.45
       const outer = (87 + 8 * fresh) * k
-      c.globalAlpha = visible * open * (0.3 + 0.7 * fresh)
+      c.globalAlpha = visible * day * (0.3 + 0.7 * fresh)
       c.beginPath()
       c.moveTo(x + 79 * k * Math.cos(a), y + 79 * k * Math.sin(a))
       c.lineTo(x + outer * Math.cos(a), y + outer * Math.sin(a))
       c.stroke()
     }
+  }
+
+  /** Where the monitoring's check is on its way round the apps. */
+  private sweep(t: number) {
+    return t * 0.7 - TURN / 4
+  }
+
+  /** The chosen part and what it is connected to, or null when none is chosen. */
+  private neighbours(): Set<string> | null {
+    if (!this.part || this.scene?.view !== 'app') return null
+    return new Set([this.part, ...this.scene.map!.links.flatMap(({ ends }) => (ends.includes(this.part!) ? ends : []))])
+  }
+
+  /** What connects the home server's parts, with what goes along it. */
+  private drawLinks(visible: number, t: number) {
+    const { context: c, scene } = this
+    const map = scene!.map
+    if (!map) return
+    const line = (path: [number, number][]) => {
+      c.beginPath()
+      path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+      c.stroke()
+    }
+    if (map.ring) {
+      const { x, y, rx, ry } = map.ring
+      const at = this.sweep(t)
+      c.strokeStyle = GREEN
+      c.lineWidth = 1.5
+      c.globalAlpha = visible * 0.4
+      c.beginPath()
+      c.ellipse(x, y, rx, ry, 0, 0, TURN)
+      c.stroke()
+      if (!this.still && this.pulse !== 'down') {
+        c.lineWidth = 5
+        for (let i = 0; i < 10; i++) {
+          c.globalAlpha = visible * (1 - i / 10)
+          c.beginPath()
+          c.ellipse(x, y, rx, ry, 0, at - (i + 1) * 0.06, at - i * 0.06)
+          c.stroke()
+        }
+      }
+    }
+    if (map.wall) {
+      c.strokeStyle = INK
+      c.lineWidth = 2
+      c.globalAlpha = visible * 0.6
+      c.setLineDash([2, 7])
+      line(map.wall)
+      c.setLineDash([])
+    }
+    map.links.forEach(({ path, ends }, i) => {
+      const shown = this.part && scene!.view === 'app' ? ends.includes(this.part) : true
+      c.strokeStyle = c.fillStyle = INK
+      c.lineWidth = 1.5
+      c.globalAlpha = visible * (shown ? 0.45 : 0.1)
+      line(path)
+      if (map.steps || !shown || this.still) return
+      c.globalAlpha = visible
+      const [x, y] = along(path, (t * 0.22 + i * 0.37) % 1)
+      c.beginPath()
+      c.arc(x, y, 3, 0, TURN)
+      c.fill()
+    })
+  }
+
+  /** The agent's step under way: its path, and what travels along it. */
+  private drawStep(visible: number, t: number, traveller: boolean) {
+    const { context: c, scene } = this
+    const way = scene!.map?.steps?.[this.step.index]
+    if (!way) return
+    c.strokeStyle = c.fillStyle = INK
+    c.lineWidth = 3
+    c.globalAlpha = visible
+    if (!traveller) {
+      c.beginPath()
+      way.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+      c.stroke()
+      return
+    }
+    if (this.still) return
+    const [x, y] = along(way, ease((t - this.step.at) / STEP_TRAVEL))
+    c.beginPath()
+    if (this.step.index === BUTTON_STEP) c.roundRect(x - 15, y - 9, 30, 18, 6)
+    else c.arc(x, y, 8, 0, TURN)
+    c.fill()
+    c.strokeStyle = PAPER
+    c.lineWidth = 2
+    c.stroke()
   }
 
   /** The House: a small pixel-art house beside the body, or its real floor plan with João and Zeno in it. */
