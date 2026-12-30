@@ -155,20 +155,6 @@ function steps(width: number, height: number, phone: boolean): { dots: Dot[]; la
   return { dots, labels }
 }
 
-/** Every photograph in columns, brightest first. */
-function light(n: number, width: number, height: number, phone: boolean): Square[] {
-  const top = phone ? 8 : 60
-  const h = height - top - 8
-  const rows = Math.max(1, Math.round(Math.sqrt((n * h) / width)))
-  const columns = Math.ceil(n / rows)
-  const size = Math.min(width / columns, h / rows) * 0.88
-  return Array.from({ length: n }, (_, i) => [
-    ((Math.floor(i / rows) + 0.5) * width) / columns,
-    top + (((i % rows) + 0.5) * h) / rows,
-    size,
-  ])
-}
-
 /**
  * A map without the map: each photograph sits as near as it fits to where it was taken.
  * The Azores are pulled in from the ocean, and those with no place wait along the bottom.
@@ -362,10 +348,6 @@ export function sceneFor(view: View, data: LivingData, width: number, height: nu
       scene.labels = labels
       break
     }
-    case 'light':
-      show.photos = 1
-      scene.photos = light(data.photos.length, width, height, phone)
-      break
     case 'step': {
       show.dots = 1
       const { dots, labels } = steps(width, height, phone)

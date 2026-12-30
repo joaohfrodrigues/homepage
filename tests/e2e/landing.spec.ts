@@ -40,6 +40,19 @@ test.describe('The living page', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('nothing covers the links and buttons of any view', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    for (const subject of SUBJECTS) {
+      for (const way of subject.ways) {
+        await page.goto(addressOf({ subject, way }))
+        await expect(page.getByRole('region', { name: 'Get to know João' }).locator('p').first()).toContainText(`by ${way.key}`)
+        const stage = page.getByRole('region', { name: sentence })
+        await expect(stage.locator('canvas')).not.toHaveAttribute('width', '300')
+        for (const target of await stage.locator('a, button').all()) await target.click({ trial: true })
+      }
+    }
+  })
+
   test('a role opens to what it was about', async ({ page }) => {
     await page.goto('/?know=work&by=time')
     const stage = page.getByRole('region', { name: sentence })
@@ -62,11 +75,12 @@ test.describe('The living page', () => {
     await canvas.click({ position: await middle(0) })
     await expect(page).toHaveURL('/?know=home-server&by=day')
 
-    await page.goto('/?know=photography&by=light')
+    await page.goto('/?know=photography&by=place')
     await expect.poll(async () => (await canvas.getAttribute('width')) !== '300').toBe(true)
     // The marks take a moment to arrive.
     await expect(async () => {
-      await canvas.click({ position: await middle(0) })
+      // The first of those with no place, in the bottom corner.
+      await canvas.click({ position: { x: 9, y: (await canvas.boundingBox())!.height - 16 } })
       await expect(page.locator('main a[href^="/photography/photo/"]')).toBeVisible({ timeout: 1000 })
     }).toPass()
   })
@@ -111,7 +125,7 @@ test.describe('The living page', () => {
     for (const subject of SUBJECTS) {
       for (const way of subject.ways) {
         await page.goto(addressOf({ subject, way }))
-        await expect(wayWord(page)).toContainText(way.key)
+        await expect(page.getByRole('region', { name: 'Get to know João' }).locator('p').first()).toContainText(`by ${way.key}`)
         expect(await page.evaluate(() => document.documentElement.scrollWidth), way.key).toBeLessThanOrEqual(360)
       }
     }

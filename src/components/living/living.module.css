@@ -12,8 +12,6 @@
 }
 
 .sentence {
-    position: relative;
-    z-index: 3;
     padding: 8px 0 28px;
     font-family: var(--font-display), var(--font-text), sans-serif;
     font-size: clamp(2rem, 4.3vw, 3.5rem);
@@ -93,10 +91,6 @@
     left: auto;
     right: 0;
     top: -52px;
-}
-
-.panel[data-view='light'] {
-    max-width: none;
 }
 
 .panel[data-view='place'] {

@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { LivingData } from '@/lib/living'
 import { cn } from '@/lib/utils'
-import { HOUSE_COLOURS, HOUSE_PIXELS, LivingEngine, type Part } from './engine'
+import { BLUES, HOUSE_COLOURS, HOUSE_PIXELS, LivingEngine, type Part } from './engine'
 import { sceneFor, type Label } from './scene'
 import styles from './living.module.css'
 import { addressOf, choose, SUBJECTS, type Choice, type Subject } from './views'
@@ -106,11 +106,12 @@ function LivingStage({ data, facts, choice }: Props & { choice: Choice }) {
             if (event.pointerType === 'mouse') engine.current?.setPointer(at)
             const part = event.pointerType === 'mouse' ? engine.current?.partAt(at.x, at.y) : null
             setHover(part ? { ...at, part } : null)
-            const overPhoto = (engine.current?.photoAt(at.x, at.y) ?? -1) >= 0
+            const overPhoto = event.pointerType === 'mouse' && engine.current?.pointAtPhoto(at)
             event.currentTarget.style.cursor = part || overPhoto ? 'pointer' : ''
           }}
           onPointerLeave={() => {
             engine.current?.setPointer(null)
+            engine.current?.pointAtPhoto(null)
             setHover(null)
           }}
           onClick={(event) => {
@@ -178,7 +179,6 @@ const DESCRIPTIONS: Record<Choice['way']['view'], string> = {
   time: 'João’s roles as bars from the first job to today',
   skill: 'The main skills of each role as bars from the first job to today',
   place: 'João’s photographs, each near where it was taken',
-  light: 'João’s photographs from the brightest to the darkest',
   facts: '',
   step: 'About 3,000 events in four groups, from loose to ordered',
   day: 'A dial with 96 health checks, seven nightly backups, a dozen services and two disks',
@@ -200,9 +200,13 @@ function Sentence({ choice: { subject, way } }: { choice: Choice }) {
       <br className={styles.phoneBreak} />
       <span className="whitespace-nowrap">
         by{' '}
-        <Word hint="next way to see it" onNext={() => open(subject.key, after(subject.ways, way).key)}>
-          {way.key}
-        </Word>
+        {subject.ways.length > 1 ? (
+          <Word hint="next way to see it" onNext={() => open(subject.key, after(subject.ways, way).key)}>
+            {way.key}
+          </Word>
+        ) : (
+          way.key
+        )}
       </span>
     </p>
   )
@@ -262,7 +266,7 @@ function PhotoCard({
   width: number
   height: number
 }) {
-  const { id, image, alt, near, country } = data.photos[picked.index]
+  const { id, image, alt, near, country, tint } = data.photos[picked.index]
   const place = !near ? 'No place recorded' : near === country || !country ? near : `${near}, ${country}`
   return (
     <Link
@@ -274,7 +278,7 @@ function PhotoCard({
         top: Math.max(0, Math.min(height - 246, picked.y - 104)),
       }}
     >
-      <Image src={`https://images.unsplash.com${image}?w=480&q=80&fm=jpg&fit=max`} alt={alt} width={200} height={200} />
+      <Image src={`https://images.unsplash.com${image}?w=480&q=80&fm=jpg&fit=max`} alt={alt} width={200} height={200} style={{ background: BLUES[tint] }} />
       <span>{place}</span>
     </Link>
   )
@@ -307,8 +311,6 @@ function Panel({ data, facts, choice: { subject, way }, role, onRole }: PanelPro
           ))}
         </dl>
       )
-    case 'light':
-      return <p>From the brightest to the darkest. Choose a square to see the photograph.</p>
     case 'place':
       return <p className={styles.hint}>Choose a square to see the photograph.</p>
     case 'step':

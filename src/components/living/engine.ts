@@ -9,7 +9,7 @@ import { ARRIVING, EVENTS, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type Bar, 
 const INK = '#16213a'
 const INK_SOFT = '#8a93a8'
 const INK_FADED = '#cfd4dd'
-const BLUES = ['#c3d3f1', '#8fabe3', '#5579cc', '#1b46a8', '#122f73']
+export const BLUES = ['#c3d3f1', '#8fabe3', '#5579cc', '#1b46a8', '#122f73']
 const GREEN = '#2a9d6f'
 const YELLOW = '#f2bd3a'
 const VIOLET = '#a06bd6'
@@ -92,6 +92,8 @@ export class LivingEngine {
   private pull = { x: 0, y: 0, k: 0 }
   private homeAt = { x: 0, y: 0 }
   private role = -1
+  /** The photograph under the pointer. */
+  private marked = -1
   private arrivals: number[][]
   private arcs: { from: number; to: number; added: boolean }[]
 
@@ -199,6 +201,16 @@ export class LivingEngine {
     return best
   }
 
+  /** Marks the photograph under the pointer, and says whether there is one. */
+  pointAtPhoto(point: { x: number; y: number } | null): boolean {
+    const marked = point ? this.photoAt(point.x, point.y) : -1
+    if (marked !== this.marked) {
+      this.marked = marked
+      if (this.still && this.visible) this.draw()
+    }
+    return marked >= 0
+  }
+
   private refresh() {
     cancelAnimationFrame(this.frame)
     if (!this.scene || !this.visible) return
@@ -247,9 +259,9 @@ export class LivingEngine {
     const b = f.show.body
     c.clearRect(0, 0, scene.width, scene.height)
 
-    // The marks lean away from the pointer.
+    // The marks lean away from the pointer, but not the photographs that are there to be picked.
     const pull = this.pull
-    pull.k += ((this.pointer && !this.still ? 1 : 0) - pull.k) * 0.08
+    pull.k += ((this.pointer && !this.still && !(scene.show.photos && scene.view !== 'heart') ? 1 : 0) - pull.k) * 0.08
     if (this.pointer) Object.assign(pull, this.pointer)
     const reach = phone ? 60 : 105
 
@@ -292,6 +304,16 @@ export class LivingEngine {
         c.fillStyle = BLUES[this.data.photos[i].tint]
         c.fillRect(x - z / 2, y - z / 2, z, z)
       })
+      const marked = f.photos[this.marked]
+      if (marked && scene.view !== 'heart') {
+        const [x, y] = sway(marked[0], marked[1], this.marked)
+        const z = marked[2] * 1.2
+        c.fillStyle = BLUES[this.data.photos[this.marked].tint]
+        c.fillRect(x - z / 2, y - z / 2, z, z)
+        c.strokeStyle = INK
+        c.lineWidth = 2.5
+        c.strokeRect(x - z / 2, y - z / 2, z, z)
+      }
     }
 
     if (b > 0.01) this.drawWorkAndProject(b, t)

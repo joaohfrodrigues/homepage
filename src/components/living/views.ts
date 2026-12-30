@@ -8,7 +8,6 @@ export type View =
   | 'time'
   | 'skill'
   | 'place'
-  | 'light'
   | 'facts'
   | 'step'
   | 'day'
@@ -98,10 +97,7 @@ export const SUBJECTS: Subject[] = [
     label: 'João’s photography',
     short: 'Photography',
     color: '#1b46a8',
-    ways: [
-      { key: 'light', view: 'light' },
-      { key: 'place', view: 'place' },
-    ],
+    ways: [{ key: 'place', view: 'place' }],
   },
   {
     key: 'articles',
