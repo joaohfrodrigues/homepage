@@ -6,6 +6,7 @@ import { Pause, Play } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { LivingData } from '@/lib/living'
+import type { Pulse } from '@/lib/pulse'
 import { cn } from '@/lib/utils'
 import { BLUES, LivingEngine, type Part } from './engine'
 import { Mark } from './mark'
@@ -44,13 +45,120 @@ function useReducedMotion() {
   )
 }
 
+/** The home server's real state, asked once a visit; null while unknown. */
+function usePulse() {
+  const [pulse, setPulse] = useState<Pulse | null>(null)
+  useEffect(() => {
+    const asked = new AbortController()
+    fetch('/api/pulse', { signal: asked.signal })
+      .then((response) => response.json())
+      .then((body: { pulse: Pulse | null }) => setPulse(body.pulse))
+      .catch(() => {})
+    return () => asked.abort()
+  }, [])
+  return pulse
+}
+
+/** A view's text, with today's numbers where there are any. */
+function textOf({ view, text }: Choice['way'], { events }: LivingData) {
+  if (view === 'step' && events) {
+    const fresh = events.added > 0 ? `, ${events.added.toLocaleString('en-GB')} of them new in the last import` : ''
+    return `${events.total.toLocaleString('en-GB')} cultural events around Lisbon${fresh}. Put in order every morning.`
+  }
+  if (view === 'category') {
+    if (!events) return 'The counts can’t be read right now, but the events are all on Acultura-te.'
+    return `One dot for each of ${events.total.toLocaleString('en-GB')} events, ${events.current.toLocaleString('en-GB')} of them on now or still to come.`
+  }
+  return text
+}
+
 const go = (choice: Choice) => window.history.pushState(null, '', addressOf(choice))
 /** Opens a subject, by the same way as now when it has it. */
 const open = (key: string, by?: string) => go(choose(key, by))
 
+/** The arrow keys and a swipe do what a click on the first word does, both ways. */
+function useMovingOn(section: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = section.current!
+    // From the address, which is ahead of what's drawn when a key is pressed quickly.
+    const current = () => {
+      const params = new URLSearchParams(window.location.search)
+      return choose(params.get('know'), params.get('by'))
+    }
+    const onKey = (event: KeyboardEvent) => {
+      const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : null
+      if (!by || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if ((event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return
+      // Not while reading the plain list further down.
+      if (element.getBoundingClientRect().bottom < window.innerHeight / 3) return
+      event.preventDefault()
+      moveOn(current(), by)
+    }
+    let start: { x: number; y: number } | null = null
+    const onStart = ({ touches }: TouchEvent) => {
+      const { clientX: x, clientY: y } = touches[0]
+      // The edges belong to the browser's own back and forward gestures.
+      start = touches.length === 1 && x > 24 && x < window.innerWidth - 24 ? { x, y } : null
+    }
+    const onEnd = ({ changedTouches }: TouchEvent) => {
+      if (!start) return
+      const dx = changedTouches[0].clientX - start.x
+      const dy = changedTouches[0].clientY - start.y
+      start = null
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) moveOn(current(), dx < 0 ? 1 : -1)
+    }
+    const onCancel = () => (start = null)
+    window.addEventListener('keydown', onKey)
+    element.addEventListener('touchstart', onStart, { passive: true })
+    element.addEventListener('touchend', onEnd)
+    element.addEventListener('touchcancel', onCancel)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      element.removeEventListener('touchstart', onStart)
+      element.removeEventListener('touchend', onEnd)
+      element.removeEventListener('touchcancel', onCancel)
+    }
+  }, [section])
+}
+
+const HINTED = 'living-hinted'
+const HINT_AFTER_MS = 5000
+
+/** Whether the first word should nudge: once, for a visitor who hasn't moved on by themselves. */
+function useNudge(choice: Choice) {
+  const [nudge, setNudge] = useState(false)
+  const opened = useRef(choice)
+  const address = addressOf(choice)
+  useEffect(() => {
+    const remember = () => {
+      try {
+        localStorage.setItem(HINTED, '1')
+      } catch {
+        // Without storage, it may nudge again on the next visit.
+      }
+    }
+    if (address !== addressOf(opened.current)) {
+      remember()
+      return
+    }
+    try {
+      if (localStorage.getItem(HINTED)) return
+    } catch {
+      return
+    }
+    const timer = setTimeout(() => {
+      setNudge(true)
+      remember()
+    }, HINT_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [address])
+  return nudge
+}
+
 function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const { subject, way } = choice
   const view = way.view
+  const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<LivingEngine | null>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
@@ -62,6 +170,9 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const shownRole = view === 'skill' && data.roles[role]?.added ? data.roles.findLastIndex(({ added }) => !added) : role
   const reduced = useReducedMotion()
   const still = paused || reduced
+  const pulse = usePulse()
+  const nudge = useNudge(choice)
+  useMovingOn(section)
 
   useEffect(() => {
     const created = new LivingEngine(canvas.current!, data)
@@ -82,6 +193,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const scene = useMemo(() => size && sceneFor(view, data, size.width, size.height), [size, view, data])
   useEffect(() => engine.current?.setStill(still), [still])
   useEffect(() => engine.current?.setRole(shownRole), [shownRole])
+  useEffect(() => engine.current?.setPulse(pulse), [pulse])
   useEffect(() => {
     if (scene) engine.current?.setScene(scene)
   }, [scene])
@@ -93,11 +205,11 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const photo = picked?.view === view ? picked : null
 
   return (
-    <section aria-label="Get to know João" className={styles.living}>
-      <Sentence choice={choice} />
-      <div className={styles.top}>
+    <section ref={section} aria-label="Get to know João" className={styles.living}>
+      <Sentence choice={choice} nudge={nudge} />
+      <div className={styles.layout}>
         <div key={subject.key + way.key} className={styles.text}>
-          <p>{way.text}</p>
+          <p>{textOf(way, data)}</p>
           {way.links?.map(({ href, label }) => (
             <Link key={href} href={href}>
               {label}
@@ -109,53 +221,59 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
             {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
           </button>
         )}
-      </div>
-      <div className={styles.stage} data-view={view}>
-        <canvas
-          ref={canvas}
-          className={styles.canvas}
-          role="img"
-          aria-label={DESCRIPTIONS[view]}
-          onPointerMove={(event) => {
-            const at = point(event)
-            if (event.pointerType === 'mouse') engine.current?.setPointer(at)
-            const part = event.pointerType === 'mouse' ? engine.current?.partAt(at.x, at.y) : null
-            setHover(part ? { ...at, part } : null)
-            const overPhoto = event.pointerType === 'mouse' && engine.current?.pointAtPhoto(at)
-            event.currentTarget.style.cursor = part || overPhoto ? 'pointer' : ''
-          }}
-          onPointerLeave={() => {
-            engine.current?.setPointer(null)
-            engine.current?.pointAtPhoto(null)
-            setHover(null)
-          }}
-          onClick={(event) => {
-            const at = point(event)
-            const part = engine.current?.partAt(at.x, at.y)
-            if (part) {
-              setHover(null)
-              open(part)
-              return
-            }
-            const index = engine.current?.photoAt(at.x, at.y) ?? -1
-            setPicked(index >= 0 && index !== photo?.index ? { view, index, ...at } : null)
-          }}
-        />
-        {scene?.labels.map((label) => (
-          <ChartLabel key={view + label.text + label.y} label={label} role={role} onRole={setRole} />
-        ))}
-        {hover && view === 'heart' && size && (
-          <span
-            aria-hidden
-            className={styles.hover}
-            style={{ top: Math.max(0, hover.y - 44), ...(hover.x > size.width - 240 ? { right: size.width - hover.x + 12 } : { left: hover.x + 16 }) }}
-          >
-            Open {choose(hover.part).subject.label}
-          </span>
+        {subject.words && (
+          <figure className={styles.quote} style={{ borderColor: subject.color }}>
+            <blockquote>{subject.words}</blockquote>
+            <figcaption className={styles.note}>In João’s own words</figcaption>
+          </figure>
         )}
-        {photo && size && <PhotoCard data={data} picked={photo} width={size.width} height={size.height} />}
-        <div key={subject.key + way.key} className={styles.panel} data-view={view}>
-          <Panel data={data} choice={choice} role={shownRole} onRole={setRole} />
+        <div className={styles.stage} data-view={view}>
+          <canvas
+            ref={canvas}
+            className={styles.canvas}
+            role="img"
+            aria-label={DESCRIPTIONS[view]}
+            onPointerMove={(event) => {
+              const at = point(event)
+              if (event.pointerType === 'mouse') engine.current?.setPointer(at)
+              const part = event.pointerType === 'mouse' ? engine.current?.partAt(at.x, at.y) : null
+              setHover(part ? { ...at, part } : null)
+              const overPhoto = event.pointerType === 'mouse' && engine.current?.pointAtPhoto(at)
+              event.currentTarget.style.cursor = part || overPhoto ? 'pointer' : ''
+            }}
+            onPointerLeave={() => {
+              engine.current?.setPointer(null)
+              engine.current?.pointAtPhoto(null)
+              setHover(null)
+            }}
+            onClick={(event) => {
+              const at = point(event)
+              const part = engine.current?.partAt(at.x, at.y)
+              if (part) {
+                setHover(null)
+                open(part)
+                return
+              }
+              const index = engine.current?.photoAt(at.x, at.y) ?? -1
+              setPicked(index >= 0 && index !== photo?.index ? { view, index, ...at } : null)
+            }}
+          />
+          {scene?.labels.map((label) => (
+            <ChartLabel key={view + label.text + label.y} label={label} role={role} onRole={setRole} />
+          ))}
+          {hover && view === 'heart' && size && (
+            <span
+              aria-hidden
+              className={styles.hover}
+              style={{ top: Math.max(0, hover.y - 44), ...(hover.x > size.width - 240 ? { right: size.width - hover.x + 12 } : { left: hover.x + 16 }) }}
+            >
+              Open {choose(hover.part).subject.label}
+            </span>
+          )}
+          {photo && size && <PhotoCard data={data} picked={photo} width={size.width} height={size.height} />}
+          <div key={subject.key + way.key} className={styles.panel} data-view={view}>
+            <Panel data={data} choice={choice} role={shownRole} onRole={setRole} pulse={pulse} />
+          </div>
         </div>
       </div>
     </section>
@@ -168,21 +286,25 @@ const DESCRIPTIONS: Record<Choice['way']['view'], string> = {
   time: 'João’s roles as bars from the first job to today',
   skill: 'The main skills of each role as bars from the first job to today',
   place: 'João’s photographs, each near where it was taken',
-  step: 'About 3,000 events in four groups, from loose to ordered',
+  step: 'Acultura-te’s events in four groups, from loose to ordered',
+  category: 'Acultura-te’s events gathered by category, one dot each',
   day: 'A dial with 96 health checks, seven nightly backups, a dozen services and two disks',
   room: 'The floor plan of The House',
   reading: '',
   project: '',
 }
 
-/** The one after it, and back to the first after the last. */
-const after = <T,>(items: T[], item: T) => items[(items.indexOf(item) + 1) % items.length]
+/** The one after it, or before it with -1, going round at the ends. */
+const after = <T,>(items: T[], item: T, by: 1 | -1 = 1) => items[(items.indexOf(item) + by + items.length) % items.length]
 
-function Sentence({ choice: { subject, way } }: { choice: Choice }) {
+/** To the next subject, or the one before, by the same way as now when it has it. */
+const moveOn = ({ subject, way }: Choice, by: 1 | -1) => open(after(SUBJECTS, subject, by).key, way.key)
+
+function Sentence({ choice: { subject, way }, nudge }: { choice: Choice; nudge: boolean }) {
   return (
     <p className={styles.sentence}>
       Get to know <br className={styles.phoneBreak} />
-      <Word hint="next subject" color={subject.color} onNext={() => open(after(SUBJECTS, subject).key, way.key)}>
+      <Word hint="next subject" color={subject.color} nudge={nudge} onNext={() => moveOn({ subject, way }, 1)}>
         {subject.label}
       </Word>{' '}
       <br className={styles.phoneBreak} />
@@ -204,16 +326,18 @@ function Sentence({ choice: { subject, way } }: { choice: Choice }) {
 function Word({
   hint,
   color,
+  nudge = false,
   onNext,
   children,
 }: {
   hint: string
   color?: string
+  nudge?: boolean
   onNext: () => void
   children: string
 }) {
   return (
-    <button type="button" className={styles.word} style={{ color }} title={`Click for the ${hint}`} onClick={onNext}>
+    <button type="button" className={cn(styles.word, nudge && styles.nudge)} style={{ color }} title={`Click for the ${hint}`} onClick={onNext}>
       {children}
       <span className="sr-only">, {hint}</span>
       <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3">
@@ -278,29 +402,42 @@ interface PanelProps extends Props {
   choice: Choice
   role: number
   onRole: (role: number) => void
+  pulse: Pulse | null
 }
 
 /** What some views have beside the canvas or in its place. */
-function Panel({ data, choice: { subject, way }, role, onRole }: PanelProps) {
+function Panel({ data, choice: { subject, way }, role, onRole, pulse }: PanelProps) {
   switch (way.view) {
     case 'heart':
-      return <Legend data={data} />
+      return <Legend data={data} pulse={pulse} />
     case 'time':
     case 'skill':
       return <Role data={data} role={role} onRole={onRole} picker={way.view === 'skill'} />
     case 'reading':
     case 'project':
       return <Articles data={data} subject={subject} grouped={way.view === 'project'} />
+    case 'day':
+      return pulse && <Status pulse={pulse} />
     default:
       return null
   }
 }
 
-function Legend({ data }: { data: LivingData }) {
+/** What the outside monitor says of the home server. */
+function Status({ pulse }: { pulse: Pulse }) {
+  return (
+    <div role="status">
+      <h2 className={styles.roleName}>{pulse === 'up' ? 'Up right now' : 'Not answering right now'}</h2>
+      <p className={styles.note}>According to a monitor outside the house.</p>
+    </div>
+  )
+}
+
+function Legend({ data, pulse }: { data: LivingData; pulse: Pulse | null }) {
   const rows: { part: Part; text: string }[] = [
     { part: 'work', text: `Data work since ${Math.floor(data.span[0])}` },
     { part: 'photography', text: `Photography, ${data.photos.length} pictures` },
-    { part: 'home-server', text: 'A home server that keeps the beat' },
+    { part: 'home-server', text: pulse === 'down' ? 'A home server, quiet right now' : 'A home server that keeps the beat' },
     { part: 'acultura-te', text: 'Acultura-te, and the events it puts in order' },
     { part: 'house', text: 'A small house to play in' },
   ]

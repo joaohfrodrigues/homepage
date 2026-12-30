@@ -22,7 +22,7 @@ experience:
         period: Jul 2025 – now
         outcome: Planning the roadmap with BMW stakeholders, and turning business needs into clear work for new data APIs.
   - role: Data Engineer
-    tags: [Kinesis, Glue, Apache Iceberg, Terraform]
+    tags: [AWS, Python, PySpark, Kinesis, Glue, Apache Iceberg, Terraform]
     company: Critical TechWorks (BMW Group)
     period: May 2021 – May 2024
     current: false
@@ -34,7 +34,7 @@ experience:
         period: Jan 2022 – Jul 2025
         outcome: Helping the product grow from one feature team to three, using Large-Scale Scrum (LeSS).
   - role: Data Engineer / Data Analyst
-    tags: [PySpark, Hive, Risk reporting]
+    tags: [Python, SQL, PySpark, Hive, Risk reporting]
     company: BNP Paribas
     period: Nov 2019 – 2021
     current: false

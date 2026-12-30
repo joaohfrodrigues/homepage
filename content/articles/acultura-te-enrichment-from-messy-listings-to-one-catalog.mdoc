@@ -6,7 +6,7 @@ project: acultura-te
 draft: true
 ---
 
-acultura-te collects events from the city's culture agenda, municipal feeds, venue websites, ticket sellers and promoters. Every morning these listings are merged into one catalog of about 3,000 events that people can browse and trust. The rule I follow is simple: use plain code first, and ask a language model only where code cannot read the text. The [architecture article](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom) covers where this code runs.
+acultura-te collects events from the city's culture agenda, municipal feeds, venue websites, ticket sellers and promoters. Every morning these listings are merged into one catalog of about 3,000 events that people can browse and trust. The rule is simple: use plain code first, and ask a language model only where code cannot read the text. The [architecture article](/writing/projects/acultura-te/acultura-te-architecture-who-talks-to-whom) covers where this code runs.
 
 ![The daily sequence of steps, and which ones use a model.](/images/articles/daily-sequence.svg "Figure 1. Ten steps. Only four of them use a model, and each has a daily limit so a bad day cannot run up a bill.")
 
@@ -18,14 +18,14 @@ Each source describes the same events differently. One cuts descriptions at 180 
 
 ### One shape for every source
 
-Each source has a connector that maps its data to the same fields and keeps the original data next to them. When I fix a parsing bug, I replay the fix over the stored data instead of fetching everything again.
+Each source has a connector that maps its data to the same fields and keeps the original data next to them. When a parsing bug is fixed, the fix is replayed over the stored data instead of fetching everything again.
 
 ### Rules make the sources agree
 
 - **Venues** are matched by id, by name and by a list of aliases. Merging two venues in the admin tool adds an alias, so the duplicate never comes back.
 - **Categories** go through one shared mapping. Genres like jazz or fado are tags under "music", not categories beside it. Otherwise they split music's count and skew which categories get promoted on Instagram.
-- **Prices** are free, paid or unknown. Before that, "paid" was the default, and 63% of events looked paid when no source had said so. A database rule now rejects an event that is both free and priced. It caught a real bug: a source changed the format of its price field, my parser misread it, and one event was stored as both free and 3 to 10 euros.
-- **Duplicates** are compared only at the same venue, on dates that could be the same occasion, by title. Strong matches are hidden automatically. Between two sources the older row usually stays, because its page may already have saves and links. The exception is a run that another seller lists night by night: the nights stay, each with its own time and ticket link. Weaker matches are flagged for me to review. An event someone has saved is never hidden.
+- **Prices** are free, paid or unknown. Before that, "paid" was the default, and 63% of events looked paid when no source had said so. A database rule now rejects an event that is both free and priced. It caught a real bug: a source changed the format of its price field, the parser misread it, and one event was stored as both free and 3 to 10 euros.
+- **Duplicates** are compared only at the same venue, on dates that could be the same occasion, by title. Strong matches are hidden automatically. Between two sources the older row usually stays, because its page may already have saves and links. The exception is a run that another seller lists night by night: the nights stay, each with its own time and ticket link. Weaker matches are flagged for review by hand. An event someone has saved is never hidden.
 
 ### A model reads what rules cannot
 
@@ -41,9 +41,9 @@ Artists are linked with care. Two different Portuguese performers often share a 
 
 Every model call goes through one function with a named task, an ordered list of models to try, and an optional quality check. The first choice is DeepSeek V4.1 Flash, which on a sample of real events came close to Claude Sonnet at about a tenth of the cost. Claude and Gemini are the backups. Every call is logged with its tokens, cost and latency, and each run has a spending cap, so a runaway loop stops at a few dollars.
 
-Before I change a model, a script runs the candidates on real events and builds a side-by-side page that I score by hand.
+Before a model changes, a script runs the candidates on real events and builds a side-by-side page to score by hand.
 
-This also told me when to stop. I tried a second model pass to remove tags and artists the page does not support. A dry run on live events showed that about half of its removals were wrong, so I dropped it and kept a few plain rules instead, such as removing a tag that equals the category or merging "lofi" and "lo-fi". The dry run printed every change with its reason, so the mistake was cheap to find.
+This also showed when to stop. One test was a second model pass to remove tags and artists the page does not support. A dry run on live events showed that about half of its removals were wrong, so it was dropped in favour of a few plain rules instead, such as removing a tag that equals the category or merging "lofi" and "lo-fi". The dry run printed every change with its reason, so the mistake was cheap to find.
 
 ### Embeddings find similar events
 

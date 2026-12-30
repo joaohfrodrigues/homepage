@@ -58,7 +58,7 @@ export const INITIAL_STATE: ShellState = { host: 'pi', cwd: [], sudoTries: 0, vi
 
 const SERIES = '/writing/projects/raspberry-pi'
 const PART = {
-  today: { showArrow: true, label: 'What my home server runs today', href: `${SERIES}/home-server-part-1-foundation` },
+  today: { showArrow: true, label: 'What the home server runs today', href: `${SERIES}/home-server-part-1-foundation` },
   storage: { showArrow: true, label: 'Storage and backups', href: `${SERIES}/home-server-storage-and-backups` },
   access: { showArrow: true, label: 'Reaching the home server from anywhere', href: `${SERIES}/home-server-part-4-secure-tunnel` },
 }

@@ -9,7 +9,7 @@ import { PageSection } from '@/components/house/look'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 
 const description =
-  'Street and travel photography. I look for small details in unfamiliar places, from the wake of a boat in Venice to the clouds around Mount Pico.'
+  'Street and travel photography: small details in unfamiliar places, from the wake of a boat in Venice to the clouds around Mount Pico.'
 
 export const metadata: Metadata = {
   title: 'Photography',

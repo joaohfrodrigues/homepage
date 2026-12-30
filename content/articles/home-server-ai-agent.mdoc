@@ -1,16 +1,16 @@
 ---
-title: 'An AI agent for my home server, with limits in code'
+title: 'An AI agent for the home server, with limits in code'
 publishedAt: '2026-12-29'
 description: An assistant that answers questions about the server, explains problems and suggests fixes. It cannot change anything itself, and in testing it showed why.
 project: raspberry-pi
 draft: true
 ---
 
-My home server has an AI agent. It answers questions such as "is the last backup fine?" in a Telegram chat, explains problems when an app stops, and summarises what is new in an update. It can suggest a restart, but it cannot do one. This article explains where the limits are, and the test that showed they were needed.
+The home server has an AI agent. It answers questions such as "is the last backup fine?" in a Telegram chat, explains problems when an app stops, and summarises what is new in an update. It can suggest a restart, but it cannot do one. This article explains where the limits are, and the test that showed they were needed.
 
 ## Why
 
-The goal was to get experience running an AI system that watches a real server, suggests maintenance and improves over time, inside boundaries set in advance. A home server is a good place for that: the problems are real, and the only person affected is me.
+The goal was to get experience running an AI system that watches a real server, suggests maintenance and improves over time, inside boundaries set in advance. A home server is a good place for that: the problems are real, and the only person affected is its owner.
 
 A language model is good at explaining what a problem means. It can also misunderstand a question or follow the wrong instruction. So it gets to use its judgement, but not to act on it.
 

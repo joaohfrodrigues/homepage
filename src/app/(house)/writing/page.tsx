@@ -38,7 +38,7 @@ export default async function WritingPage() {
         <>
           <InHouse>
             <p className="mb-5 text-(--quiet)">
-              What I&rsquo;m cooking. Pull a binder off the shelf, or pick up the latest.
+              What’s cooking. Pull a binder off the shelf, or pick up the latest.
             </p>
           </InHouse>
           <OnSite>

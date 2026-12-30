@@ -40,6 +40,42 @@ test.describe('The living page', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('the arrow keys and a swipe move on too, both ways', async ({ page }) => {
+    await page.goto('/')
+    // Keys pressed before the page is ready do nothing.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight')
+      await expect(page).toHaveURL('/?know=work&by=skill', { timeout: 1000 })
+    }).toPass()
+    await page.keyboard.press('ArrowLeft')
+    await expect(page).toHaveURL('/')
+
+    const swipe = (from: [number, number], to: [number, number]) =>
+      page.getByRole('region', { name: sentence }).evaluate(
+        (element, points) => {
+          const touch = ([clientX, clientY]: number[]) => new Touch({ identifier: 1, target: element, clientX, clientY })
+          element.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(points[0])], changedTouches: [touch(points[0])], bubbles: true }))
+          element.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(points[1])], bubbles: true }))
+        },
+        [from, to],
+      )
+    await swipe([300, 400], [280, 200]) // a scroll
+    await swipe([10, 400], [200, 400]) // the browser's own back gesture
+    await expect(page).toHaveURL('/')
+    await swipe([300, 400], [150, 410])
+    await expect(page).toHaveURL('/?know=work&by=skill')
+    await swipe([150, 400], [300, 410])
+    await expect(page).toHaveURL('/')
+  })
+
+  test('the first word nudges once, and never again', async ({ page }) => {
+    await page.goto('/')
+    await expect(subjectWord(page)).toHaveClass(/nudge/, { timeout: 10_000 })
+    await page.reload()
+    await page.waitForTimeout(6000)
+    await expect(subjectWord(page)).not.toHaveClass(/nudge/)
+  })
+
   test('the menu opens every subject, and the text stays in one place', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
@@ -50,7 +86,7 @@ test.describe('The living page', () => {
       await marks.nth(i).click()
       await expect(marks.nth(i)).toHaveAttribute('aria-current', 'true')
       await expect(marks.nth(i)).toHaveAccessibleName(subject.short)
-      tops.add(Math.round((await page.getByText(subject.ways[0].text).boundingBox())!.y))
+      tops.add(Math.round((await page.getByRole('region', { name: sentence }).locator('p').nth(1).boundingBox())!.y))
     }
     expect(tops.size).toBe(1)
   })
@@ -86,9 +122,11 @@ test.describe('The living page', () => {
       const box = (await canvas.boundingBox())!
       return { x: box.width / 2 + 40 * Math.min(box.width / 1200, box.height / 600) + dx, y: box.height / 2 }
     }
-    await expect.poll(async () => (await canvas.getAttribute('width')) !== '300').toBe(true)
-    await canvas.click({ position: await middle(0) })
-    await expect(page).toHaveURL('/?know=home-server&by=day')
+    // The canvas is replaced once, when the page learns its address.
+    await expect(async () => {
+      await canvas.click({ position: await middle(0), timeout: 1000 })
+      await expect(page).toHaveURL('/?know=home-server&by=day', { timeout: 1000 })
+    }).toPass()
 
     await page.goto('/?know=photography&by=place')
     await expect.poll(async () => (await canvas.getAttribute('width')) !== '300').toBe(true)
@@ -152,7 +190,7 @@ test.describe('Reader mode', () => {
 
   test('an article reached from outside the house is a plain page', async ({ page }) => {
     await page.goto(article)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('What my home server runs today')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('What the home server runs today')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('canvas')).toHaveCount(0)
     await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Projects', exact: true }).click()
@@ -281,5 +319,5 @@ test('writing can be filtered by topic', async ({ page }) => {
 test('the plain list goes from experience to education', async ({ page }) => {
   await page.goto('/')
   const headings = await page.locator('#words h2').allTextContents()
-  expect(headings).toEqual(['In words', 'Experience', 'Projects', 'Skills', 'Articles', 'Photography', 'Education'])
+  expect(headings).toEqual(['In words', 'In João’s own words', 'Experience', 'Projects', 'Skills', 'Articles', 'Photography', 'Education'])
 })

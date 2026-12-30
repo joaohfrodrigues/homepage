@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { EVENTS, sceneFor } from '../../src/components/living/scene'
+import { eventsIn, sceneFor } from '../../src/components/living/scene'
 import { addressOf, choose, SUBJECTS } from '../../src/components/living/views'
+import { countEvents } from '../../src/lib/events'
 import type { LivingData } from '../../src/lib/living'
+import { pulseFrom } from '../../src/lib/pulse'
 import { skillSpans } from '../../src/lib/work-history'
 
 const role = (name: string, start: number, end: number, added = false) => ({
@@ -29,6 +31,12 @@ const data: LivingData = {
     country: 'Italy',
   })),
   articles: [],
+  events: {
+    total: 3400,
+    current: 700,
+    added: 12,
+    categories: [1100, 700, 500, 300, 250, 200, 150, 200].map((count, i) => ({ name: `Kind ${i}`, count })),
+  },
 }
 
 describe('addresses', () => {
@@ -55,11 +63,11 @@ describe('scenes', () => {
     test(`keep their marks on a ${width} by ${height} stage`, () => {
       for (const { view } of SUBJECTS.flatMap(({ ways }) => ways)) {
         const { photos, dots, bars } = sceneFor(view, data, width, height)
-        for (const [x, y] of [...(photos ?? []), ...(bars ?? [])]) {
+        for (const [x, y] of [...(photos ?? []), ...(bars ?? []), ...(view === 'step' || view === 'category' ? dots! : [])]) {
           expect(x).toBeWithin(-1, width + 1)
           expect(y).toBeWithin(-1, height + 1)
         }
-        if (dots) expect(dots).toHaveLength(EVENTS)
+        if (dots) expect(dots).toHaveLength(eventsIn(data))
       }
     })
   }
@@ -82,4 +90,47 @@ test('a skill runs through every job that lists or names it, but not added roles
     { name: 'Glue', roles: [1], start: 2021, end: 2024 },
     { name: 'AWS', roles: [1, 3], start: 2021, end: 2027 },
   ])
+})
+
+describe('live data', () => {
+  const current = {
+    today: '2026-12-30',
+    events: [
+      { category: 'music', added: '2026-12-30' },
+      { category: 'music', added: '2026-12-01' },
+      { category: null, added: '2026-12-01' },
+    ],
+  }
+  const past = [['id', 'slug', 'title', null, 'theatre', null, null, null], ['id', 'slug', 'title', null, 'other', null, null, null]]
+
+  test('events are counted by category across current and ended ones', () => {
+    expect(countEvents(current, { past })).toEqual({
+      total: 5,
+      current: 3,
+      added: 1,
+      categories: [
+        { name: 'Music', count: 2 },
+        { name: 'Theatre', count: 1 },
+        { name: 'Everything else', count: 2 },
+      ],
+    })
+  })
+
+  test('small categories are counted together, and none is lost', () => {
+    const events = Array.from({ length: 78 }, (_, i) => ({ category: `kind ${Math.floor(Math.sqrt(i * 2))}` }))
+    const { total, categories } = countEvents({ events, today: '' }, { past: [] })!
+    expect(categories).toHaveLength(8)
+    expect(categories.reduce((sum, { count }) => sum + count, 0)).toBe(total)
+  })
+
+  test('files in another shape give no numbers', () => {
+    expect(countEvents(null, { past })).toBeNull()
+    expect(countEvents({ events: [] }, { past })).toBeNull()
+    expect(countEvents(current, {})).toBeNull()
+  })
+
+  test('only a clear answer counts as the server being up or down', () => {
+    expect(['up', 'late', 'down', 'new', undefined].map((status) => pulseFrom({ status }))).toEqual(['up', 'up', 'down', null, null])
+    expect(pulseFrom(null)).toBeNull()
+  })
 })

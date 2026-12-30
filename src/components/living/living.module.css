@@ -44,15 +44,19 @@
     display: none;
 }
 
-/* One short text per view, always here, and the Pause button. */
-.top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
+/* One short text per view, always here, with João's own words and the Pause button beside it. */
+.layout {
+    display: grid;
+    grid-template-areas:
+        'text quote pause'
+        'stage stage stage';
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    column-gap: 24px;
+    align-items: start;
 }
 
 .text {
+    grid-area: text;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -68,6 +72,18 @@
     text-wrap: pretty;
 }
 
+.quote {
+    grid-area: quote;
+    margin: 8px 0 28px;
+    padding-left: 18px;
+    border-left: 3px solid;
+}
+
+.quote blockquote {
+    font-weight: 500;
+    text-wrap: pretty;
+}
+
 .text a {
     display: inline-flex;
     align-items: center;
@@ -78,6 +94,7 @@
 }
 
 .stage {
+    grid-area: stage;
     position: relative;
     height: clamp(460px, calc(100svh - 350px), 680px);
 }
@@ -317,6 +334,7 @@ button.label[aria-pressed='true'] .labelText {
 }
 
 .pause {
+    grid-area: pause;
     display: grid;
     flex: none;
     place-items: center;
@@ -382,6 +400,20 @@ button.label[aria-pressed='true'] .labelText {
         padding-bottom: 18px;
     }
 
+    /* The drawing comes before the words, so it's still in sight. */
+    .layout {
+        grid-template-areas:
+            'text pause'
+            'stage stage'
+            'quote quote';
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+    }
+
+    .quote {
+        margin: 28px 0 0;
+    }
+
     .sentence {
         padding: 18px 0 10px;
     }
@@ -443,6 +475,10 @@ button.label[aria-pressed='true'] .labelText {
         transition: rotate 300ms ease-out;
     }
 
+    .nudge {
+        animation: nudge 900ms ease-in-out;
+    }
+
     .word:hover svg {
         rotate: 90deg;
     }
@@ -450,6 +486,17 @@ button.label[aria-pressed='true'] .labelText {
     .panel,
     .label {
         animation: words-in 500ms ease-out 300ms backwards;
+    }
+}
+
+@keyframes nudge {
+    25%,
+    75% {
+        translate: 8px 0;
+    }
+
+    50% {
+        translate: 0 0;
     }
 }
 
