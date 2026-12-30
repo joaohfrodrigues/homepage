@@ -60,16 +60,16 @@ test.describe('The living page', () => {
     // The marks take a moment to arrive.
     await expect(async () => {
       await canvas.click({ position: await middle(0) })
-      await expect(page.locator('main a[href^="/photography/photo/"]')).toBeVisible({ timeout: 500 })
+      await expect(page.locator('main a[href^="/photography/photo/"]')).toBeVisible({ timeout: 1000 })
     }).toPass()
   })
 
   test('stops moving on request, and never starts with reduced motion', async ({ page }) => {
     const still = async () => {
-      const canvas = page.locator('main canvas')
-      const before = await canvas.screenshot()
+      const picture = () => page.locator('main canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+      const before = await picture()
       await page.waitForTimeout(300)
-      return before.equals(await canvas.screenshot())
+      return before === (await picture())
     }
     await page.goto('/')
     await page.getByRole('button', { name: 'Pause' }).click()

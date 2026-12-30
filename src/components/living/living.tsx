@@ -280,7 +280,8 @@ function PhotoCard({
       href={`/photography/photo/${id}`}
       className={styles.photo}
       style={{
-        left: Math.max(0, Math.min(width - 208, picked.x - 104)),
+        // Beside the square, so a second click doesn't leave the page by accident.
+        left: picked.x + 236 <= width ? picked.x + 28 : Math.max(0, picked.x - 236),
         top: Math.max(0, Math.min(height - 246, picked.y - 104)),
       }}
     >

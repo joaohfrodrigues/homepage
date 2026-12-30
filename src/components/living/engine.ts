@@ -190,7 +190,8 @@ export class LivingEngine {
   photoAt(x: number, y: number): number {
     if (!this.scene?.show.photos || this.scene.view === 'heart' || !this.current) return -1
     let best = -1
-    let distance = this.scene.phone ? 16 : 24
+    // Far enough to leave no gaps between the squares of a grid.
+    let distance = Math.max(this.scene.phone ? 16 : 24, (this.current.photos[0]?.[2] ?? 0) * 0.85)
     this.current.photos.forEach(([px, py], i) => {
       const d = Math.hypot(px - x, py - y)
       if (d < distance) [best, distance] = [i, d]
