@@ -47,10 +47,10 @@
 /* One short text per view, always here, with João's own words and the Pause button beside it. */
 .layout {
     display: grid;
-    grid-template: 'text quote pause' auto 'stage stage stage' auto / minmax(0, 1fr) minmax(
-            0,
-            1fr
-        ) auto;
+    grid-template-areas:
+        'text quote pause'
+        'stage stage stage';
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
     column-gap: 24px;
     align-items: start;
 }
@@ -402,7 +402,11 @@ button.label[aria-pressed='true'] .labelText {
 
     /* The drawing comes before the words, so it's still in sight. */
     .layout {
-        grid-template: 'text pause' auto 'stage stage' auto 'quote quote' auto / minmax(0, 1fr) auto;
+        grid-template-areas:
+            'text pause'
+            'stage stage'
+            'quote quote';
+        grid-template-columns: minmax(0, 1fr) auto;
         column-gap: 12px;
     }
 
