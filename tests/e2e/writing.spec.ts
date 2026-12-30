@@ -49,14 +49,13 @@ test.describe('/writing', () => {
     await expect(home).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('the filter bar stays below the mobile header while browsing', async ({ page }) => {
+  test('the filter bar stays at the top of a phone while browsing', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 })
     await page.goto('/writing')
     await page.evaluate(() => window.scrollTo(0, 700))
     const filters = page.getByRole('group', { name: 'Filter by topic' })
     await expect(filters).toBeInViewport()
-    const header = (await page.locator('header').boundingBox())!
-    expect((await filters.boundingBox())!.y).toBeCloseTo(header.height, 0)
+    expect((await filters.boundingBox())!.y).toBeCloseTo(0, 0)
     await filters.getByRole('button', { name: /Acultura-te/ }).click()
     await expect(page.getByRole('region', { name: 'All articles' }).getByRole('article').first()).toBeInViewport()
   })

@@ -5,6 +5,7 @@ import { Living } from '@/components/living/living'
 import styles from '@/components/living/living.module.css'
 import { PersonJsonLd } from '@/components/person-jsonld'
 import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
 import { getLivingData } from '@/lib/living'
 import { AUTHOR_NAME, buildOpenGraphMetadata, PLAIN_TEXT_PATH } from '@/lib/site-config'
 import { getWork, type Work } from '@/lib/work'
@@ -32,20 +33,7 @@ export default async function HomePage() {
     <div className="site min-h-screen">
       <PersonJsonLd work={work} />
       <ScrollControls />
-      <header className={styles.bar}>
-        <div>
-          <div className={styles.name}>
-            <h1>{AUTHOR_NAME}</h1>
-            <p>{work?.headline}</p>
-          </div>
-          <a href="#words">Plain list</a>
-          {work?.cvUrl && (
-            <a download href={work.cvUrl} aria-label="Download CV (PDF)" className="font-semibold text-(--link)">
-              CV
-            </a>
-          )}
-        </div>
-      </header>
+      <SiteHeader home headline={work?.headline} cvUrl={work?.cvUrl} />
       <main>
         {data.roles.length > 0 && <Living data={data} />}
         {work && <Words work={work} articles={data.articles} photos={data.photos.length} />}

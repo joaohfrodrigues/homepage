@@ -14,7 +14,7 @@
 .band {
     border-bottom: 1px solid var(--line);
     padding: 0 40px;
-    scroll-margin-top: 72px;
+    scroll-margin-top: 16px;
 }
 
 .inner {
@@ -277,7 +277,7 @@
     color: var(--ink);
 }
 .sectionTitle {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 16px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

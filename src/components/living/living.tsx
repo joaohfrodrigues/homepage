@@ -95,13 +95,20 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   return (
     <section aria-label="Get to know João" className={styles.living}>
       <Sentence choice={choice} />
-      <div key={subject.key + way.key} className={styles.text}>
-        <p>{way.text}</p>
-        {way.links?.map(({ href, label }) => (
-          <Link key={href} href={href}>
-            {label}
-          </Link>
-        ))}
+      <div className={styles.top}>
+        <div key={subject.key + way.key} className={styles.text}>
+          <p>{way.text}</p>
+          {way.links?.map(({ href, label }) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </div>
+        {!reduced && (
+          <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-label={paused ? 'Move' : 'Pause'}>
+            {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
+          </button>
+        )}
       </div>
       <div className={styles.stage} data-view={view}>
         <canvas
@@ -150,30 +157,6 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
         <div key={subject.key + way.key} className={styles.panel} data-view={view}>
           <Panel data={data} choice={choice} role={shownRole} onRole={setRole} />
         </div>
-      </div>
-      <div className={styles.controls}>
-        <nav aria-label="Get to know" className={styles.marks}>
-          {SUBJECTS.map((item) => (
-            <a
-              key={item.key}
-              href={addressOf(choose(item.key))}
-              aria-current={item === subject ? 'true' : undefined}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey) return
-                event.preventDefault()
-                open(item.key)
-              }}
-            >
-              <Mark subject={item.key} />
-              <span className={styles.markName}>{item.short}</span>
-            </a>
-          ))}
-        </nav>
-        {!reduced && (
-          <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-label={paused ? 'Move' : 'Pause'}>
-            {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
-          </button>
-        )}
       </div>
     </section>
   )

@@ -13,6 +13,8 @@ The aim is that someone who closes the page feels they know him a little.
 - `scene.ts` says where every mark goes for a view and a size, and `engine.ts` moves and draws them.
 - `living.tsx` holds the sentence, the labels and whatever a view has beside the canvas; `mark.tsx`
     holds the subjects' small signs.
+- `subject-nav.tsx` is the site's menu: every subject with its mark, in the bar (`site-header.tsx`) that
+    all pages outside the house share. A plain page's subject comes from its address (`subjectOf`).
 - `src/app/page.tsx` adds the same content as a plain list under it. Screen readers, search engines
     and AI agents read that list and `/llms.txt`, so **anything new on the canvas goes in the list too**.
 

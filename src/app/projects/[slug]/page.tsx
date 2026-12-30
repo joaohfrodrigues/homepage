@@ -98,7 +98,7 @@ export default async function ProjectPage({ params }: Props) {
   )
   return (
     <div className="site min-h-screen">
-      <SiteHeader cvUrl={work.cvUrl} />
+      <SiteHeader headline={work.headline} cvUrl={work.cvUrl} />
       <ScrollControls />
       <main className={styles.page}>
         <div className={styles.band}>

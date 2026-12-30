@@ -40,7 +40,7 @@ test.describe('The living page', () => {
     await expect(page).toHaveURL('/')
   })
 
-  test('the marks at the bottom open their subject, and the text stays in one place', async ({ page }) => {
+  test('the menu opens every subject, and the text stays in one place', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     const marks = page.getByRole('navigation', { name: sentence }).getByRole('link')
@@ -155,7 +155,7 @@ test.describe('Reader mode', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('What my home server runs today')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('canvas')).toHaveCount(0)
-    await page.locator('header').getByRole('link', { name: 'Projects', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Projects', exact: true }).click()
     await expect(page).toHaveURL('/#projects')
     await expect(page.getByRole('heading', { name: 'Acultura-te', exact: true })).toBeInViewport()
   })
@@ -196,19 +196,27 @@ test.describe('On a phone', () => {
     await toTop.click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   })
-
-  test('the plain pages keep their menu', async ({ page }) => {
-    await page.goto('/projects/homelab')
-    const bar = page.getByRole('navigation', { name: 'Site', exact: true })
-    await expect(bar).toBeHidden()
-    await page.getByRole('button', { name: 'Menu' }).click()
-    await expect(bar.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
-    await page.keyboard.press('Escape')
-    await expect(bar).toBeHidden()
-  })
 })
 
 test.describe('The other plain pages', () => {
+  test('all have the home page’s bar, which leads home and to every subject', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.site > header')
+    const words = await bar.innerText()
+    const height = (await bar.boundingBox())!.height
+    for (const path of ['/projects/homelab', '/writing', '/writing/how-this-site-works', '/photography', '/no-such-page']) {
+      await page.goto(path)
+      expect(await bar.innerText(), path).toBe(words)
+      expect((await bar.boundingBox())!.height, path).toBeCloseTo(height, 0)
+    }
+    await bar.getByRole('link', { name: 'João Rodrigues' }).click()
+    await expect(page).toHaveURL('/')
+    await page.goto('/projects/homelab')
+    await expect(bar.getByRole('link', { name: 'Home server' })).toHaveAttribute('aria-current', 'true')
+    await bar.getByRole('link', { name: 'Photography' }).click()
+    await expect(page).toHaveURL('/?know=photography&by=place')
+  })
+
   test('writing prioritises articles without the bookshelf or project cards', async ({ page }) => {
     await page.goto('/writing')
     await expect(page.getByRole('region', { name: 'Projects' })).toHaveCount(0)

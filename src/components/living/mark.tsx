@@ -1,4 +1,4 @@
-import { HOUSE_COLOURS, HOUSE_PIXELS } from './engine'
+import { HOUSE_COLOURS, HOUSE_PIXELS } from './house-pixels'
 
 const INK = '#16213a'
 

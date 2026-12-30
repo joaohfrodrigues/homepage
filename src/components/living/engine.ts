@@ -1,3 +1,4 @@
+import { HOUSE_COLOURS, HOUSE_PIXELS } from './house-pixels'
 import type { LivingData } from '@/lib/living'
 import { ARRIVING, EVENTS, FLOOR_PLAN, MAP_HEIGHT, MAP_WIDTH, seeded, type Bar, type Dot, type Scene, type Square } from './scene'
 
@@ -16,37 +17,6 @@ const VIOLET = '#a06bd6'
 const VIOLET_DARK = '#6a3aa3'
 const VIOLET_LIGHT = '#cfb2ec'
 const VIOLET_PALE = '#ecdff8'
-
-/** The small house, in the game's pixel-art style, lit from the top left. */
-export const HOUSE_PIXELS = [
-  '........O..OOO...',
-  '.......OrO.OcO...',
-  '......OrrROOcO...',
-  '.....OrrrRROcO...',
-  '....OrrrrRRROO...',
-  '...OrrrrrRRRRO...',
-  '..OrrrrrrRRRRRO..',
-  '.OOOOOOOOOOOOOOO.',
-  '..OwwwwwwwwwwsO..',
-  '..OwOOOOwOOOOsO..',
-  '..OwOddOwOgGOsO..',
-  '..OwOddOwOGGOsO..',
-  '..OwOdhOwOOOOsO..',
-  '..OwOddOwwwwwsO..',
-  '..OOOOOOOOOOOOO..',
-]
-export const HOUSE_COLOURS: Record<string, string> = {
-  O: '#3b1f66',
-  r: '#8a55c4',
-  R: VIOLET_DARK,
-  c: VIOLET_LIGHT,
-  w: VIOLET_PALE,
-  s: VIOLET_LIGHT,
-  d: VIOLET,
-  h: VIOLET_PALE,
-  g: '#ffffff',
-  G: VIOLET_LIGHT,
-}
 
 const TURN = Math.PI * 2
 const MOVE_MS = 1500

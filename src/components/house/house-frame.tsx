@@ -23,7 +23,19 @@ function isReaderPath(pathname: string): boolean {
  * visitor goes in, or lands on a page that needs it; from then on every page
  * opens over it, for the rest of the visit.
  */
-export function HouseFrame({ data, children, cvUrl, email }: { data: HouseData; cvUrl?: string; email?: string; children: React.ReactNode }) {
+export function HouseFrame({
+  data,
+  children,
+  headline,
+  cvUrl,
+  email,
+}: {
+  data: HouseData
+  headline?: string
+  cvUrl?: string
+  email?: string
+  children: React.ReactNode
+}) {
   const pathname = usePathname()
   const router = useRouter()
   const [inHouse, setInHouse] = useState(() => !isReaderPath(pathname))
@@ -36,7 +48,7 @@ export function HouseFrame({ data, children, cvUrl, email }: { data: HouseData; 
     <ReaderModeContext.Provider value={true}>
       <HouseNavigationContext.Provider value={leaveTo}>
         <div className="site min-h-screen">
-          <SiteHeader cvUrl={cvUrl} />
+          <SiteHeader headline={headline} cvUrl={cvUrl} />
           <ScrollControls />
           <main>{children}</main>
           <SiteFooter cvUrl={cvUrl} email={email} />

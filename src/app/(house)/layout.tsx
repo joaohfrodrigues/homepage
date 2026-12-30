@@ -7,7 +7,7 @@ export default async function HouseLayout({ children }: { children: React.ReactN
   const work = await getWork()
   return (
     <>
-      <HouseFrame cvUrl={work?.cvUrl} email={work?.email} data={await getHouseData()}>{children}</HouseFrame>
+      <HouseFrame headline={work?.headline} cvUrl={work?.cvUrl} email={work?.email} data={await getHouseData()}>{children}</HouseFrame>
       <noscript>
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141019] p-6 text-[#f4ecd8]">
           <div className="max-w-md text-center">

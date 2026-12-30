@@ -41,16 +41,16 @@ function ArticleResults({ items, requested = '' }: { items: Item[]; requested?: 
     window.history.pushState(null, '', url)
     // When the toolbar is pinned, bring the first result back beneath it.
     const parent = bar.current?.parentElement
-    if (parent && parent.getBoundingClientRect().top < 61) parent.scrollIntoView({ block: 'start' })
+    if (parent && parent.getBoundingClientRect().top < 0) parent.scrollIntoView({ block: 'start' })
   }
 
   return (
-    <div className="scroll-mt-[61px]">
+    <div>
       <div
         ref={bar}
         role="group"
         aria-label="Filter by topic"
-        className="grid grid-cols-2 gap-2 py-3 sm:flex sm:flex-wrap site:sticky site:top-[61px] site:z-20 site:bg-(--paper) site:px-4 site:sm:px-8 site:sm:py-5"
+        className="grid grid-cols-2 gap-2 py-3 sm:flex sm:flex-wrap site:sticky site:top-0 site:z-20 site:bg-(--paper) site:px-4 site:sm:px-8 site:sm:py-5"
       >
         {filters.map(([slug, { label, count }]) => (
           <button

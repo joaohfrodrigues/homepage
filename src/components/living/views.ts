@@ -26,7 +26,7 @@ export interface Subject {
   key: string
   /** As it reads in the sentence. */
   label: string
-  /** The name of its mark in the bottom row. */
+  /** Its name in the site's menu. */
   short: string
   /** The subject's own colour, as text. */
   color: string

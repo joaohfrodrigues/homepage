@@ -279,22 +279,9 @@
         animation: gallery-open 180ms ease-out;
     }
 
-    .site #site-menu a {
-        text-decoration: none;
-        background: linear-gradient(var(--link), var(--link)) left bottom 6px / 0 2px no-repeat;
-        transition:
-            color 160ms ease,
-            background-size 190ms ease;
-    }
-    .site #site-menu a:is([aria-current], :hover, :focus-visible) {
-        background-size: 100% 2px;
-    }
     .site main > article:not(:has(figure nav[aria-label='Photo navigation'])),
     .site main > div:has(h1) {
         animation: interior-in 190ms ease-out;
-    }
-    .site #site-menu a:hover {
-        color: var(--link);
     }
 }
 
