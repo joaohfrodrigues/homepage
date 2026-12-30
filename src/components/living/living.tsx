@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Pause, Play } from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { LivingData } from '@/lib/living'
 import type { Pulse } from '@/lib/pulse'
@@ -12,24 +12,43 @@ import { BLUES, LivingEngine, type Part } from './engine'
 import { Mark } from './mark'
 import { sceneFor, type Label } from './scene'
 import styles from './living.module.css'
-import { addressOf, choose, SUBJECTS, type Choice, type Subject } from './views'
+import { DISKS, PARTS, RING, STEPS } from './server-map'
+import { go } from './subject-link'
+import { addressOf, choiceAt, choose, SUBJECTS, type Choice, type Subject } from './views'
 
 interface Props {
   data: LivingData
 }
 
+interface PageProps extends Props {
+  /** The subject whose page this is. */
+  opening?: string
+  /** What comes under a project's view, by subject. */
+  stories: Record<string, React.ReactNode>
+  /** What comes under the others: everything in words. */
+  words: React.ReactNode
+}
+
 /** The sentence, and the body of data that rearranges to match it. */
-export function Living(props: Props) {
+export function Living(props: PageProps) {
   return (
-    <Suspense fallback={<LivingStage {...props} choice={choose()} />}>
+    <Suspense fallback={<Whole {...props} choice={choose(props.opening)} />}>
       <FromAddress {...props} />
     </Suspense>
   )
 }
 
-function FromAddress(props: Props) {
-  const params = useSearchParams()
-  return <LivingStage {...props} choice={choose(params.get('know'), params.get('by'))} />
+function FromAddress(props: PageProps) {
+  return <Whole {...props} choice={choiceAt(usePathname(), useSearchParams())} />
+}
+
+function Whole({ data, stories, words, choice }: PageProps & { choice: Choice }) {
+  return (
+    <>
+      <LivingStage data={data} choice={choice} />
+      {stories[choice.subject.key] ?? words}
+    </>
+  )
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
@@ -72,7 +91,6 @@ function textOf({ view, text }: Choice['way'], { events }: LivingData) {
   return text
 }
 
-const go = (choice: Choice) => window.history.pushState(null, '', addressOf(choice))
 /** Opens a subject, by the same way as now when it has it. */
 const open = (key: string, by?: string) => go(choose(key, by))
 
@@ -81,10 +99,7 @@ function useMovingOn(section: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const element = section.current!
     // From the address, which is ahead of what's drawn when a key is pressed quickly.
-    const current = () => {
-      const params = new URLSearchParams(window.location.search)
-      return choose(params.get('know'), params.get('by'))
-    }
+    const current = () => choiceAt(window.location.pathname, new URLSearchParams(window.location.search))
     const onKey = (event: KeyboardEvent) => {
       const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : null
       if (!by || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -119,6 +134,25 @@ function useMovingOn(section: React.RefObject<HTMLElement | null>) {
       element.removeEventListener('touchcancel', onCancel)
     }
   }, [section])
+}
+
+const STEP_MS = 4500
+
+/** The step under way: they follow one another until the visitor chooses one. */
+function useStep(shown: boolean, still: boolean): [step: number, choose: (step: number) => void] {
+  const [step, setStep] = useState(0)
+  const [chosen, setChosen] = useState(false)
+  const moving = shown && !still && !chosen
+  useEffect(() => {
+    if (!moving) return
+    const timer = setInterval(() => setStep((now) => (now + 1) % STEPS.length), STEP_MS)
+    return () => clearInterval(timer)
+  }, [moving])
+  const pick = (next: number) => {
+    setChosen(true)
+    setStep(next)
+  }
+  return [step, pick]
 }
 
 const HINTED = 'living-hinted'
@@ -166,12 +200,14 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   const [role, setRole] = useState(() => data.roles.findLastIndex(({ added }) => !added))
   const [hover, setHover] = useState<{ x: number; y: number; part: Part } | null>(null)
   const [picked, setPicked] = useState<{ view: string; index: number; x: number; y: number } | null>(null)
+  const [part, setPart] = useState<string | null>(null)
   // An added role has no skills of its own, so by skill the latest job stands in for it.
   const shownRole = view === 'skill' && data.roles[role]?.added ? data.roles.findLastIndex(({ added }) => !added) : role
   const reduced = useReducedMotion()
   const still = paused || reduced
   const pulse = usePulse()
   const nudge = useNudge(choice)
+  const [step, setStep] = useStep(view === 'agent', still)
   useMovingOn(section)
 
   useEffect(() => {
@@ -194,6 +230,8 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
   useEffect(() => engine.current?.setStill(still), [still])
   useEffect(() => engine.current?.setRole(shownRole), [shownRole])
   useEffect(() => engine.current?.setPulse(pulse), [pulse])
+  useEffect(() => engine.current?.setPart(part), [part])
+  useEffect(() => engine.current?.setStep(step), [step])
   useEffect(() => {
     if (scene) engine.current?.setScene(scene)
   }, [scene])
@@ -210,11 +248,17 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
       <div className={styles.layout}>
         <div key={subject.key + way.key} className={styles.text}>
           <p>{textOf(way, data)}</p>
-          {way.links?.map(({ href, label }) => (
-            <Link key={href} href={href}>
-              {label}
-            </Link>
-          ))}
+          {way.links?.map(({ href, label }) =>
+            href.startsWith('#') ? (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ) : (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ),
+          )}
         </div>
         {!reduced && (
           <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-label={paused ? 'Move' : 'Pause'}>
@@ -227,7 +271,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
             <figcaption className={styles.note}>In João’s own words</figcaption>
           </figure>
         )}
-        <div className={styles.stage} data-view={view}>
+        <div className={styles.stage} data-view={view} data-project={subject.slug && ''}>
           <canvas
             ref={canvas}
             className={styles.canvas}
@@ -239,7 +283,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
               const part = event.pointerType === 'mouse' ? engine.current?.partAt(at.x, at.y) : null
               setHover(part ? { ...at, part } : null)
               const overPhoto = event.pointerType === 'mouse' && engine.current?.pointAtPhoto(at)
-              event.currentTarget.style.cursor = part || overPhoto ? 'pointer' : ''
+              event.currentTarget.style.cursor = part || overPhoto || engine.current?.serverPartAt(at.x, at.y) ? 'pointer' : ''
             }}
             onPointerLeave={() => {
               engine.current?.setPointer(null)
@@ -254,12 +298,17 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
                 open(part)
                 return
               }
+              if (view === 'app') {
+                const chosen = engine.current?.serverPartAt(at.x, at.y) ?? null
+                setPart((now) => (chosen === now ? null : chosen))
+                return
+              }
               const index = engine.current?.photoAt(at.x, at.y) ?? -1
               setPicked(index >= 0 && index !== photo?.index ? { view, index, ...at } : null)
             }}
           />
           {scene?.labels.map((label) => (
-            <ChartLabel key={view + label.text + label.y} label={label} role={role} onRole={setRole} />
+            <ChartLabel key={view + label.text + label.y} label={label} role={role} onRole={setRole} part={part} onPart={setPart} />
           ))}
           {hover && view === 'heart' && size && (
             <span
@@ -272,7 +321,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
           )}
           {photo && size && <PhotoCard data={data} picked={photo} width={size.width} height={size.height} />}
           <div key={subject.key + way.key} className={styles.panel} data-view={view}>
-            <Panel data={data} choice={choice} role={shownRole} onRole={setRole} pulse={pulse} />
+            <Panel data={data} choice={choice} role={shownRole} onRole={setRole} pulse={pulse} part={part} step={step} onStep={setStep} />
           </div>
         </div>
       </div>
@@ -289,6 +338,8 @@ const DESCRIPTIONS: Record<Choice['way']['view'], string> = {
   step: 'Acultura-te’s events in four groups, from loose to ordered',
   category: 'Acultura-te’s events gathered by category, one dot each',
   day: 'A dial with 96 health checks, seven nightly backups, a dozen services and two disks',
+  app: 'The home server’s apps inside a ring of checks, with lines to the disks, services and places they are connected to',
+  agent: 'A request going from João through a bot to an AI agent, which can only read, and back, while the bot does the work',
   room: 'The floor plan of The House',
   reading: '',
   project: '',
@@ -347,7 +398,19 @@ function Word({
   )
 }
 
-function ChartLabel({ label, role, onRole }: { label: Label; role: number; onRole: (role: number) => void }) {
+function ChartLabel({
+  label,
+  role,
+  onRole,
+  part,
+  onPart,
+}: {
+  label: Label
+  role: number
+  onRole: (role: number) => void
+  part: string | null
+  onPart: (part: string | null) => void
+}) {
   const text = (
     <>
       <span className={styles.labelText}>{label.text}</span>
@@ -358,6 +421,14 @@ function ChartLabel({ label, role, onRole }: { label: Label; role: number; onRol
     className: styles.label,
     'data-align': label.align,
     style: { left: label.x, top: label.y },
+  }
+  if (label.part) {
+    const chosen = label.part === part
+    return (
+      <button type="button" {...place} data-part aria-pressed={chosen} onClick={() => onPart(chosen ? null : label.part!)}>
+        {text}
+      </button>
+    )
   }
   if (label.role === undefined) return <span {...place}>{text}</span>
   return (
@@ -403,10 +474,13 @@ interface PanelProps extends Props {
   role: number
   onRole: (role: number) => void
   pulse: Pulse | null
+  part: string | null
+  step: number
+  onStep: (step: number) => void
 }
 
 /** What some views have beside the canvas or in its place. */
-function Panel({ data, choice: { subject, way }, role, onRole, pulse }: PanelProps) {
+function Panel({ data, choice: { subject, way }, role, onRole, pulse, part, step, onStep }: PanelProps) {
   switch (way.view) {
     case 'heart':
       return <Legend data={data} pulse={pulse} />
@@ -418,6 +492,10 @@ function Panel({ data, choice: { subject, way }, role, onRole, pulse }: PanelPro
       return <Articles data={data} subject={subject} grouped={way.view === 'project'} />
     case 'day':
       return pulse && <Status pulse={pulse} />
+    case 'app':
+      return <ServerPart part={part} />
+    case 'agent':
+      return <Steps step={step} onStep={onStep} />
     default:
       return null
   }
@@ -430,6 +508,33 @@ function Status({ pulse }: { pulse: Pulse }) {
       <h2 className={styles.roleName}>{pulse === 'up' ? 'Up right now' : 'Not answering right now'}</h2>
       <p className={styles.note}>According to a monitor outside the house.</p>
     </div>
+  )
+}
+
+/** What the chosen part of the home server does. */
+function ServerPart({ part }: { part: string | null }) {
+  const chosen = [...PARTS, DISKS].find(({ key }) => key === part)
+  return (
+    <div aria-live="polite">
+      {chosen && <h2 className={styles.roleName}>{chosen.name}</h2>}
+      <p>{chosen?.text ?? RING}</p>
+    </div>
+  )
+}
+
+/** What happens to a request, one step at a time. */
+function Steps({ step, onStep }: { step: number; onStep: (step: number) => void }) {
+  return (
+    <ol className={styles.request}>
+      {STEPS.map(({ title, text }, i) => (
+        <li key={title}>
+          <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}>
+            {i + 1}. {title}
+          </button>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
   )
 }
 

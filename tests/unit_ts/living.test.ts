@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { eventsIn, sceneFor } from '../../src/components/living/scene'
-import { addressOf, choose, SUBJECTS } from '../../src/components/living/views'
+import { DISKS, PARTS } from '../../src/components/living/server-map'
+import { addressOf, choiceAt, choose, SUBJECTS } from '../../src/components/living/views'
 import { countEvents } from '../../src/lib/events'
 import type { LivingData } from '../../src/lib/living'
 import { pulseFrom } from '../../src/lib/pulse'
@@ -44,9 +45,14 @@ describe('addresses', () => {
     const all = SUBJECTS.flatMap((subject) => subject.ways.map((way) => ({ subject, way })))
     expect(new Set(all.map(addressOf)).size).toBe(all.length)
     for (const choice of all) {
-      const params = new URL(addressOf(choice), 'https://example.com').searchParams
-      expect(choose(params.get('know'), params.get('by'))).toEqual(choice)
+      const { pathname, searchParams } = new URL(addressOf(choice), 'https://example.com')
+      expect(choiceAt(pathname, searchParams)).toEqual(choice)
     }
+  })
+
+  test('a project has its own page, and its old address still opens it', () => {
+    expect(addressOf(choose('home-server'))).toBe('/projects/homelab')
+    expect(choiceAt('/', new URLSearchParams('know=acultura-te&by=articles'))).toEqual(choose('acultura-te', 'step'))
   })
 
   test('an unknown one opens the nearest view', () => {
@@ -62,8 +68,9 @@ describe('scenes', () => {
   ]) {
     test(`keep their marks on a ${width} by ${height} stage`, () => {
       for (const { view } of SUBJECTS.flatMap(({ ways }) => ways)) {
-        const { photos, dots, bars } = sceneFor(view, data, width, height)
-        for (const [x, y] of [...(photos ?? []), ...(bars ?? []), ...(view === 'step' || view === 'category' ? dots! : [])]) {
+        const { photos, dots, bars, nodes, labels } = sceneFor(view, data, width, height)
+        const names = labels.map(({ x, y }) => [x, y])
+        for (const [x, y] of [...names, ...(nodes ?? []), ...(photos ?? []), ...(bars ?? []), ...(view === 'step' || view === 'category' ? dots! : [])]) {
           expect(x).toBeWithin(-1, width + 1)
           expect(y).toBeWithin(-1, height + 1)
         }
@@ -76,6 +83,13 @@ describe('scenes', () => {
     const { photos } = sceneFor('place', data, 1200, 560)
     expect(new Set(photos!.map(([x, y]) => `${x},${y}`)).size).toBe(data.photos.length)
   })
+})
+
+test('the home server’s parts and their connections are all on the map, by name', () => {
+  const { map, labels } = sceneFor('app', data, 1200, 360)
+  const known = [...PARTS, DISKS].map(({ key }) => key)
+  expect(labels.map(({ part }) => part)).toEqual(known)
+  for (const end of map!.links.flatMap(({ ends }) => ends)) expect([...known, 'ring']).toContain(end)
 })
 
 test('a skill runs through every job that lists or names it, but not added roles', () => {

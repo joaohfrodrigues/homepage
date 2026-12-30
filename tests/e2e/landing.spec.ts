@@ -16,7 +16,7 @@ test.describe('The living page', () => {
     await expect(page.locator('#game canvas')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'A small house to play in' }).click()
-    await expect(page).toHaveURL('/?know=house&by=room')
+    await expect(page).toHaveURL('/projects/house')
     await page.getByRole('region', { name: sentence }).getByRole('link', { name: 'Play the game' }).click()
     await expect(page).toHaveURL('/house')
     await expect(page.locator('canvas')).toBeVisible()
@@ -125,7 +125,7 @@ test.describe('The living page', () => {
     // The canvas is replaced once, when the page learns its address.
     await expect(async () => {
       await canvas.click({ position: await middle(0), timeout: 1000 })
-      await expect(page).toHaveURL('/?know=home-server&by=day', { timeout: 1000 })
+      await expect(page).toHaveURL('/projects/homelab', { timeout: 1000 })
     }).toPass()
 
     await page.goto('/?know=photography&by=place')
@@ -295,6 +295,56 @@ test.describe('The other plain pages', () => {
       expect(cut).toEqual([])
     })
   }
+})
+
+test('a project’s story is under its view, on the same page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  // A word that answers means the page is ready, and its canvas the one that stays.
+  await wayWord(page).click()
+  await expect(wayWord(page)).toContainText('time')
+  await page.locator('canvas').evaluate((canvas) => canvas.setAttribute('data-first', ''))
+  await page.getByRole('navigation', { name: 'Get to know' }).getByRole('link', { name: 'Acultura-te' }).click()
+  await expect(page).toHaveURL('/projects/acultura-te')
+  // The same canvas, so its marks move rather than start again.
+  await expect(page.locator('canvas[data-first]')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'In words' })).toHaveCount(0)
+  const story = page.getByRole('heading', { name: 'How it works' })
+  await expect(story).toBeInViewport()
+  await page.getByRole('link', { name: 'How it works' }).click()
+  await expect.poll(async () => (await story.boundingBox())!.y).toBeLessThan(200)
+  await wayWord(page).click()
+  await expect(page).toHaveURL('/projects/acultura-te?by=category')
+  await page.goto('/?know=acultura-te&by=articles')
+  await expect(story).toBeVisible()
+})
+
+test('a project’s own address has its story and title in the HTML', async ({ request }) => {
+  for (const [slug, text] of [['acultura-te', 'Collect'], ['homelab', 'Outside watcher'], ['house', 'How it is made']]) {
+    const html = await (await request.get('/projects/' + slug)).text()
+    expect(html).toContain(text)
+    expect(html).toContain('id="story"')
+    expect(html).toMatch(new RegExp('rel="canonical" href="[^"]*/projects/' + slug + '"'))
+  }
+})
+
+test('the home server’s parts say what they do when chosen', async ({ page }) => {
+  await page.goto('/projects/homelab?by=app')
+  const part = page.getByRole('button', { name: 'Home Assistant' })
+  await part.click()
+  await expect(part).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('region', { name: 'Get to know João' }).getByText('It follows Plex')).toBeVisible()
+  await part.click()
+  await expect(page.getByText('The ring is the monitoring')).toBeVisible()
+})
+
+test('the agent’s steps follow one another until one is chosen', async ({ page }) => {
+  await page.goto('/projects/homelab?by=agent')
+  await expect(page.getByRole('button', { name: '2. A look around' })).toHaveAttribute('aria-current', 'step', { timeout: 10_000 })
+  const button = page.getByRole('button', { name: '4. A button' })
+  await button.click()
+  await page.waitForTimeout(5500)
+  await expect(button).toHaveAttribute('aria-current', 'step')
 })
 
 test('both featured projects link to their own overview and articles', async ({ page }) => {
