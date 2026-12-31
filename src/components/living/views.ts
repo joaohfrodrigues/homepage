@@ -50,8 +50,9 @@ const BY_AI = 'Written with AI. The longer the bar, the longer the read.'
 const IN_WORDS = { href: '#experience', label: 'Read it in words' }
 const TIME = 'Data work since 2019, with two roles added along the way. Choose a bar to read about it.'
 const PLACE = 'Street and travel photography, near where it was taken. Choose a square to see the picture.'
-/** Down the page, to the project's story. */
+/** Down the page, to what is told or shown under the view. */
 const STORY = '#story'
+const CHAPTERS = { href: STORY, label: 'See what each chapter is about' }
 const GALLERY = { href: '/photography', label: 'See the gallery' }
 
 export const SUBJECTS: Subject[] = [
@@ -174,7 +175,7 @@ export const SUBJECTS: Subject[] = [
     words:
       'What I do most is travel photography, but I do like to photograph strangers in their daily lives, I think those moments are always beautiful.',
     color: '#1b46a8',
-    ways: [{ key: 'place', view: 'place', text: PLACE, links: [GALLERY] }],
+    ways: [{ key: 'place', view: 'place', text: PLACE, links: [{ href: STORY, label: 'See the albums and gallery' }] }],
   },
   {
     key: 'guides',
@@ -182,8 +183,8 @@ export const SUBJECTS: Subject[] = [
     short: 'Guides',
     color: INK,
     ways: [
-      { key: 'project', view: 'project', text: BY_AI },
-      { key: 'length', view: 'reading', text: BY_AI },
+      { key: 'project', view: 'project', text: BY_AI, links: [CHAPTERS] },
+      { key: 'length', view: 'reading', text: BY_AI, links: [CHAPTERS] },
     ],
   },
 ]

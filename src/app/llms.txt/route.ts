@@ -5,6 +5,7 @@ import { DISKS, PARTS, STEPS } from '@/components/living/server-map'
 import { SUBJECTS } from '@/components/living/views'
 import { getChangelog } from '@/lib/changelog'
 import { eventsInWords, getEventCounts } from '@/lib/events'
+import { getAllCollections } from '@/lib/photos'
 import { getWork } from '@/lib/work'
 
 export const dynamic = 'force-static'
@@ -38,6 +39,10 @@ export async function GET() {
         `- ${role}, ${company}, ${period}: ${outcome} ${tags.join(', ')}.`,
         ...addedRoles.map((added) => `  - Also ${added.role}, ${added.period}: ${added.outcome}`),
       ]) ?? [],
+    ),
+    ...section(
+      'Photography',
+      getAllCollections().map(({ title, slug, totalPhotos }) => `- [${title}](${url(`/photography/${slug}`)}): ${totalPhotos} photos`),
     ),
     ...section('Skills', work?.stack.map(({ group, items }) => `- ${group}: ${items.join(', ')}`) ?? []),
     ...section('Education', work?.education.map(({ degree, school, period }) => `- ${degree}, ${school}, ${period}`) ?? []),

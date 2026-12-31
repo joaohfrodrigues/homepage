@@ -2,18 +2,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import house from '@/assets/og-image.png'
 import { ArticleFigure } from '@/components/article-figure'
-import { articleHref } from '@/components/house/writing-centerpieces'
 import { ImportFlow } from '@/components/landing/import-flow'
 import type { getPublishedArticles } from '@/lib/articles'
-import { formatDate } from '@/lib/format-date'
 import { CHANGELOG_PATH } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
 import type { Work } from '@/lib/work'
+import { Chapters } from './guides'
 import styles from './living.module.css'
 import { DISKS, PARTS, STEPS as REQUEST } from './server-map'
 import { SubjectLink } from './subject-link'
 import type { Subject } from './views'
-import { Section } from './words'
+import { More, Section } from './words'
 
 /** Each project's steps, in the order its view shows them. */
 const STEPS: Record<string, [title: string, text: string][]> = {
@@ -124,27 +123,14 @@ export function Story({ subject, project, articles }: Props) {
       {own.length > 0 && (
         <Section title="The guide">
           <p>Kept up to date as the project changes. Written with AI.</p>
-          {own.map((article) => (
-            <article key={article.slug}>
-              <h3>
-                <Link href={articleHref(article)}>{article.title}</Link>
-              </h3>
-              <p>{article.description}</p>
-              <p className={styles.note}>
-                {article.readingTime} min read, updated {formatDate(article.updatedAt)}
-              </p>
-            </article>
-          ))}
+          <Chapters articles={own} />
         </Section>
       )}
-      <Section title="More">
-        <p className={styles.links}>
-          {subject.key === 'acultura-te' && <SubjectLink subject="home-server">See the server that starts the import</SubjectLink>}
-          {subject.key === 'home-server' && <SubjectLink subject="acultura-te">Follow the data into Acultura-te</SubjectLink>}
-          <Link href={CHANGELOG_PATH}>See what changed lately</Link>
-          <Link href="/#words">Read everything about João in words</Link>
-        </p>
-      </Section>
+      <More>
+        {subject.key === 'acultura-te' && <SubjectLink subject="home-server">See the server that starts the import</SubjectLink>}
+        {subject.key === 'home-server' && <SubjectLink subject="acultura-te">Follow the data into Acultura-te</SubjectLink>}
+        <Link href={CHANGELOG_PATH}>See what changed lately</Link>
+      </More>
     </div>
   )
 }

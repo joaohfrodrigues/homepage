@@ -2,12 +2,13 @@ import Link from 'next/link'
 import { eventsInWords, type EventCounts } from '@/lib/events'
 import type { Work } from '@/lib/work'
 import { CHANGELOG_PATH } from '@/lib/site-config'
+import { cn } from '@/lib/utils'
 import { employers } from '@/lib/work-history'
 import styles from './living.module.css'
 import { SubjectLink } from './subject-link'
 import { SUBJECTS } from './views'
 
-/** Everything the canvas shows, as a plain list. */
+/** What comes under João: everything the canvas shows, as a plain list. */
 export function Words({
   work,
   articles,
@@ -40,25 +41,7 @@ export function Words({
         )}
       </Section>
 
-      <Section title="Experience" id="experience">
-        {employers(work.experience).flatMap(({ roles }) =>
-          roles.map(({ role, company, period, outcome, tags, addedRoles }) => (
-            <article key={role + period}>
-              <h3>{role}</h3>
-              <p className={styles.note}>
-                {company}, {period}
-              </p>
-              <p>{outcome}</p>
-              {addedRoles.map((added) => (
-                <p key={added.role} className="mt-2">
-                  <strong className="font-semibold">Also {added.role}</strong>, {added.period}. {added.outcome}
-                </p>
-              ))}
-              <p className={styles.note}>{tags.join(', ')}</p>
-            </article>
-          )),
-        )}
-      </Section>
+      <Experience work={work} />
 
       <Section title="Projects" id="projects">
         {work.projects.map(({ title, blurb, href, linkLabel, siteUrl, picture, tags }) => (
@@ -76,16 +59,7 @@ export function Words({
         ))}
       </Section>
 
-      <Section title="Skills">
-        <dl className="grid gap-2">
-          {work.stack.map(({ group, items }) => (
-            <div key={group}>
-              <dt className="inline font-semibold">{group}: </dt>
-              <dd className="inline">{items.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      <Skills work={work} />
 
       {articles.length > 0 && (
         <Section title="Guides">
@@ -108,19 +82,88 @@ export function Words({
         </p>
       </Section>
 
-      <Section title="Education">
-        <ul className="grid gap-2">
-          {work.education.map(({ degree, school, period }) => (
-            <li key={degree}>
-              {degree}, {school}, {period}
-            </li>
-          ))}
-          {work.certifications.map((certification) => (
-            <li key={certification}>{certification}</li>
-          ))}
-        </ul>
-      </Section>
+      <Education work={work} />
     </div>
+  )
+}
+
+/** What comes under João's work: the same words, without what has a section of its own. */
+export function WorkWords({ work }: { work: Work }) {
+  return (
+    <div id="story" className={cn(styles.words, styles.story)}>
+      <Experience work={work} />
+      <Skills work={work} />
+      <Education work={work} />
+      <More />
+    </div>
+  )
+}
+
+/** The way from a subject to the plain list, after any links of its own. */
+export function More({ children }: { children?: React.ReactNode }) {
+  return (
+    <Section title="More">
+      <p className={styles.links}>
+        {children}
+        <Link href="/#words">Read everything about João in words</Link>
+      </p>
+    </Section>
+  )
+}
+
+function Experience({ work }: { work: Work }) {
+  return (
+    <Section title="Experience" id="experience">
+      {employers(work.experience).flatMap(({ roles }) =>
+        roles.map(({ role, company, period, outcome, tags, addedRoles }) => (
+          <article key={role + period}>
+            <h3>{role}</h3>
+            <p className={styles.note}>
+              {company}, {period}
+            </p>
+            <p>{outcome}</p>
+            {addedRoles.map((added) => (
+              <p key={added.role} className="mt-2">
+                <strong className="font-semibold">Also {added.role}</strong>, {added.period}. {added.outcome}
+              </p>
+            ))}
+            <p className={styles.note}>{tags.join(', ')}</p>
+          </article>
+        )),
+      )}
+    </Section>
+  )
+}
+
+function Skills({ work }: { work: Work }) {
+  return (
+    <Section title="Skills">
+      <dl className="grid gap-2">
+        {work.stack.map(({ group, items }) => (
+          <div key={group}>
+            <dt className="inline font-semibold">{group}: </dt>
+            <dd className="inline">{items.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )
+}
+
+function Education({ work }: { work: Work }) {
+  return (
+    <Section title="Education">
+      <ul className="grid gap-2">
+        {work.education.map(({ degree, school, period }) => (
+          <li key={degree}>
+            {degree}, {school}, {period}
+          </li>
+        ))}
+        {work.certifications.map((certification) => (
+          <li key={certification}>{certification}</li>
+        ))}
+      </ul>
+    </Section>
   )
 }
 

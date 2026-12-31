@@ -19,9 +19,12 @@ The aim is that someone who closes the page feels they know him a little.
     all pages outside the house share. A plain page's subject comes from its address (`subjectOf`).
 - `living-page.tsx` is the whole page, for both `/` and `/projects/<slug>`. Moving between them keeps the same canvas,
     so link to a subject with `SubjectLink`, not a plain `Link`.
-- Under the view comes the same in words: `story.tsx` for a project (steps, a picture, its guide) and
-    `words.tsx`, the plain list, for the rest. Screen readers, search engines and AI agents read these and
-    `/llms.txt`, so **anything new on the canvas goes there too**.
+- Under the view comes the subject in words, each with only its own. Screen readers, search engines and AI agents
+    read these and `/llms.txt`, so **anything new on the canvas goes there too**.
+  - `words.tsx`: everything, as the plain list, for João; experience, skills and education for his work.
+  - `story.tsx`: a project's steps, a picture and its guide.
+  - `gallery.tsx`: the photography's albums and gallery, as on `/photography`.
+  - `guides.tsx`: every guide's chapters and the latest changes.
 - `server-map.ts` has the home server's parts, their connections and the agent's steps, for the canvas, the story
     and `/llms.txt`.
 - The right and left arrow keys and a swipe do the same as a click on the first word, both ways. That word nudges

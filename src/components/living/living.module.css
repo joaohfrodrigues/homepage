@@ -99,8 +99,8 @@
     height: clamp(460px, calc(100svh - 350px), 680px);
 }
 
-/* A little shorter, so the start of the project's story shows under it. */
-.stage[data-project] {
+/* A little shorter, so the start of what comes under it shows. */
+.stage[data-story] {
     height: clamp(360px, calc(100svh - 450px), 620px);
 }
 
@@ -402,12 +402,24 @@ button.label[aria-pressed='true'] .labelText {
 }
 
 .words :is(h3, dt) {
+    font-size: inherit;
     font-weight: 600;
 }
 
 .words a {
     text-decoration: underline;
     text-underline-offset: 5px;
+}
+
+.words a:has(img) {
+    text-decoration: none;
+}
+
+.albums {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(45%, 160px), 1fr));
+    overflow: hidden;
+    border-top: 1px solid var(--line);
 }
 
 .words .note {
@@ -484,7 +496,7 @@ dl.steps {
     }
 
     .stage,
-    .stage[data-project],
+    .stage[data-story],
     .stage:is([data-view='reading'], [data-view='project']) {
         height: auto;
         min-height: 0;

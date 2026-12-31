@@ -23,10 +23,8 @@ interface Props {
 interface PageProps extends Props {
   /** The subject whose page this is. */
   opening?: string
-  /** What comes under a project's view, by subject. */
+  /** What comes under each subject's view. */
   stories: Record<string, React.ReactNode>
-  /** What comes under the others: everything in words. */
-  words: React.ReactNode
 }
 
 /** The sentence, and the body of data that rearranges to match it. */
@@ -42,11 +40,16 @@ function FromAddress(props: PageProps) {
   return <Whole {...props} choice={choiceAt(usePathname(), useSearchParams())} />
 }
 
-function Whole({ data, stories, words, choice }: PageProps & { choice: Choice }) {
+function Whole({ data, stories, choice }: PageProps & { choice: Choice }) {
+  const { key } = choice.subject
+  // A link such as /#words asks for a part that is only there once its subject is shown.
+  useEffect(() => {
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+  }, [key])
   return (
     <>
       <LivingStage data={data} choice={choice} />
-      {stories[choice.subject.key] ?? words}
+      {stories[key]}
     </>
   )
 }
@@ -104,7 +107,9 @@ function useMovingOn(section: React.RefObject<HTMLElement | null>) {
       const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : null
       if (!by || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if ((event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return
-      // Not while reading the plain list further down.
+      // An open photograph uses the arrows itself.
+      if (document.querySelector('[role="dialog"]')) return
+      // Not while reading what comes further down.
       if (element.getBoundingClientRect().bottom < window.innerHeight / 3) return
       event.preventDefault()
       moveOn(current(), by)
@@ -271,7 +276,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
             <figcaption className={styles.note}>In João’s own words</figcaption>
           </figure>
         )}
-        <div className={styles.stage} data-view={view} data-project={subject.slug && ''}>
+        <div className={styles.stage} data-view={view} data-story={subject.slug || subject.key === 'photography' ? '' : undefined}>
           <canvas
             ref={canvas}
             className={styles.canvas}
