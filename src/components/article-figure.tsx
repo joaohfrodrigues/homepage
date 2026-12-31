@@ -137,7 +137,7 @@ export function ArticleFigure({ src, alt, caption }: { src: string; alt: string;
     <figure className="my-8">
       <div ref={host} className="relative overflow-hidden rounded-lg border border-[#e3d4b2] site:rounded-none site:border-(--line)" role="group" aria-label={alt}>
         {markup ? (
-          <div dangerouslySetInnerHTML={{ __html: markup }} />
+          <div className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: markup }} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={alt} className="my-0 block h-auto w-full" loading="lazy" />

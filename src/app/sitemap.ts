@@ -16,8 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/house`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/photography`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${SITE_URL}/writing`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}${CHANGELOG_PATH}`, changeFrequency: 'weekly', priority: 0.5 },
   ]
 
@@ -41,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
-    ...SUBJECTS.flatMap(({ slug }) => (slug ? [{ url: `${SITE_URL}/projects/${slug}`, priority: 0.8 }] : [])),
+    ...SUBJECTS.flatMap(({ path }) => (path ? [{ url: `${SITE_URL}${path}`, changeFrequency: 'weekly' as const, priority: 0.8 }] : [])),
     ...collectionRoutes,
     ...projectRoutes,
     ...chapterRoutes,

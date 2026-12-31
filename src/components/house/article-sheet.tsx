@@ -1,17 +1,15 @@
 'use client'
 
+import { Section } from '@/components/site-page'
 import { useReaderMode } from './house-navigation'
-import { Band } from './look'
-import styles from './reader.module.css'
 
-/** An article: a sheet of paper with a notebook margin in the reading window, a white column on the plain page. */
+/** An article: a sheet of paper with a notebook margin in the reading window, a part of the plain page, with its facts beside it. */
 export function ArticleSheet({ facts, children }: { facts: React.ReactNode; children: React.ReactNode }) {
   if (useReaderMode()) {
     return (
-      <Band className={styles.article}>
-        <div className={styles.facts}>{facts}</div>
-        <div className={styles.text}>{children}</div>
-      </Band>
+      <Section facts={facts} wide>
+        {children}
+      </Section>
     )
   }
   return (

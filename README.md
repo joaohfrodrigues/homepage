@@ -16,7 +16,7 @@ a small game of its own.
     See [docs/living-page.md](./docs/living-page.md).
 - **Project pages** (`/projects/<slug>`) — the living page opened on that project, with its story under the
     view. Title, blurb and tags come from `content/work.yaml`, the steps from `story.tsx`. A new project
-    also needs a subject with that `slug` in `views.ts`.
+    also needs a subject with that `path` in `views.ts`.
 - **Guides and changelog** (`/writing`) — one guide per project, updated as the project changes, and a changelog
     of the interesting weeks. See [docs/guides.md](./docs/guides.md).
 - **Work content** (`content/work.yaml`, the Keystatic `work` singleton) — feeds the home page, the project
@@ -96,7 +96,7 @@ docs/               guides to the home page, project guides, house, sprites and 
 public/house/       character and furniture atlases, sounds, world-map outlines
 scripts/            house asset generators; scripts/sprites/ holds the sprite tools
 src/app/            pages: (house)/ inside the house, api/, keystatic/
-src/components/     React components: house/, photography/, writing/, ui/
+src/components/     React components: site-*.tsx (every page's skeleton), living/, house/, photography/, writing/, ui/
 src/game/           Phaser scene, floor plan, furniture, palette, characters, missions
 src/lib/            data access and utilities; scores/ for the scoreboards
 tests/              unit_ts/ (Bun), e2e/ (Playwright), unit_tests/ (pytest),

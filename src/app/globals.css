@@ -118,21 +118,6 @@
         letter-spacing: -0.02em;
     }
 
-    /* On the plain pages: the landing page's flat buttons. */
-    .site .pixel-button {
-        min-height: 3rem;
-        padding-inline: 18px;
-        background: var(--ink);
-        color: #fff;
-        box-shadow: none;
-        font-size: 1.0625rem;
-        letter-spacing: 0;
-    }
-
-    .site .pixel-button:hover {
-        background: var(--link);
-    }
-
     .pixel-button:disabled {
         background: #2a2233;
         cursor: default;
@@ -170,20 +155,13 @@
     font-family: var(--font-text), Arial, sans-serif;
 }
 
-.site h1 {
-    font-family: var(--font-display), var(--font-text), sans-serif;
-    font-stretch: 88%;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-}
-
 .site :is(.pixel-card, .pixel-card:hover, .group:hover > .pixel-card) {
     background: none;
     box-shadow: none;
     transform: none;
 }
 
-/* Articles: the page's own colours, square corners and wide headings. */
+/* Articles: the page's own colours and square corners. */
 .site .prose {
     --tw-prose-body: var(--ink);
     --tw-prose-headings: var(--ink);
@@ -203,9 +181,16 @@
     line-height: 1.6;
 }
 
-.site .prose :is(h2, h3) {
-    font-weight: 650;
-    letter-spacing: -0.02em;
+/* The same sizes as the names of a page's parts (site.module.css). */
+.site .prose h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.site .prose h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
 .site .prose pre {
@@ -279,8 +264,7 @@
         animation: gallery-open 180ms ease-out;
     }
 
-    .site main > article:not(:has(figure nav[aria-label='Photo navigation'])),
-    .site main > div:has(h1) {
+    .site main > article:not(:has(nav[aria-label='Photo navigation'])) {
         animation: interior-in 190ms ease-out;
     }
 }

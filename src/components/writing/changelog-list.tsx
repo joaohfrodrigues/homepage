@@ -8,7 +8,7 @@ export function ChangelogList({ weeks }: { weeks: ChangelogWeek[] }) {
     <ol className="space-y-10">
       {weeks.map(({ week, changes }) => (
         <li key={week}>
-          <h3 className="mb-4 text-xl font-semibold site:text-2xl site:font-bold">
+          <h3 className="mb-4 text-xl font-semibold">
             Week of <time dateTime={week}>{formatDate(week)}</time>
           </h3>
           <ul className="space-y-5">

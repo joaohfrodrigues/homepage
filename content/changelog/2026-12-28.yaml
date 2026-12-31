@@ -13,5 +13,6 @@ changes:
   - project: house
     text: >-
       The home page is now one moving drawing made from data: the roles, the photography and
-      the events in Acultura-te.
+      the events in Acultura-te. Every page outside the house now shares its layout, and the
+      photography and the guides open on their own drawing.
     chapter: how-this-site-works

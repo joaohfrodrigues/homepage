@@ -2,16 +2,17 @@ import { notFound } from 'next/navigation'
 import { getAllProjectSlugs, getProject } from '@/lib/projects'
 import { getProjectArticles } from '@/lib/articles'
 import { ArticleBody } from '@/components/article-body'
-import { cn } from '@/lib/utils'
-import { getProjectExtras } from '@/lib/work'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 import type { Metadata } from 'next'
-import landing from '@/components/landing/landing.module.css'
-import { Picture } from '@/components/landing/pictures'
+import { Section } from '@/components/site-page'
+import { Chapters } from '@/components/living/guides'
+import { SubjectLink } from '@/components/living/subject-link'
+import { SUBJECTS } from '@/components/living/views'
+import { More } from '@/components/living/words'
 import { ArticleListItem } from '@/components/writing/article-list-item'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { Band, InHouse, OnSite, PageSection } from '@/components/house/look'
-import { DeskTerminal } from '@/components/house/writing-centerpieces'
+import { InHouse, OnSite, PageSection } from '@/components/house/look'
+import { articleHref, DeskTerminal } from '@/components/house/writing-centerpieces'
 
 export async function generateStaticParams() {
   const slugs = await getAllProjectSlugs()
@@ -45,15 +46,11 @@ export default async function ProjectPage({
   params: Promise<{ 'project-slug': string }>
 }) {
   const { 'project-slug': projectSlug } = await params
-  const [project, articles, extras] = await Promise.all([
-    getProject(projectSlug),
-    getProjectArticles(projectSlug),
-    getProjectExtras(),
-  ])
+  const [project, articles] = await Promise.all([getProject(projectSlug), getProjectArticles(projectSlug)])
 
   if (!project) notFound()
 
-  const { picture, siteUrl } = extras.get(projectSlug) ?? {}
+  const subject = SUBJECTS.find((item) => item.project === projectSlug)
   const hasBody = (project.body as unknown[]).length > 0
 
   return (
@@ -74,40 +71,31 @@ export default async function ProjectPage({
             <ArticleBody document={project.body} />
           </div>
         )}
+        <PageSection title="Chapters">
+          {articles.length === 0 ? (
+            <p className="text-(--quiet)">No chapters yet.</p>
+          ) : (
+            <ul className="mt-6 space-y-8">
+              {articles.map((article) => (
+                <ArticleListItem key={article.slug} {...article} href={articleHref(article)} />
+              ))}
+            </ul>
+          )}
+        </PageSection>
       </InHouse>
       <OnSite>
-        <Band className={cn(picture && landing.lead)}>
-          {picture && (
-            <div className={landing.leadPicture}>
-              <Picture name={picture} />
-            </div>
-          )}
-          <div className={landing.cell}>
-            {hasBody && <ArticleBody document={project.body} />}
-            {siteUrl && (
-              <a href={siteUrl} className={cn(landing.button, landing.primary)} target="_blank" rel="noopener noreferrer">
-                Visit {new URL(siteUrl).hostname}
-              </a>
-            )}
-          </div>
-        </Band>
-      </OnSite>
-
-      <PageSection title="Chapters" flush={articles.length > 0}>
-        {articles.length === 0 ? (
-          <p className="text-(--quiet)">No chapters yet.</p>
-        ) : (
-          <ul className="mt-6 space-y-8 site:mt-0 site:space-y-0">
-            {articles.map((article) => (
-              <ArticleListItem
-                key={article.slug}
-                {...article}
-                href={`/writing/projects/${projectSlug}/${article.slug}`}
-              />
-            ))}
-          </ul>
+        {hasBody && (
+          <Section title="About it">
+            <ArticleBody document={project.body} />
+          </Section>
         )}
-      </PageSection>
+        <Section title="Chapters">{articles.length > 0 ? <Chapters articles={articles} /> : <p>No chapters yet.</p>}</Section>
+        {subject && (
+          <More>
+            <SubjectLink subject={subject.key}>See {subject.label} drawn from data</SubjectLink>
+          </More>
+        )}
+      </OnSite>
     </HouseOverlay>
   )
 }

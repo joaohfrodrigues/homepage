@@ -9,21 +9,22 @@ The aim is that someone who closes the page feels they know him a little.
 
 - `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db`, the published guide chapters and
     Acultura-te's event counts.
-- `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`,
-    or `/projects/<slug>?by=…` for a project, which can be shared directly.
+- `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address,
+    `/?know=work&by=skill`, or a subject's own `path`, such as `/projects/homelab?by=app`, `/photography` or
+    `/writing`. All can be shared directly.
     Each way also has its text: a sentence or two and at most two links, always shown under the title.
 - `scene.ts` says where every mark goes for a view and a size, and `engine.ts` moves and draws them.
 - `living.tsx` holds the sentence, the labels and whatever a view has beside the canvas; `mark.tsx`
     holds the subjects' small signs.
 - `subject-nav.tsx` is the site's menu: every subject with its mark, in the bar (`site-header.tsx`) that
     all pages outside the house share. A plain page's subject comes from its address (`subjectOf`).
-- `living-page.tsx` is the whole page, for both `/` and `/projects/<slug>`. Moving between them keeps the same canvas,
-    so link to a subject with `SubjectLink`, not a plain `Link`.
+- `living-page.tsx` is the page's content, for `/`, `/projects/<slug>`, `/photography` and `/writing`. Moving between
+    them keeps the same canvas, so link to a subject with `SubjectLink`, not a plain `Link`.
 - Under the view comes the subject in words, each with only its own. Screen readers, search engines and AI agents
     read these and `/llms.txt`, so **anything new on the canvas goes there too**.
   - `words.tsx`: everything, as the plain list, for João; experience, skills and education for his work.
   - `story.tsx`: a project's steps, a picture and its guide.
-  - `gallery.tsx`: the photography's albums and gallery, as on `/photography`.
+  - `gallery.tsx`: the photography's selected work, albums and gallery.
   - `guides.tsx`: every guide's chapters and the latest changes.
 - `server-map.ts` has the home server's parts, their connections and the agent's steps, for the canvas, the story
     and `/llms.txt`.
@@ -32,6 +33,20 @@ The aim is that someone who closes the page feels they know him a little.
 
 To add a view: add it to `views.ts`, give it a case in `sceneFor` (and in `Panel` if it needs more
 than its text), and describe it in `DESCRIPTIONS`.
+
+## The skeleton
+
+Every page outside the house has the same four parts, so that nothing jumps from one to the next:
+
+1. The bar, with the subjects as the menu (`site-header.tsx`).
+2. A title and, under it, a sentence with its links.
+3. Sections, with their name in the first quarter and their content in the rest.
+4. The foot, with the same subjects as the bar (`site-footer.tsx`).
+
+`site-frame.tsx` has the bar and the foot. `site-page.tsx` has `SitePage`, the title and text of a page
+without a drawing (an album, a photograph, a guide, a chapter, the changelog, the 404), and `Section`. The
+living page uses the same `Section` and styles (`site.module.css`), so change sizes and spacing there, not in
+a page.
 
 ## Live data
 

@@ -22,14 +22,8 @@
     margin-right: auto;
 }
 
-/* On the home page the name is the heading; elsewhere it links there. */
-.name h1 {
-    font-family: inherit;
-    font-stretch: 100%;
-    letter-spacing: 0;
-}
-
-.name strong {
+/* On the living page the name is the heading; elsewhere it links there. */
+.name :is(h1, strong) {
     font-weight: 600;
 }
 

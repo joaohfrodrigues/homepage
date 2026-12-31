@@ -4,7 +4,7 @@ import { getProject, getAllProjectSlugs } from '@/lib/projects'
 import { ArticleBody } from '@/components/article-body'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { InHouse } from '@/components/house/look'
+import { InHouse, OnSite } from '@/components/house/look'
 import { Breadcrumb } from '@/components/writing/breadcrumb'
 import { ArticleMeta } from '@/components/writing/article-meta'
 import { ArticlePrevNext } from '@/components/writing/article-prev-next'
@@ -71,6 +71,13 @@ export default async function ProjectArticlePage({
         { href: `/writing/projects/${projectSlug}`, label: project.title },
       ]}
       width="article"
+      intro={
+        article.description && (
+          <OnSite>
+            <p>{article.description}</p>
+          </OnSite>
+        )
+      }
     >
       <InHouse>
         <Breadcrumb

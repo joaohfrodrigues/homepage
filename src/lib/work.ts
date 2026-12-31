@@ -1,11 +1,10 @@
 import fs from 'fs'
 import path from 'path'
-import type { PictureName } from '@/components/landing/pictures'
 import { reader } from './reader'
 
 export interface Work {
   headline: string
-  /** One sentence beside the name on the landing page. */
+  /** One sentence beside the name on the home page. */
   claim: string
   summary: string
   availability: string
@@ -22,20 +21,9 @@ export interface Work {
     addedRoles: readonly { role: string; period: string; outcome: string }[]
   }[]
   stack: { group: string; items: string[] }[]
-  projects: { title: string; blurb: string; tags: readonly string[]; picture: PictureName | 'house'; href: string; linkLabel: string; siteUrl: string }[]
+  projects: { title: string; blurb: string; tags: readonly string[]; picture: 'posters' | 'raspberry-pi' | 'house'; href: string; linkLabel: string; siteUrl: string }[]
   education: { degree: string; school: string; period: string; note: string }[]
   certifications: string[]
-}
-
-/** The drawing and live site of each project that has a guide, by the project's slug. */
-export async function getProjectExtras(): Promise<Map<string, { picture?: PictureName; siteUrl: string }>> {
-  const work = await getWork()
-  return new Map(
-    work?.projects.map(({ href, picture, siteUrl }) => [
-      picture === 'raspberry-pi' ? picture : href.split('/').at(-1)!,
-      { picture: picture === 'house' ? undefined : picture, siteUrl },
-    ]),
-  )
 }
 
 /** A full URL, or a path under public/ that is really there, so the CV button never leads to a 404. */
@@ -68,4 +56,10 @@ export async function getWork(): Promise<Work | null> {
     education: work.education.filter((school) => school.degree),
     certifications: work.certifications.filter(Boolean),
   }
+}
+
+/** What the bar and the foot of the pages outside the house say. */
+export async function getSiteFrame() {
+  const work = await getWork()
+  return { headline: work?.headline, cvUrl: work?.cvUrl, email: work?.email }
 }

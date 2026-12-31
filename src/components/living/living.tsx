@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { BLUES, LivingEngine, type Part } from './engine'
 import { Mark } from './mark'
 import { sceneFor, type Label } from './scene'
+import site from '@/components/site.module.css'
 import styles from './living.module.css'
 import { DISKS, PARTS, RING, STEPS } from './server-map'
 import { go } from './subject-link'
@@ -251,7 +252,7 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
     <section ref={section} aria-label="Get to know João" className={styles.living}>
       <Sentence choice={choice} nudge={nudge} />
       <div className={styles.layout}>
-        <div key={subject.key + way.key} className={styles.text}>
+        <div key={subject.key + way.key} className={cn(site.text, styles.text)}>
           <p>{textOf(way, data)}</p>
           {way.links?.map(({ href, label }) =>
             href.startsWith('#') ? (
@@ -273,10 +274,10 @@ function LivingStage({ data, choice }: Props & { choice: Choice }) {
         {subject.words && (
           <figure className={styles.quote} style={{ borderColor: subject.color }}>
             <blockquote>{subject.words}</blockquote>
-            <figcaption className={styles.note}>In João’s own words</figcaption>
+            <figcaption className={site.note}>In João’s own words</figcaption>
           </figure>
         )}
-        <div className={styles.stage} data-view={view} data-story={subject.slug || subject.key === 'photography' ? '' : undefined}>
+        <div className={styles.stage} data-view={view} data-story={subject.path ? '' : undefined}>
           <canvas
             ref={canvas}
             className={styles.canvas}
@@ -358,7 +359,7 @@ const moveOn = ({ subject, way }: Choice, by: 1 | -1) => open(after(SUBJECTS, su
 
 function Sentence({ choice: { subject, way }, nudge }: { choice: Choice; nudge: boolean }) {
   return (
-    <p className={styles.sentence}>
+    <p className={site.title}>
       Get to know <br className={styles.phoneBreak} />
       <Word hint="next subject" color={subject.color} nudge={nudge} onNext={() => moveOn({ subject, way }, 1)}>
         {subject.label}
@@ -419,7 +420,7 @@ function ChartLabel({
   const text = (
     <>
       <span className={styles.labelText}>{label.text}</span>
-      {label.note && <span className={styles.note}>{label.note}</span>}
+      {label.note && <span className={site.note}>{label.note}</span>}
     </>
   )
   const place = {
@@ -511,7 +512,7 @@ function Status({ pulse }: { pulse: Pulse }) {
   return (
     <div role="status">
       <h2 className={styles.roleName}>{pulse === 'up' ? 'Up right now' : 'Not answering right now'}</h2>
-      <p className={styles.note}>According to a monitor outside the house.</p>
+      <p className={site.note}>According to a monitor outside the house.</p>
     </div>
   )
 }
@@ -593,7 +594,7 @@ function Role({
       )}
       <div aria-live="polite">
         {!picker && <h2 className={styles.roleName}>{shown.role}</h2>}
-        <p className={styles.note}>
+        <p className={site.note}>
           {shown.company}, {shown.period}
         </p>
         <p>{shown.outcome}</p>
@@ -629,7 +630,7 @@ function Articles({ data, subject, grouped }: { data: LivingData; subject: Subje
                     />
                     <span className={styles.articleTitle}>{name}</span>
                   </Link>
-                  <span className={styles.note}>{minutes} min read</span>
+                  <span className={site.note}>{minutes} min read</span>
                 </li>
               ))}
             </ul>

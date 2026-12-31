@@ -14,7 +14,7 @@ export const PLAIN_TEXT_PATH = '/llms.txt'
 /** What changed in the projects, week by week. */
 export const CHANGELOG_PATH = '/writing/changelog'
 
-/** Where the pixel-art house lives. The home page (`/`) is the plain landing page that leads to it. */
+/** Where the pixel-art house lives. The home page (`/`) is the living page that leads to it. */
 export const HOUSE_PATH = '/house'
 
 export const SOCIAL_LINKS = [GITHUB_URL, UNSPLASH_URL, LINKEDIN_URL]

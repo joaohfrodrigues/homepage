@@ -4,7 +4,8 @@ import type { Work } from '@/lib/work'
 import { CHANGELOG_PATH } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
 import { employers } from '@/lib/work-history'
-import styles from './living.module.css'
+import { Section } from '@/components/site-page'
+import styles from '@/components/site.module.css'
 import { SubjectLink } from './subject-link'
 import { SUBJECTS } from './views'
 
@@ -51,7 +52,7 @@ export function Words({
             {picture === 'posters' && events && <p>{eventsInWords(events)}</p>}
             <p className={styles.note}>{tags.join(', ')}</p>
             <p className={styles.links}>
-              <SubjectLink subject={SUBJECTS.find(({ slug }) => href === `/projects/${slug}`)!.key}>{linkLabel}</SubjectLink>
+              <SubjectLink subject={SUBJECTS.find(({ path }) => path === href)!.key}>{linkLabel}</SubjectLink>
               {siteUrl && <a href={siteUrl}>Visit {title}</a>}
               {picture === 'house' && <Link href="/house">Play the game</Link>}
             </p>
@@ -78,7 +79,7 @@ export function Words({
 
       <Section title="Photography">
         <p>
-          Street and travel photography, {photos} pictures. <Link href="/photography">See the gallery</Link>
+          Street and travel photography, {photos} pictures. <SubjectLink subject="photography">See the gallery</SubjectLink>
         </p>
       </Section>
 
@@ -164,27 +165,5 @@ function Education({ work }: { work: Work }) {
         ))}
       </ul>
     </Section>
-  )
-}
-
-export function Section({
-  title,
-  id,
-  wide,
-  children,
-}: {
-  title: string
-  id?: string
-  /** For a picture, which needs more room than text. */
-  wide?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <section id={id} aria-label={title} className={styles.section}>
-      <h2>{title}</h2>
-      <div className={styles.list} data-wide={wide && ''}>
-        {children}
-      </div>
-    </section>
   )
 }

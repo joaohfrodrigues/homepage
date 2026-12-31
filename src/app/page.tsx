@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { LivingPage } from '@/components/living/living-page'
+import { SiteFrame } from '@/components/site-frame'
 import { AUTHOR_NAME, buildOpenGraphMetadata, PLAIN_TEXT_PATH } from '@/lib/site-config'
+import { getSiteFrame } from '@/lib/work'
 
 /** Acultura-te's events are counted again at most once an hour. */
 export const revalidate = 3600
@@ -16,6 +18,10 @@ export const metadata: Metadata = {
 }
 
 /** The front door: João as a living body of his own data. */
-export default function HomePage() {
-  return <LivingPage />
+export default async function HomePage() {
+  return (
+    <SiteFrame home {...await getSiteFrame()}>
+      <LivingPage />
+    </SiteFrame>
+  )
 }

@@ -5,8 +5,12 @@ import { SELECTED_IDS, getPhotosByIds, getPhotos, getAllCollections, computeAlbu
 import { GalleryClient } from '@/components/photography/gallery-client'
 import { AlbumCard } from '@/components/photography/album-card'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { PageSection } from '@/components/house/look'
+import { InHouse, OnSite, PageSection } from '@/components/house/look'
+import { LivingPage } from '@/components/living/living-page'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
+
+/** Acultura-te's events, on the same page, are counted again at most once an hour. */
+export const revalidate = 3600
 
 const description =
   'Street and travel photography: small details in unfamiliar places, from the wake of a boat in Venice to the clouds around Mount Pico.'
@@ -22,7 +26,21 @@ export const metadata: Metadata = {
   }),
 }
 
-export default async function PhotographyPage() {
+/** Outside the house, the living page opened on the photography; inside it, a window with the same pictures. */
+export default function PhotographyPage() {
+  return (
+    <>
+      <OnSite>
+        <LivingPage opening="photography" />
+      </OnSite>
+      <InHouse>
+        <PhotographyWindow />
+      </InHouse>
+    </>
+  )
+}
+
+async function PhotographyWindow() {
   const [{ photos, hasMore }, collections] = await Promise.all([
     getPhotos({ page: 1, perPage: 30, sort: 'popular' }),
     getAllCollections(),
@@ -31,7 +49,7 @@ export default async function PhotographyPage() {
   const badges = computeAlbumBadges(collections)
 
   return (
-    <HouseOverlay title="Photography" intro={<p className="text-(--quiet) site:text-(--ink)">{description}</p>}>
+    <HouseOverlay title="Photography" intro={<p className="text-(--quiet)">{description}</p>}>
       {selected.length > 0 && (
         <PageSection title="Selected work">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -52,8 +70,8 @@ export default async function PhotographyPage() {
         </PageSection>
       )}
       {collections.length > 0 && (
-        <PageSection title="Collections" flush>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 site:gap-0 site:overflow-hidden site:border-t site:border-(--line) site:sm:grid-cols-2 site:lg:grid-cols-5">
+        <PageSection title="Collections">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {collections.map((col) => (
               <AlbumCard key={col.id} collection={col} badge={badges.get(col.id)} />
             ))}

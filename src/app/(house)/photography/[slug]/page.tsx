@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { getCollectionBySlug, getCollectionPhotos, getAllCollections } from '@/lib/photos'
 import { GalleryClient } from '@/components/photography/gallery-client'
 import { HouseOverlay } from '@/components/house/house-overlay'
-import { Band } from '@/components/house/look'
+import { Section } from '@/components/site-page'
+import { InHouse, OnSite } from '@/components/house/look'
 import { buildOpenGraphMetadata } from '@/lib/site-config'
 
 interface Props {
@@ -42,8 +43,10 @@ export default async function CollectionPage({ params }: Props) {
     collectionId: collection.id,
     page: 1,
     perPage: 30,
-    sort: 'recent',
+    sort: 'popular',
   })
+
+  const gallery = <GalleryClient initialPhotos={photos} initialHasMore={hasMore} collectionId={collection.id} />
 
   return (
     <HouseOverlay
@@ -51,14 +54,17 @@ export default async function CollectionPage({ params }: Props) {
       back={{ href: '/photography', label: 'Photography' }}
       trail={[{ href: '/photography', label: 'Photography' }]}
       intro={
-        <p className="mb-6 text-sm text-(--quiet) site:mb-0 site:text-[length:inherit]">
-          <span className="font-pixel">{collection.totalPhotos}</span> photos
+        <p className="mb-6 text-sm text-(--quiet) site:mb-0 site:w-full site:text-[length:inherit] site:text-(--ink)">
+          <span className="font-pixel site:font-normal">{collection.totalPhotos}</span> photos
         </p>
       }
     >
-      <Band className="site:px-4.5 site:py-8 site:sm:px-8">
-        <GalleryClient initialPhotos={photos} initialHasMore={hasMore} collectionId={collection.id} />
-      </Band>
+      <InHouse>{gallery}</InHouse>
+      <OnSite>
+        <Section title="Gallery" wide>
+          <div>{gallery}</div>
+        </Section>
+      </OnSite>
     </HouseOverlay>
   )
 }

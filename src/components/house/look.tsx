@@ -1,9 +1,7 @@
 'use client'
 
-import landing from '@/components/landing/landing.module.css'
-import { cn } from '@/lib/utils'
+import { Section } from '@/components/site-page'
 import { useReaderMode } from './house-navigation'
-import styles from './reader.module.css'
 
 /** Shown only when the page is a window over the house. */
 export function InHouse({ children }: { children: React.ReactNode }) {
@@ -15,39 +13,28 @@ export function OnSite({ children }: { children: React.ReactNode }) {
   return useReaderMode() ? children : null
 }
 
-/** On the plain pages, a full-width band of the landing page's grid; in the house, nothing around its children. */
-export function Band({ className, children }: { className?: string; children: React.ReactNode }) {
-  if (!useReaderMode()) return children
-  return (
-    <div className={landing.band}>
-      <div className={cn(landing.inner, className)}>{children}</div>
-    </div>
-  )
-}
-
-/**
- * A titled part of a page, in both looks. `flush` lets its content run to the
- * plain page's grid lines, for rows and cells that bring their own padding.
- */
+/** A titled part of a page, in both looks. */
 export function PageSection({
   title,
   label = typeof title === 'string' ? title : undefined,
-  flush = false,
   children,
 }: {
   title: React.ReactNode
   /** The section's accessible name, when it says more than the title. */
   label?: string
-  flush?: boolean
   children: React.ReactNode
 }) {
-  const reader = useReaderMode()
+  if (useReaderMode()) {
+    return (
+      <Section title={title} label={label}>
+        {children}
+      </Section>
+    )
+  }
   return (
-    <section aria-label={label} className={reader ? undefined : 'mt-10'}>
-      <Band>
-        <h2 className={reader ? landing.sectionTitle : 'font-pixel mb-4 text-xl'}>{title}</h2>
-        {reader && !flush ? <div className={styles.body}>{children}</div> : children}
-      </Band>
+    <section aria-label={label} className="mt-10">
+      <h2 className="font-pixel mb-4 text-xl">{title}</h2>
+      {children}
     </section>
   )
 }

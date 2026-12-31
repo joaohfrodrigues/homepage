@@ -1,0 +1,68 @@
+.flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+}
+
+.flow li {
+    position: relative;
+}
+
+.flow button {
+    width: 100%;
+    height: 100%;
+    padding: 16px 4px;
+    background: var(--ink);
+    color: white;
+    cursor: pointer;
+}
+
+.flow button:hover,
+.flow button[aria-pressed='true'] {
+    background: var(--link);
+}
+
+.flow button[aria-pressed='true'] {
+    box-shadow: inset 0 -4px #f2bd3a;
+}
+
+.flow li > svg {
+    position: absolute;
+    left: -25px;
+    top: calc(50% - 10px);
+    color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .flow button {
+        transition: background-color 160ms ease;
+    }
+
+    .flow li:has(button[aria-pressed='true']) > svg {
+        animation: signal 360ms ease-out;
+    }
+}
+
+@keyframes signal {
+    from {
+        scale: 0.65;
+        opacity: 0.35;
+    }
+
+    65% {
+        scale: 1.16;
+        color: var(--link);
+    }
+}
+
+@media (max-width: 720px) {
+    .flow {
+        grid-template-columns: 1fr;
+    }
+
+    .flow li > svg {
+        top: -25px;
+        left: calc(50% - 10px);
+        transform: rotate(90deg);
+    }
+}

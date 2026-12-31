@@ -10,7 +10,7 @@ import { config, collection, fields, singleton } from '@keystatic/core'
 // them made the client and server disagree on storage kind in production.
 const useGitHubStorage = process.env.NODE_ENV !== 'development'
 
-/** One of the project pages' drawings (src/components/landing/pictures.tsx). */
+/** Which project it is: the plain list adds the events' count to `posters` and the game's link to `house`. */
 const picture = <const Names extends readonly [string, ...string[]]>(names: Names, defaultValue: Names[number]) =>
   fields.select({
     label: 'Picture',
