@@ -328,6 +328,45 @@ test('a project’s own address has its story and title in the HTML', async ({ r
   }
 })
 
+test('the experience is only under João and his work', async ({ page }) => {
+  for (const subject of SUBJECTS) {
+    await page.goto(addressOf({ subject, way: subject.ways[0] }))
+    const experience = page.getByRole('heading', { name: 'Experience', exact: true })
+    await expect(experience, subject.key).toHaveCount(['joao', 'work'].includes(subject.key) ? 1 : 0)
+    await expect(page.locator('main section h2').last(), subject.key).toBeVisible()
+  }
+  await expect(page.getByRole('region', { name: 'Latest changes' })).toBeVisible()
+})
+
+test('the plain list is one click away from every kind of subject', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  for (const path of ['/?know=work&by=skill', '/projects/homelab', '/?know=photography&by=place']) {
+    await page.goto(path)
+    await page.getByRole('link', { name: 'Plain list' }).click()
+    await expect(page).toHaveURL('/#words')
+    await expect.poll(async () => (await page.getByRole('heading', { name: 'In words' }).boundingBox())?.y).toBeLessThan(200)
+  }
+})
+
+test('the photography has its albums and gallery under it, not the experience', async ({ page }) => {
+  await page.goto('/?know=photography&by=place')
+  await expect(page.getByRole('heading', { name: 'Experience' })).toHaveCount(0)
+  const albums = page.getByRole('region', { name: 'Albums' })
+  await expect(albums.getByRole('link').first()).toHaveAttribute('href', /^\/photography\/.+/)
+  await page.getByTestId('photo-card').first().click()
+  const photo = page.getByRole('dialog')
+  await expect(photo).toBeVisible()
+  // The arrows move between photographs here, not between subjects.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL('/?know=photography&by=place')
+  await page.goBack()
+  await expect(photo).toHaveCount(0)
+  await expect(albums).toBeVisible()
+  await albums.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/photography\/.+/)
+})
+
 test('the home server’s parts say what they do when chosen', async ({ page }) => {
   await page.goto('/projects/homelab?by=app')
   const part = page.getByRole('button', { name: 'Home Assistant' })

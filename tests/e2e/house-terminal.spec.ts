@@ -39,11 +39,11 @@ test.describe('The workstation terminal', () => {
     const prompt = panel.getByRole('textbox', { name: 'Command' })
     const log = panel.getByRole('log', { name: 'Terminal output' })
 
-    await page.keyboard.type('cd wr')
+    await page.keyboard.type('cd gu')
     await page.keyboard.press('Tab')
-    await expect(prompt).toHaveValue('cd writing/')
+    await expect(prompt).toHaveValue('cd guides/')
     await page.keyboard.press('Enter')
-    await expect(panel.getByText('guest@pi:~/writing$')).toBeVisible()
+    await expect(panel.getByText('guest@pi:~/guides$')).toBeVisible()
 
     await page.keyboard.type('ls')
     await page.keyboard.press('Enter')
