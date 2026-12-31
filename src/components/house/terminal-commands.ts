@@ -20,7 +20,7 @@ export type TerminalSound = 'bell' | 'meow' | 'steam'
 
 export interface ShellState {
   host: TerminalHost
-  /** Folders below ~, e.g. ['writing', 'raspberry-pi']. */
+  /** Folders below ~, e.g. ['guides', 'raspberry-pi']. */
   cwd: string[]
   /** Times `sudo` was tried; the third gets reported. */
   sudoTries: number
@@ -92,7 +92,7 @@ const HELP = [
   'Get around:   ls [dir]   cd <dir>   pwd   cat <file>   open <file or dir>',
   'At the shell: whoami   history   clear (or Ctrl+L)   exit',
   'On the Pi:    uptime   docker ps   df -h   tailscale status   lsblk',
-  'Try:  cd writing   then   ls   then   open <a name>.  Tab completes names, Up recalls commands.',
+  'Try:  cd guides   then   ls   then   open <a name>.  Tab completes names, Up recalls commands.',
 ]
 
 const COMMANDS = [
@@ -125,21 +125,14 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
       },
       {
         kind: 'dir',
-        name: 'writing',
+        name: 'guides',
         href: '/writing',
-        children: [
-          ...info.writing.projects.map(
-            (project): FsNode => ({
-              kind: 'dir',
-              name: project.slug,
-              href: `/writing/projects/${project.slug}`,
-              children: project.articles.map((article) =>
-                page(`${article.slug}.md`, `/writing/projects/${project.slug}/${article.slug}`),
-              ),
-            }),
-          ),
-          ...info.writing.articles.map((article) => page(`${article.slug}.md`, `/writing/${article.slug}`)),
-        ],
+        children: info.guides.map((guide) => ({
+          kind: 'dir',
+          name: guide.slug,
+          href: `/writing/projects/${guide.slug}`,
+          children: guide.chapters.map(({ slug }) => page(`${slug}.md`, `/writing/projects/${guide.slug}/${slug}`)),
+        })),
       },
       {
         kind: 'dir',
@@ -163,7 +156,7 @@ export function siteHome(info: WorkstationInfo): FsNode & { kind: 'dir' } {
   }
 }
 
-/** The prompt's path for `cwd`, e.g. `~/writing`. */
+/** The prompt's path for `cwd`, e.g. `~/guides`. */
 export function cwdLabel(cwd: string[]): string {
   return ['~', ...cwd].join('/')
 }
@@ -190,7 +183,7 @@ function lookup(home: FsNode, parts: string[]): FsNode | null {
   let node: FsNode = home
   for (const part of parts) {
     if (node.kind !== 'dir') return null
-    // Articles answer to their slug without the .md, too.
+    // Chapters answer to their slug without the .md, too.
     const next: FsNode | undefined =
       node.children.find((child) => child.name === part) ?? node.children.find((child) => child.name === `${part}.md`)
     if (!next) return null
@@ -397,7 +390,7 @@ export function runCommand(state: ShellState, input: string, ctx: ShellContext):
           [
             text(
               'removing ~/photography … done',
-              'removing ~/writing … done',
+              'removing ~/guides … done',
               'removing ~/work … done',
               'removing Zeno … permission denied (he’s a cat)',
               '',

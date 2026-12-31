@@ -5,7 +5,7 @@ import { test, expect } from './fixtures'
 const ARTICLES_DIR = join(process.cwd(), 'content/articles')
 const today = new Date().toISOString().slice(0, 10)
 
-/** The raspberry-pi articles split by whether the site should show them, read from their front matter. */
+/** The raspberry-pi chapters split by whether the site should show them, read from their front matter. */
 function raspberryPiArticles() {
   const articles = readdirSync(ARTICLES_DIR)
     .filter((file) => file.endsWith('.mdoc'))
@@ -20,10 +20,12 @@ function raspberryPiArticles() {
         slug: file.replace(/\.mdoc$/, ''),
         title: field('title'),
         project: field('project'),
+        chapter: Number(field('chapter')) || Infinity,
         hidden: field('draft') === 'true' || !field('publishedAt') || field('publishedAt') > today,
       }
     })
     .filter((article) => article.project === 'raspberry-pi')
+    .sort((a, b) => a.chapter - b.chapter)
   return {
     published: articles.filter((article) => !article.hidden),
     hidden: articles.filter((article) => article.hidden),
@@ -31,49 +33,39 @@ function raspberryPiArticles() {
 }
 
 test.describe('/writing', () => {
-  test('filters show published counts and survive reload and browser history', async ({ page }) => {
+  test('lists each guide with its chapters in order, and leads to the guide', async ({ page }) => {
     await page.goto('/writing')
-    const home = page.getByRole('button', { name: /Home Server/ })
-    const count = raspberryPiArticles().published.length
-    await expect(home).toContainText(String(count))
-    await home.click()
-    await expect(page).toHaveURL('/writing?topic=raspberry-pi')
-    await page.reload()
-    await expect(home).toHaveAttribute('aria-pressed', 'true')
-    const rows = page.getByRole('region', { name: 'All articles' }).getByRole('article')
-    await expect(rows).toHaveCount(count)
-    await expect(rows.first()).toContainText(/\d+ min read/)
-    await page.getByRole('button', { name: /All articles/ }).click()
-    await expect(page).toHaveURL('/writing')
-    await page.goBack()
-    await expect(home).toHaveAttribute('aria-pressed', 'true')
-  })
-
-  test('the filter bar stays at the top of a phone while browsing', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 780 })
-    await page.goto('/writing')
-    await page.evaluate(() => window.scrollTo(0, 700))
-    const filters = page.getByRole('group', { name: 'Filter by topic' })
-    await expect(filters).toBeInViewport()
-    expect((await filters.boundingBox())!.y).toBeCloseTo(0, 0)
-    await filters.getByRole('button', { name: /Acultura-te/ }).click()
-    await expect(page.getByRole('region', { name: 'All articles' }).getByRole('article').first()).toBeInViewport()
-  })
-
-  test('the article topic still links to the project series', async ({ page }) => {
-    await page.goto('/writing')
-    const projectLink = page.getByRole('link', { name: /Raspberry Pi Home Server/ }).first()
-    await projectLink.click()
+    const guide = page.getByRole('region', { name: 'Raspberry Pi Home Server' })
+    const titles = await guide.getByRole('article').getByRole('heading').allTextContents()
+    expect(titles).toEqual(raspberryPiArticles().published.map(({ title }) => title))
+    await expect(guide.getByRole('article').first()).toContainText(/Updated .+ min read/)
+    await guide.getByRole('link', { name: 'Raspberry Pi Home Server' }).click()
     await expect(page).toHaveURL('/writing/projects/raspberry-pi')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Raspberry Pi Home Server')
+  })
+
+  test('the latest changes lead to the changelog, whose items lead to chapters', async ({ page }) => {
+    await page.goto('/writing')
+    await page.getByRole('link', { name: 'See the changelog' }).click()
+    await expect(page).toHaveURL('/writing/changelog')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Changelog')
+    const links = page.getByRole('region', { name: 'By week' }).getByRole('link')
+    for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')!))) {
+      expect((await page.request.get(href)).status(), href).toBe(200)
+    }
+  })
+
+  test('the old address of the article about this site leads to its chapter', async ({ page }) => {
+    await page.goto('/writing/how-this-site-works')
+    await expect(page).toHaveURL('/writing/projects/house/how-this-site-works')
   })
 })
 
 test.describe('/writing/projects/[project-slug]', () => {
-  test('lists only published articles for the project', async ({ page }) => {
+  test('lists only published chapters for the project', async ({ page }) => {
     const { published, hidden } = raspberryPiArticles()
     await page.goto('/writing/projects/raspberry-pi')
-    const articles = page.getByRole('region', { name: 'Articles' })
+    const articles = page.getByRole('region', { name: 'Chapters' })
     for (const article of published) {
       await expect(articles.getByRole('link', { name: article.title, exact: true })).toBeVisible()
     }
@@ -82,7 +74,7 @@ test.describe('/writing/projects/[project-slug]', () => {
     }
   })
 
-  test('clicking an article navigates to the project article page', async ({ page }) => {
+  test('clicking a chapter opens it', async ({ page }) => {
     await page.goto('/writing/projects/raspberry-pi')
     const firstLink = page
       .getByRole('link')
@@ -96,16 +88,16 @@ test.describe('/writing/projects/[project-slug]', () => {
 })
 
 test.describe('/writing/projects/[project-slug]/[article-slug]', () => {
-  test('renders article with breadcrumb, reading time', async ({ page }) => {
+  test('renders a chapter with breadcrumb, reading time', async ({ page }) => {
     await page.goto('/writing/projects/raspberry-pi/home-server-part-1-foundation')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('What the home server runs today')
     await expect(page.getByText(/min read/)).toBeVisible()
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-    await expect(breadcrumb.getByRole('link', { name: 'Writing' })).toBeVisible()
+    await expect(breadcrumb.getByRole('link', { name: 'Guides' })).toBeVisible()
     await expect(breadcrumb.getByRole('link', { name: 'Raspberry Pi Home Server' })).toBeVisible()
   })
 
-  test('draft and future-dated articles return 404 to unauthenticated visitors', async ({ page }) => {
+  test('draft and future-dated chapters return 404 to unauthenticated visitors', async ({ page }) => {
     const { hidden } = raspberryPiArticles()
     test.skip(hidden.length === 0, 'No raspberry-pi article is a draft or future-dated right now')
     for (const article of hidden) {

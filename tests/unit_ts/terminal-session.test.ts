@@ -6,9 +6,9 @@ const INFO: WorkstationInfo = {
   projects: [
     { name: 'acultura-te', href: '/writing/projects/acultura-te' },
     { name: 'home-server', href: '/writing/projects/raspberry-pi' },
-    { name: 'this-site', href: '/writing/how-this-site-works' },
+    { name: 'this-site', href: '/writing/projects/house/how-this-site-works' },
   ],
-  writing: { projects: [], articles: [] },
+  guides: [],
   albums: [],
 }
 

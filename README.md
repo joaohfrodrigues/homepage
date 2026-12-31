@@ -1,6 +1,6 @@
 # joaohfrodrigues.com
 
-João Rodrigues' site: work, projects, writing and photography. The home page (`/`) covers it
+João Rodrigues' site: work, projects, guides and photography. The home page (`/`) covers it
 all in one moving picture; one of the projects, *The House*, is a pixel-art Lisbon flat (`/house`) you walk around,
 a small game of its own.
 
@@ -9,7 +9,7 @@ a small game of its own.
 - **Site** (`src/`) — Next.js 16 (App Router, TypeScript, Tailwind) on Vercel. Content lives in
     `content/` as Markdown/YAML, edited through Keystatic CMS at `/keystatic`.
 - **The house** (`src/game/`, `src/components/house/`) — a Phaser scene with React panels on top.
-    Every page under `src/app/(house)/` opens inside it, except that writing and
+    Every page under `src/app/(house)/` opens inside it, except that the guides and
     photography read as plain pages when reached from outside the house. See [docs/house.md](./docs/house.md).
 - **Home page** (`src/app/page.tsx`, parts in `src/components/living/`) — João as a living body of his own
     data, with the same content as a plain list under it and as plain text at `/llms.txt`.
@@ -17,6 +17,8 @@ a small game of its own.
 - **Project pages** (`/projects/<slug>`) — the living page opened on that project, with its story under the
     view. Title, blurb and tags come from `content/work.yaml`, the steps from `story.tsx`. A new project
     also needs a subject with that `slug` in `views.ts`.
+- **Guides and changelog** (`/writing`) — one guide per project, updated as the project changes, and a changelog
+    of the interesting weeks. See [docs/guides.md](./docs/guides.md).
 - **Work content** (`content/work.yaml`, the Keystatic `work` singleton) — feeds the home page, the project
     pages and `/llms.txt`. The charts are drawn from the periods, so write them as `May 2021 – now`.
     Keep `email` empty, so scrapers don't collect the address. The CV only shows if its file exists
@@ -88,9 +90,9 @@ After moving hosts, update the Keystatic GitHub OAuth app's callback URL to the 
 ```text
 .github/workflows/  dev.yaml (CI), etl.yaml (photos)
 backend/            Python pipeline, SQLite schema and API client
-content/            Keystatic content: articles, projects, work.yaml
+content/            Keystatic content: articles (guide chapters), projects, changelog, work.yaml
 data/photos.db      photo database written by the Unsplash pipeline
-docs/               home page, house, sprite and scoreboard guides
+docs/               guides to the home page, project guides, house, sprites and scoreboards
 public/house/       character and furniture atlases, sounds, world-map outlines
 scripts/            house asset generators; scripts/sprites/ holds the sprite tools
 src/app/            pages: (house)/ inside the house, api/, keystatic/
@@ -112,6 +114,7 @@ the furniture is drawn in code.
 ## Documentation
 
 - [docs/living-page.md](./docs/living-page.md) — the home page: its views, colours and rules
+- [docs/guides.md](./docs/guides.md) — the project guides and changelog, and how to update them
 - [docs/house.md](./docs/house.md) — what's in the house and where its code lives
 - [docs/drawing-the-house.md](./docs/drawing-the-house.md) — grid sprites, palette and art tools
 - [docs/scoreboards.md](./docs/scoreboards.md) — scoreboard API

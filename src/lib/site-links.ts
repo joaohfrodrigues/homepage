@@ -4,6 +4,6 @@ export const WORK_PATH = '/?know=work&by=time'
 export const SITE_LINKS = [
   { href: '/#projects', label: 'Projects' },
   { href: '/#experience', label: 'Experience' },
-  { href: '/writing', label: 'Writing' },
+  { href: '/writing', label: 'Guides' },
   { href: '/photography', label: 'Photography' },
 ]

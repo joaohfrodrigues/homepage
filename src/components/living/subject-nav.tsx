@@ -25,7 +25,7 @@ function FromAddress() {
 /** The subject a plain page belongs to. */
 function subjectOf(path: string) {
   const [, section] = path.split('/')
-  return section === 'writing' ? 'articles' : section
+  return section === 'writing' ? 'guides' : section
 }
 
 function Subjects({ current }: { current: string }) {

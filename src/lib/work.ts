@@ -27,7 +27,7 @@ export interface Work {
   certifications: string[]
 }
 
-/** The drawing and live site of each project that has articles, by the project's slug. */
+/** The drawing and live site of each project that has a guide, by the project's slug. */
 export async function getProjectExtras(): Promise<Map<string, { picture?: PictureName; siteUrl: string }>> {
   const work = await getWork()
   return new Map(

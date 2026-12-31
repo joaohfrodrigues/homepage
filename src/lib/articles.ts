@@ -1,9 +1,13 @@
+import { getProjects } from './projects'
 import { reader } from './reader'
 
+/** A chapter of a project's guide. */
 export type ArticleSummary = {
   slug: string
   title: string
   publishedAt: string
+  /** The last change a reader would notice; the publishing day if there was none. */
+  updatedAt: string
   description: string
   project: string
   draft: boolean
@@ -32,17 +36,22 @@ function isPublished(publishedAt: string | null | undefined): boolean {
   return publishedAt <= today
 }
 
+/** Every published chapter in reading order: guide by guide, then by chapter. */
 export async function getPublishedArticles(): Promise<ArticleSummary[]> {
-  const entries = await getAllEntries()
+  const [entries, projects] = await Promise.all([getAllEntries(), getProjects()])
+  const guide = new Map(projects.map(({ slug }, i) => [slug, i]))
   return entries
-    .filter((e) => !e.entry.draft && isPublished(e.entry.publishedAt))
-    .sort((a, b) =>
-      (b.entry.publishedAt ?? '').localeCompare(a.entry.publishedAt ?? '')
+    .filter(({ entry }) => !entry.draft && isPublished(entry.publishedAt) && guide.has(entry.project ?? ''))
+    .sort(
+      (a, b) =>
+        guide.get(a.entry.project!)! - guide.get(b.entry.project!)! ||
+        (a.entry.chapter ?? Infinity) - (b.entry.chapter ?? Infinity)
     )
     .map((e) => ({
       slug: e.slug,
       title: entryTitle(e.entry.title),
       publishedAt: e.entry.publishedAt ?? '',
+      updatedAt: e.entry.updatedAt ?? e.entry.publishedAt ?? '',
       description: e.entry.description,
       project: e.entry.project ?? '',
       draft: e.entry.draft,
@@ -50,19 +59,9 @@ export async function getPublishedArticles(): Promise<ArticleSummary[]> {
     }))
 }
 
-async function getStandaloneArticles(): Promise<ArticleSummary[]> {
-  const articles = await getPublishedArticles()
-  return articles.filter((a) => !a.project)
-}
-
 export async function getProjectArticles(projectSlug: string): Promise<ArticleSummary[]> {
   const articles = await getPublishedArticles()
   return articles.filter((a) => a.project === projectSlug)
-}
-
-export async function getStandaloneSlugs(): Promise<string[]> {
-  const entries = await reader.collections.articles.all()
-  return entries.filter((e) => !e.entry.project).map((e) => e.slug)
 }
 
 async function getArticle(slug: string): Promise<ArticleDetail | null> {
@@ -74,19 +73,13 @@ async function getArticle(slug: string): Promise<ArticleDetail | null> {
     slug,
     title: entryTitle(entry.title),
     publishedAt: entry.publishedAt ?? '',
+    updatedAt: entry.updatedAt ?? entry.publishedAt ?? '',
     description: entry.description,
     project: entry.project ?? '',
     draft: entry.draft,
     body,
     readingTime: minutesToRead(body as NodeLike[]),
   }
-}
-
-/** A standalone article page: published, and not owned by a project. */
-export async function getStandaloneArticle(slug: string): Promise<ArticleDetail | null> {
-  const article = await getArticle(slug)
-  if (!article || article.draft || article.project || !isPublished(article.publishedAt)) return null
-  return article
 }
 
 /** A project article page: published, and owned by the given project. */
@@ -105,15 +98,11 @@ export async function getProjectArticle(
   return article
 }
 
-export async function getAdjacentArticles(slug: string, projectSlug?: string) {
-  const pool = projectSlug
-    ? await getProjectArticles(projectSlug)
-    : await getStandaloneArticles()
-  const idx = pool.findIndex((a) => a.slug === slug)
-  return {
-    prev: idx < pool.length - 1 ? pool[idx + 1] : null,
-    next: idx > 0 ? pool[idx - 1] : null,
-  }
+/** The chapters before and after one, in its guide. */
+export async function getAdjacentArticles(slug: string, projectSlug: string) {
+  const chapters = await getProjectArticles(projectSlug)
+  const at = chapters.findIndex((a) => a.slug === slug)
+  return { prev: chapters[at - 1] ?? null, next: chapters[at + 1] ?? null }
 }
 
 type NodeLike = { text?: string; children?: NodeLike[] }

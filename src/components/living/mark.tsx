@@ -42,5 +42,5 @@ const MARKS: Record<string, React.ReactNode> = {
     </g>
   ),
   photography: <rect x="4" y="4" width="16" height="16" fill="#1b46a8" />,
-  articles: <path d="M3 6h18M3 12h12M3 18h15" stroke={INK} strokeWidth="4" />,
+  guides: <path d="M3 6h18M3 12h12M3 18h15" stroke={INK} strokeWidth="4" />,
 }

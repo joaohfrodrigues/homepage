@@ -18,7 +18,7 @@ export function ArticlePrevNext({ prev, next }: ArticlePrevNextProps) {
     <Band>
       <nav
         className="mt-16 pt-8 border-t border-border grid grid-cols-2 gap-4 site:mt-0 site:gap-0 site:border-0 site:p-0"
-        aria-label="Article navigation"
+        aria-label="Chapter navigation"
       >
         <div>
           {prev && (

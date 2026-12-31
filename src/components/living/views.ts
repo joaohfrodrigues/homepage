@@ -38,8 +38,8 @@ export interface Subject {
   color: string
   /** A project's own page, `/projects/[slug]`. */
   slug?: string
-  /** The project whose articles this subject shows; null for the ones about this site. */
-  project?: string | null
+  /** The project whose guide this subject shows. */
+  project?: string
   /** The first is the one it opens with. */
   ways: Way[]
 }
@@ -143,7 +143,7 @@ export const SUBJECTS: Subject[] = [
       {
         key: 'agent',
         view: 'agent',
-        text: 'An AI agent helps to look after the server. It can look around and suggest, but only ordinary code acts, after a tap.',
+        text: 'An AI agent helps to look after the server. It answers questions and looks around by itself once a day, but only ordinary code acts, after a tap.',
         links: [{ href: STORY, label: 'See how it runs' }],
       },
     ],
@@ -154,7 +154,7 @@ export const SUBJECTS: Subject[] = [
     short: 'The House',
     color: '#7540ad',
     slug: 'house',
-    project: null,
+    project: 'house',
     ways: [
       {
         key: 'room',
@@ -177,9 +177,9 @@ export const SUBJECTS: Subject[] = [
     ways: [{ key: 'place', view: 'place', text: PLACE, links: [GALLERY] }],
   },
   {
-    key: 'articles',
-    label: 'the articles',
-    short: 'Articles',
+    key: 'guides',
+    label: 'the guides',
+    short: 'Guides',
     color: INK,
     ways: [
       { key: 'project', view: 'project', text: BY_AI },

@@ -11,6 +11,9 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/joaohfrodrigues/'
 /** The landing page as plain text, for AI agents and anyone who prefers it. */
 export const PLAIN_TEXT_PATH = '/llms.txt'
 
+/** What changed in the projects, week by week. */
+export const CHANGELOG_PATH = '/writing/changelog'
+
 /** Where the pixel-art house lives. The home page (`/`) is the plain landing page that leads to it. */
 export const HOUSE_PATH = '/house'
 
@@ -32,6 +35,7 @@ export function buildOpenGraphMetadata({
   image,
   url,
   publishedTime,
+  modifiedTime,
 }: {
   type: 'article' | 'website'
   title: string
@@ -39,6 +43,7 @@ export function buildOpenGraphMetadata({
   image?: string | null
   url: string
   publishedTime?: string
+  modifiedTime?: string
 }) {
   const images = image ? [image] : [DEFAULT_OG_IMAGE]
   return {
@@ -49,6 +54,7 @@ export function buildOpenGraphMetadata({
       images,
       url,
       ...(publishedTime ? { publishedTime } : {}),
+      ...(modifiedTime ? { modifiedTime } : {}),
     },
     twitter: {
       card: 'summary_large_image' as const,

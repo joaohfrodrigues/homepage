@@ -5,6 +5,8 @@ import { ArticleFigure } from '@/components/article-figure'
 import { articleHref } from '@/components/house/writing-centerpieces'
 import { ImportFlow } from '@/components/landing/import-flow'
 import type { getPublishedArticles } from '@/lib/articles'
+import { formatDate } from '@/lib/format-date'
+import { CHANGELOG_PATH } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
 import type { Work } from '@/lib/work'
 import styles from './living.module.css'
@@ -47,11 +49,11 @@ const STEPS: Record<string, [title: string, text: string][]> = {
   house: [
     [
       'Explore',
-      'Walk around a Lisbon flat in the browser. The camera opens the photography, and the bookshelves lead to the articles.',
+      'Walk around a Lisbon flat in the browser. The camera opens the photography, and the bookshelves lead to the guides.',
     ],
     [
       'Draw',
-      'Most of the furniture is drawn in code, and Phaser runs the game. Next.js serves the same articles and photography outside the house.',
+      'Most of the furniture is drawn in code, and Phaser runs the game. Next.js serves the same guides and photography outside the house.',
     ],
     [
       'Update',
@@ -72,9 +74,9 @@ interface Props {
   articles: Awaited<ReturnType<typeof getPublishedArticles>>
 }
 
-/** A project in words, under its view: its steps, a picture of how it fits together and its articles. */
+/** A project in words, under its view: its steps, a picture of how it fits together and its guide. */
 export function Story({ subject, project, articles }: Props) {
-  const own = articles.filter((article) => (article.project ?? '') === (subject.project ?? ''))
+  const own = articles.filter((article) => article.project === subject.project)
   return (
     <div id="story" className={cn(styles.words, styles.story)}>
       <Section title={TITLES[subject.key]}>
@@ -120,15 +122,17 @@ export function Story({ subject, project, articles }: Props) {
       )}
       <Picture subject={subject.key} />
       {own.length > 0 && (
-        <Section title="Articles">
-          <p>Written with AI.</p>
+        <Section title="The guide">
+          <p>Kept up to date as the project changes. Written with AI.</p>
           {own.map((article) => (
             <article key={article.slug}>
               <h3>
                 <Link href={articleHref(article)}>{article.title}</Link>
               </h3>
               <p>{article.description}</p>
-              <p className={styles.note}>{article.readingTime} min read</p>
+              <p className={styles.note}>
+                {article.readingTime} min read, updated {formatDate(article.updatedAt)}
+              </p>
             </article>
           ))}
         </Section>
@@ -137,6 +141,7 @@ export function Story({ subject, project, articles }: Props) {
         <p className={styles.links}>
           {subject.key === 'acultura-te' && <SubjectLink subject="home-server">See the server that starts the import</SubjectLink>}
           {subject.key === 'home-server' && <SubjectLink subject="acultura-te">Follow the data into Acultura-te</SubjectLink>}
+          <Link href={CHANGELOG_PATH}>See what changed lately</Link>
           <Link href="/#words">Read everything about João in words</Link>
         </p>
       </Section>

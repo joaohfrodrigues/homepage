@@ -12,10 +12,10 @@ import type { TerminalOutput, WorkstationInfo } from '../../src/components/house
 
 const INFO: WorkstationInfo = {
   projects: [{ name: 'home-server', href: '/writing/projects/raspberry-pi' }],
-  writing: {
-    projects: [{ slug: 'raspberry-pi', title: 'Home server', articles: [{ slug: 'part-1', title: 'Part 1' }] }],
-    articles: [{ slug: 'how-this-site-works', title: 'How this site works' }],
-  },
+  guides: [
+    { slug: 'raspberry-pi', title: 'Home server', chapters: [{ slug: 'part-1', title: 'Part 1' }] },
+    { slug: 'house', title: 'The House', chapters: [{ slug: 'how-this-site-works', title: 'How this site works' }] },
+  ],
   albums: [{ slug: 'italy-2025', title: 'Italy · 2025' }],
 }
 
@@ -45,38 +45,38 @@ const hrefs = (output: TerminalOutput[]) => output.flatMap((o) => (o.kind === 'l
 describe('Getting around the site', () => {
   test('ls lists the sections as folders that link their pages, hiding dotfiles', () => {
     const { output } = run('ls')
-    expect(printed(output)).toBe('about.md work/ projects/ writing/ photography/')
+    expect(printed(output)).toBe('about.md work/ projects/ guides/ photography/')
     expect(hrefs(output)).toContain('/photography')
     expect(printed(run('ls -a').output)).toContain('.plan')
   })
 
   test('cd moves the prompt, and ls lists what is inside', () => {
-    const result = run('cd writing')
-    expect(result.state.cwd).toEqual(['writing'])
-    const { output } = run('cd writing', 'ls')
-    expect(printed(output)).toBe('raspberry-pi/ how-this-site-works.md')
-    expect(hrefs(run('cd writing/raspberry-pi', 'ls').output)).toEqual(['/writing/projects/raspberry-pi/part-1'])
-    expect(run('cd writing', 'cd ..', 'pwd').output).toEqual([{ kind: 'text', text: '/home/guest' }])
+    const result = run('cd guides')
+    expect(result.state.cwd).toEqual(['guides'])
+    const { output } = run('cd guides', 'ls')
+    expect(printed(output)).toBe('raspberry-pi/ house/')
+    expect(hrefs(run('cd guides/raspberry-pi', 'ls').output)).toEqual(['/writing/projects/raspberry-pi/part-1'])
+    expect(run('cd guides', 'cd ..', 'pwd').output).toEqual([{ kind: 'text', text: '/home/guest' }])
   })
 
   test('open takes a file or folder to its page, with or without the .md', () => {
     expect(run('open photography/italy-2025').effect).toEqual({ type: 'open', href: '/photography/italy-2025', download: false })
-    expect(run('cd writing', 'open how-this-site-works').effect).toMatchObject({ href: '/writing/how-this-site-works' })
+    expect(run('cd guides', 'open house/how-this-site-works').effect).toMatchObject({ href: '/writing/projects/house/how-this-site-works' })
     expect(run('open ~/work/work.html').effect).toMatchObject({ href: '/?know=work&by=time' })
   })
 
   test('says what went wrong, and rings the bell', () => {
     expect(run('cd /etc')).toMatchObject({ output: [{ text: 'cd: /etc: Permission denied' }], sound: 'bell' })
     expect(run('cd nowhere').output).toEqual([{ kind: 'text', text: 'cd: nowhere: No such file or directory' }])
-    expect(run('cat writing').output).toEqual([{ kind: 'text', text: 'cat: writing: Is a directory' }])
-    expect(printed(run('writing').output)).toContain('Did you mean cd writing?')
+    expect(run('cat guides').output).toEqual([{ kind: 'text', text: 'cat: guides: Is a directory' }])
+    expect(printed(run('guides').output)).toContain('Did you mean cd guides?')
     expect(run('cd ..').state.cwd).toEqual([])
   })
 
   test('Tab completes commands and paths', () => {
     expect(complete(INITIAL_STATE, 'pw', CTX.home)).toBe('pwd ')
-    expect(complete(INITIAL_STATE, 'cd wr', CTX.home)).toBe('cd writing/')
-    expect(complete(INITIAL_STATE, 'open writing/how', CTX.home)).toBe('open writing/how-this-site-works.md')
+    expect(complete(INITIAL_STATE, 'cd gu', CTX.home)).toBe('cd guides/')
+    expect(complete(INITIAL_STATE, 'open guides/house/how', CTX.home)).toBe('open guides/house/how-this-site-works.md')
     expect(complete(INITIAL_STATE, 'cd zz', CTX.home)).toBe('cd zz')
   })
 })

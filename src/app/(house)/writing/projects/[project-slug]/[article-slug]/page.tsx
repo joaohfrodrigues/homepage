@@ -41,6 +41,7 @@ export async function generateMetadata({
       title: article.title,
       description: article.description,
       publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt,
       url: `/writing/projects/${projectSlug}/${articleSlug}`,
     }),
   }
@@ -66,7 +67,7 @@ export default async function ProjectArticlePage({
       title={article.title}
       back={{ href: `/writing/projects/${projectSlug}`, label: project.title }}
       trail={[
-        { href: '/writing', label: 'Writing' },
+        { href: '/writing', label: 'Guides' },
         { href: `/writing/projects/${projectSlug}`, label: project.title },
       ]}
       width="article"
@@ -74,14 +75,14 @@ export default async function ProjectArticlePage({
       <InHouse>
         <Breadcrumb
           items={[
-            { label: 'Writing', href: '/writing' },
+            { label: 'Guides', href: '/writing' },
             { label: project.title, href: `/writing/projects/${projectSlug}` },
             { label: article.title },
           ]}
         />
       </InHouse>
 
-      <ArticleSheet facts={<ArticleMeta publishedAt={article.publishedAt} readingTime={article.readingTime} />}>
+      <ArticleSheet facts={<ArticleMeta updatedAt={article.updatedAt} readingTime={article.readingTime} />}>
         <ArticleBody document={article.body} />
       </ArticleSheet>
 

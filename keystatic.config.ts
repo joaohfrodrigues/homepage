@@ -71,20 +71,23 @@ export default config({
     }),
 
     articles: collection({
-      label: 'Articles',
+      label: 'Guide chapters',
       slugField: 'title',
       path: 'content/articles/*',
       format: { contentField: 'body' },
-      columns: ['publishedAt', 'project', 'draft'],
+      columns: ['project', 'chapter', 'draft'],
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
-        publishedAt: fields.date({ label: 'Published at' }),
+        publishedAt: fields.date({ label: 'Published at', description: 'Hidden until this day' }),
+        updatedAt: fields.date({ label: 'Updated at', description: 'The last change a reader would notice' }),
         description: fields.text({ label: 'Description', multiline: true }),
         project: fields.relationship({
           label: 'Project',
           collection: 'projects',
-          description: 'Leave empty for a standalone article',
+          description: 'The guide it belongs to',
+          validation: { isRequired: true },
         }),
+        chapter: fields.integer({ label: 'Chapter', description: 'Its place in the guide' }),
         draft: fields.checkbox({ label: 'Draft', defaultValue: false }),
         body: fields.document({
           label: 'Content',
@@ -99,6 +102,23 @@ export default config({
       },
     }),
 
+    changelog: collection({
+      label: 'Changelog',
+      slugField: 'week',
+      path: 'content/changelog/*',
+      format: { data: 'yaml' },
+      schema: {
+        week: fields.slug({ name: { label: 'Week', description: 'Its Monday, e.g. 2026-12-28. Skip weeks with nothing interesting.' } }),
+        changes: fields.array(
+          fields.object({
+            project: fields.relationship({ label: 'Project', collection: 'projects', validation: { isRequired: true } }),
+            text: fields.text({ label: 'What changed', multiline: true }),
+            chapter: fields.relationship({ label: 'Chapter', collection: 'articles', description: 'The chapter that explains it, if any' }),
+          }),
+          { label: 'Changes', itemLabel: (props) => props.fields.text.value || 'Change' }
+        ),
+      },
+    }),
   },
 
   singletons: {

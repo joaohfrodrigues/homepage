@@ -31,11 +31,11 @@ export function Band({ className, children }: { className?: string; children: Re
  */
 export function PageSection({
   title,
-  label = title,
+  label = typeof title === 'string' ? title : undefined,
   flush = false,
   children,
 }: {
-  title: string
+  title: React.ReactNode
   /** The section's accessible name, when it says more than the title. */
   label?: string
   flush?: boolean

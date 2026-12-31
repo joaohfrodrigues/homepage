@@ -7,7 +7,7 @@ The aim is that someone who closes the page feels they know him a little.
 
 ## How it fits together
 
-- `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db`, the published articles and
+- `src/lib/living.ts` gathers the data: `content/work.yaml`, `data/photos.db`, the published guide chapters and
     Acultura-te's event counts.
 - `src/components/living/views.ts` lists the subjects and the ways to see them. Each pair has an address, `/?know=work&by=skill`,
     or `/projects/<slug>?by=…` for a project, which can be shared directly.
@@ -19,7 +19,7 @@ The aim is that someone who closes the page feels they know him a little.
     all pages outside the house share. A plain page's subject comes from its address (`subjectOf`).
 - `living-page.tsx` is the whole page, for both `/` and `/projects/<slug>`. Moving between them keeps the same canvas,
     so link to a subject with `SubjectLink`, not a plain `Link`.
-- Under the view comes the same in words: `story.tsx` for a project (steps, a picture, its articles) and
+- Under the view comes the same in words: `story.tsx` for a project (steps, a picture, its guide) and
     `words.tsx`, the plain list, for the rest. Screen readers, search engines and AI agents read these and
     `/llms.txt`, so **anything new on the canvas goes there too**.
 - `server-map.ts` has the home server's parts, their connections and the agent's steps, for the canvas, the story
@@ -59,8 +59,9 @@ Headings use Anybody at 88% width, and everything else Hanken Grotesk.
 ## Rules
 
 - Events are thin outlines outside the body, because João didn't attend them. Only Acultura-te's work on them is yellow.
-- The articles were written with AI, and the pages that list or show them say so.
+- The guides were written with AI, and the pages that list or show them say so.
 - A subject's `words` in `views.ts` are João's own. Only he adds to them or changes them.
+- When a project's guide changes, check its views and story too: see [guides.md](./guides.md).
 - Work is the largest part of the body.
 - A skill's bar covers the roles that list it as a tag in `content/work.yaml`, and any other job whose outcome names it.
 - Movement stops with the Pause button, off screen, and with reduced motion.
