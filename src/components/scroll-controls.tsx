@@ -3,7 +3,7 @@
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import styles from './landing.module.css'
+import styles from './scroll-controls.module.css'
 
 export function ScrollControls() {
   const [button, setButton] = useState(false)

@@ -1,14 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { Fragment, useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { ArrowLeft, X } from 'lucide-react'
-import landing from '@/components/landing/landing.module.css'
+import { SitePage } from '@/components/site-page'
 import { cn } from '@/lib/utils'
 import { HOUSE_PATH } from '@/lib/site-config'
 import { useLeaveTo, useReaderMode } from './house-navigation'
-import { Band } from './look'
-import styles from './reader.module.css'
 
 interface Props {
   title: string
@@ -32,32 +30,7 @@ interface Props {
  * reader mode) the same page renders as a plain page instead.
  */
 export function HouseOverlay(props: Props) {
-  return useReaderMode() ? <ReaderPage {...props} /> : <OverlayWindow {...props} />
-}
-
-/** The same page outside the house: a plain page under the site header, with no window around it. */
-function ReaderPage({ title, trail = [], intro, children }: Props) {
-  return (
-    <article className={landing.page}>
-      <Band className={styles.header}>
-        {trail.length > 0 && (
-          <nav aria-label="Breadcrumb" className={styles.trail}>
-            {trail.map(({ href, label }, i) => (
-              <Fragment key={href}>
-                {i > 0 && <span aria-hidden>/</span>}
-                <Link href={href}>{label}</Link>
-              </Fragment>
-            ))}
-          </nav>
-        )}
-        <h1 id="overlay-title" className={cn(styles.title, title.length > 24 && styles.longTitle)}>
-          {title}
-        </h1>
-        {intro && <div className={styles.intro}>{intro}</div>}
-      </Band>
-      {children}
-    </article>
-  )
+  return useReaderMode() ? <SitePage {...props} /> : <OverlayWindow {...props} />
 }
 
 function OverlayWindow({ title, eyebrow, back, width = 'wide', intro, children }: Props) {

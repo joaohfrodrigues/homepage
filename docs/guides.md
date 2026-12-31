@@ -23,4 +23,4 @@ project changes, change the guide; don't write a new article about it. The chang
     explains it. Skip weeks with nothing interesting.
 
 Drafts and chapters with a future `publishedAt` stay hidden. The guides were written with AI, and the
-pages say so.
+pages say so. `/writing` lists every guide: outside the house it is the living page opened on the guides.

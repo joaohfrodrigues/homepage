@@ -134,7 +134,7 @@ test.describe('The living page', () => {
     await expect(async () => {
       // The first of those with no place, in the bottom corner.
       await canvas.click({ position: { x: 9, y: (await canvas.boundingBox())!.height - 16 } })
-      await expect(page.locator('main a[href^="/photography/photo/"]')).toBeVisible({ timeout: 1000 })
+      await expect(page.getByRole('region', { name: sentence }).locator('a[href^="/photography/photo/"]')).toBeVisible({ timeout: 1000 })
     }).toPass()
   })
 
@@ -193,20 +193,20 @@ test.describe('Reader mode', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('What the home server runs today')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('canvas')).toHaveCount(0)
-    await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Projects', exact: true }).click()
-    await expect(page).toHaveURL('/#projects')
-    await expect(page.getByRole('heading', { name: 'Acultura-te', exact: true })).toBeInViewport()
+    await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Acultura-te', exact: true }).click()
+    await expect(page).toHaveURL('/projects/acultura-te')
+    await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible()
   })
 
   test('the photo gallery is a plain page too, and a collection leads back to it', async ({ page }) => {
     await page.goto('/photography')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photography')
-    await expect(page.locator('canvas')).toHaveCount(0)
-    await page.getByRole('region', { name: 'Collections' }).getByRole('link').first().click()
+    await expect(subjectWord(page)).toContainText('João’s photography')
+    await expect(page.locator('#game canvas')).toHaveCount(0)
+    await page.getByRole('region', { name: 'Albums' }).getByRole('link').first().click()
     await expect(page).toHaveURL(/\/photography\/.+/)
-    await page.getByRole('link', { name: 'Photography' }).last().click()
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Photography' }).click()
     await expect(page).toHaveURL('/photography')
-    await expect(page.locator('canvas')).toHaveCount(0)
+    await expect(page.locator('#game canvas')).toHaveCount(0)
   })
 
   test('the same pages opened inside the house are windows over it', async ({ page }) => {
@@ -237,6 +237,55 @@ test.describe('On a phone', () => {
 })
 
 test.describe('The other plain pages', () => {
+  const others = [
+    '/photography/25-italy-2',
+    '/photography/photo/u8DwxjnviiA',
+    '/writing/projects/raspberry-pi',
+    '/writing/projects/raspberry-pi/home-server-part-1-foundation',
+    '/writing/changelog',
+    '/no-such-page',
+  ]
+
+  for (const [device, width] of [['desktop', 1440], ['phone', 390]] as const) {
+    test(`have their title, parts and foot where the living page has them, on a ${device}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      /** Where the title starts and how big it is, and the left edges of the first part and the foot. */
+      const skeleton = (title: string) =>
+        page.evaluate((selector) => {
+          const left = (what: string) => document.querySelector(what)?.getBoundingClientRect().x
+          const heading = document.querySelector(selector)!
+          const { x, y } = heading.getBoundingClientRect()
+          const part = left('#story > section, main article section')
+          return { x, y, size: getComputedStyle(heading).fontSize, part: part ?? x, foot: left('footer p') }
+        }, title)
+      await page.goto('/projects/homelab')
+      const living = await skeleton('main section[aria-label] > p')
+      for (const path of others) {
+        await page.goto(path)
+        expect(await skeleton('main h1'), path).toEqual(living)
+      }
+    })
+  }
+
+  test('the living page moves on from the photography and the guides without starting the game', async ({ page }) => {
+    for (const path of ['/photography', '/writing']) {
+      await page.goto(path)
+      await page.getByRole('navigation', { name: 'Get to know' }).getByRole('link', { name: 'João' }).click()
+      await expect(page).toHaveURL('/')
+      await expect(page.getByRole('heading', { name: 'In words' })).toBeAttached()
+      await expect(page.locator('#game canvas')).toHaveCount(0)
+      await page.goBack()
+      await expect(page).toHaveURL(path)
+      await expect(page.getByRole('heading', { name: 'In words' })).toHaveCount(0)
+    }
+  })
+
+  test('don’t ask for JavaScript, which only the house needs', async ({ request }) => {
+    const notice = 'The house needs JavaScript'
+    expect(await (await request.get('/writing/changelog')).text()).not.toMatch(new RegExp(`<noscript>.*${notice}`))
+    expect(await (await request.get('/house')).text()).toMatch(new RegExp(`<noscript>.*${notice}`))
+  })
+
   test('all have the home page’s bar, which leads home and to every subject', async ({ page }) => {
     await page.goto('/')
     const bar = page.locator('.site > header')
@@ -252,7 +301,7 @@ test.describe('The other plain pages', () => {
     await page.goto('/projects/homelab')
     await expect(bar.getByRole('link', { name: 'Home server' })).toHaveAttribute('aria-current', 'true')
     await bar.getByRole('link', { name: 'Photography' }).click()
-    await expect(page).toHaveURL('/?know=photography&by=place')
+    await expect(page).toHaveURL('/photography')
   })
 
   test('the guides start with their chapters, without the bookshelf', async ({ page }) => {
@@ -340,7 +389,7 @@ test('the experience is only under João and his work', async ({ page }) => {
 
 test('the plain list is one click away from every kind of subject', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  for (const path of ['/?know=work&by=skill', '/projects/homelab', '/?know=photography&by=place']) {
+  for (const path of ['/?know=work&by=skill', '/projects/homelab', '/photography', '/writing']) {
     await page.goto(path)
     await page.getByRole('link', { name: 'Plain list' }).click()
     await expect(page).toHaveURL('/#words')
@@ -349,7 +398,7 @@ test('the plain list is one click away from every kind of subject', async ({ pag
 })
 
 test('the photography has its albums and gallery under it, not the experience', async ({ page }) => {
-  await page.goto('/?know=photography&by=place')
+  await page.goto('/photography')
   await expect(page.getByRole('heading', { name: 'Experience' })).toHaveCount(0)
   const albums = page.getByRole('region', { name: 'Albums' })
   await expect(albums.getByRole('link').first()).toHaveAttribute('href', /^\/photography\/.+/)
@@ -359,7 +408,7 @@ test('the photography has its albums and gallery under it, not the experience', 
   // The arrows move between photographs here, not between subjects.
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.keyboard.press('ArrowRight')
-  await expect(page).toHaveURL('/?know=photography&by=place')
+  await expect(page).toHaveURL('/photography')
   await page.goBack()
   await expect(photo).toHaveCount(0)
   await expect(albums).toBeVisible()

@@ -1,7 +1,7 @@
 /*
  * The living page's sentence, "Get to know [subject] by [way]". Each pair is a
  * view with its own address: `/?know=work&by=skill`, or `/projects/acultura-te?by=category`
- * for a project, whose story is told under its view.
+ * for a subject with a page of its own.
  */
 
 export type View =
@@ -36,8 +36,8 @@ export interface Subject {
   words?: string
   /** The subject's own colour, as text. */
   color: string
-  /** A project's own page, `/projects/[slug]`. */
-  slug?: string
+  /** Its own address, for a subject that isn't a part of the home page. */
+  path?: string
   /** The project whose guide this subject shows. */
   project?: string
   /** The first is the one it opens with. */
@@ -53,7 +53,7 @@ const PLACE = 'Street and travel photography, near where it was taken. Choose a 
 /** Down the page, to what is told or shown under the view. */
 const STORY = '#story'
 const CHAPTERS = { href: STORY, label: 'See what each chapter is about' }
-const GALLERY = { href: '/photography', label: 'See the gallery' }
+const GALLERY = { href: `/photography${STORY}`, label: 'See the gallery' }
 
 export const SUBJECTS: Subject[] = [
   {
@@ -96,7 +96,7 @@ export const SUBJECTS: Subject[] = [
     words:
       'I started Acultura-te as a way to join mine and my girlfriend’s worlds. We attend various Lisbon cultural events but usually forget about them and this was initially a way to keep a diary of what events we have been to.',
     color: '#7a5600',
-    slug: 'acultura-te',
+    path: '/projects/acultura-te',
     project: 'acultura-te',
     ways: [
       {
@@ -126,7 +126,7 @@ export const SUBJECTS: Subject[] = [
     words:
       'I really like to keep a movie library, and that was the main reason. Recently, I started exploring how I could use it to learn about networking, privacy and self storage for my photos, documents, passwords and also how to build an agentic system on top of it.',
     color: '#14704c',
-    slug: 'homelab',
+    path: '/projects/homelab',
     project: 'raspberry-pi',
     ways: [
       {
@@ -154,7 +154,7 @@ export const SUBJECTS: Subject[] = [
     label: 'the House',
     short: 'The House',
     color: '#7540ad',
-    slug: 'house',
+    path: '/projects/house',
     project: 'house',
     ways: [
       {
@@ -175,6 +175,7 @@ export const SUBJECTS: Subject[] = [
     words:
       'What I do most is travel photography, but I do like to photograph strangers in their daily lives, I think those moments are always beautiful.',
     color: '#1b46a8',
+    path: '/photography',
     ways: [{ key: 'place', view: 'place', text: PLACE, links: [{ href: STORY, label: 'See the albums and gallery' }] }],
   },
   {
@@ -182,6 +183,7 @@ export const SUBJECTS: Subject[] = [
     label: 'the guides',
     short: 'Guides',
     color: INK,
+    path: '/writing',
     ways: [
       { key: 'project', view: 'project', text: BY_AI, links: [CHAPTERS] },
       { key: 'length', view: 'reading', text: BY_AI, links: [CHAPTERS] },
@@ -200,18 +202,17 @@ export function choose(know?: string | null, by?: string | null): Choice {
   return { subject, way: subject.ways.find(({ key }) => key === by) ?? subject.ways[0] }
 }
 
-/** The choice an address stands for, on the home page or on a project's. */
+/** The choice an address stands for, on the home page or on a subject's own. */
 export function choiceAt(path: string, params: URLSearchParams | { get(name: string): string | null }): Choice {
-  const project = SUBJECTS.find(({ slug }) => slug && path === `/projects/${slug}`)
-  return choose(project?.key ?? params.get('know'), params.get('by'))
+  return choose(SUBJECTS.find((subject) => subject.path === path)?.key ?? params.get('know'), params.get('by'))
 }
 
 /** Whether an address is one of the living page's, so that going to another needs no new page. */
-export const isLiving = (path: string) => path === '/' || SUBJECTS.some(({ slug }) => slug && path === `/projects/${slug}`)
+export const isLiving = (path: string) => path === '/' || SUBJECTS.some((subject) => subject.path === path)
 
 /** The address of a view; the opening one is the plain home page. */
 export function addressOf({ subject, way }: Choice): string {
   const first = way === subject.ways[0]
-  if (subject.slug) return `/projects/${subject.slug}${first ? '' : `?by=${way.key}`}`
+  if (subject.path) return `${subject.path}${first ? '' : `?by=${way.key}`}`
   return subject === SUBJECTS[0] && first ? '/' : `/?know=${subject.key}&by=${way.key}`
 }
