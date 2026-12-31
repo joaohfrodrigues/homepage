@@ -467,7 +467,7 @@ function PhotoCard({
   )
 }
 
-const PROJECT_COLOURS: Record<string, string> = { 'acultura-te': '#f2bd3a', 'raspberry-pi': '#2a9d6f', '': '#a06bd6' }
+const PROJECT_COLOURS: Record<string, string> = { 'acultura-te': '#f2bd3a', 'raspberry-pi': '#2a9d6f', house: '#a06bd6' }
 
 interface PanelProps extends Props {
   choice: Choice
@@ -600,12 +600,12 @@ function Role({
 function Articles({ data, subject, grouped }: { data: LivingData; subject: Subject; grouped: boolean }) {
   const longest = Math.max(...data.articles.map(({ minutes }) => minutes))
   const shown = data.articles
-    .filter(({ project }) => subject.project === undefined || project === (subject.project ?? ''))
+    .filter(({ project }) => !subject.project || project === subject.project)
     .sort((a, b) => b.minutes - a.minutes)
   const groups = grouped
-    ? SUBJECTS.filter(({ project }) => project !== undefined).map(({ short, project }) => ({
-        title: project ? short : 'This site and The House',
-        items: shown.filter((article) => article.project === (project ?? '')),
+    ? SUBJECTS.filter(({ project }) => project).map(({ short, project }) => ({
+        title: short,
+        items: shown.filter((article) => article.project === project),
       }))
     : [{ title: '', items: shown }]
   return (

@@ -1,0 +1,17 @@
+week: '2026-12-28'
+changes:
+  - project: raspberry-pi
+    text: >-
+      The guide describes the server as it is now, with a new chapter on its two mirrored
+      drives, the nightly backups and the encrypted copy outside the house.
+    chapter: home-server-storage-and-backups
+  - project: raspberry-pi
+    text: >-
+      A first restore test: the databases in that night's backup loaded and matched the live
+      ones. A complete restore on a new Pi is still to come.
+    chapter: home-server-storage-and-backups
+  - project: house
+    text: >-
+      The home page is now one moving drawing made from data: the roles, the photography and
+      the events in Acultura-te.
+    chapter: how-this-site-works

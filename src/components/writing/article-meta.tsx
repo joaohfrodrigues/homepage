@@ -1,14 +1,16 @@
 import { formatDate } from '@/lib/format-date'
 
 interface ArticleMetaProps {
-  publishedAt: string
+  updatedAt: string
   readingTime: number
 }
 
-export function ArticleMeta({ publishedAt, readingTime }: ArticleMetaProps) {
+export function ArticleMeta({ updatedAt, readingTime }: ArticleMetaProps) {
   return (
     <div className="flex items-center gap-4 text-sm text-muted-foreground site:flex-wrap site:gap-x-6 site:gap-y-1 site:text-lg">
-      <time className="font-pixel">{formatDate(publishedAt)}</time>
+      <time dateTime={updatedAt} className="font-pixel">
+        Updated {formatDate(updatedAt)}
+      </time>
       <span>
         <span className="font-pixel">{readingTime}</span> min read
       </span>

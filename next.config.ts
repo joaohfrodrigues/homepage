@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['better-sqlite3'],
   // About and Work are now a view of the home page; old links and search results land there.
   async redirects() {
-    return ['/work', '/about'].map((source) => ({ source, destination: '/?know=work&by=time', permanent: true }))
+    return [
+      ...['/work', '/about'].map((source) => ({ source, destination: '/?know=work&by=time', permanent: true })),
+      // It became a chapter of The House's guide.
+      { source: '/writing/how-this-site-works', destination: '/writing/projects/house/how-this-site-works', permanent: true },
+    ]
   },
   images: {
     remotePatterns: [

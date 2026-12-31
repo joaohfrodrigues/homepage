@@ -6,7 +6,7 @@ a plain HTML version for screen readers, crawlers and visitors without JavaScrip
 
 ## Reader mode
 
-Writing (`/writing/**`) and photography (`/photography/**`) have one source each but two looks.
+Guides (`/writing/**`) and photography (`/photography/**`) have one source each but two looks.
 Reached from outside the house (the home page, a shared link, a search result),
 they show as plain pages under the site header, and the game doesn't load. The `.site` class in
 `globals.css` swaps the pixel font, buttons and accent for the plain look, on the reading pages'
@@ -40,15 +40,15 @@ A first visit opens a welcome card. It's skipped on deep links and remembered on
 | Living room | João, Zeno the cat, and a record player with a synthesised lo-fi loop |
 | Kitchen | Bica machine, and beer in the fridge |
 | Corridor | Trophy poster: leaderboards and the Hall of Fame |
-| Study | Workstation terminal (leads to João's work), camera (photography), bookshelves (writing) |
+| Study | Workstation terminal (leads to João's work), camera (photography), bookshelves (guides) |
 | Bedroom | Wardrobe (outfits), bed (nap), balcony |
 | Bathroom | Locked until its mission is done; the cabinet holds paracetamol |
 
 The study's workstation is a shell logged into the Raspberry Pi. It opens on a scripted session
 (`terminal-session.ts`, built from the Work content) and then takes commands
 (`terminal-commands.ts`): the site is the home directory, so `ls`, `cd`, `cat` and `open` browse
-writing, photography and work, and Pi commands such as `docker ps` link the home-server
-article they come from. `help` doesn't list everything; finding three secret commands earns a
+guides, photography and work, and Pi commands such as `docker ps` link the home-server
+chapter they come from. `help` doesn't list everything; finding three secret commands earns a
 sticker.
 
 João and Zeno, his cat, are characters here (`host` and `cat` in the code). Keep other personal

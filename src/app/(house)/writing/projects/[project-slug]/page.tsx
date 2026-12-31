@@ -60,7 +60,7 @@ export default async function ProjectPage({
     <HouseOverlay
       title={project.title}
       back={{ href: '/writing', label: 'Bookshelves' }}
-      trail={[{ href: '/writing', label: 'Writing' }]}
+      trail={[{ href: '/writing', label: 'Guides' }]}
       intro={
         <OnSite>
           <p>{project.description}</p>
@@ -93,18 +93,16 @@ export default async function ProjectPage({
         </Band>
       </OnSite>
 
-      <PageSection title="Articles" flush={articles.length > 0}>
+      <PageSection title="Chapters" flush={articles.length > 0}>
         {articles.length === 0 ? (
-          <p className="text-(--quiet)">No articles yet.</p>
+          <p className="text-(--quiet)">No chapters yet.</p>
         ) : (
           <ul className="mt-6 space-y-8 site:mt-0 site:space-y-0">
             {articles.map((article) => (
               <ArticleListItem
                 key={article.slug}
+                {...article}
                 href={`/writing/projects/${projectSlug}/${article.slug}`}
-                title={article.title}
-                publishedAt={article.publishedAt}
-                description={article.description}
               />
             ))}
           </ul>

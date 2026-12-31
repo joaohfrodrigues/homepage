@@ -19,13 +19,10 @@ export async function getHouseData(): Promise<HouseData> {
     workstation: work && {
       // The visitor is already in the house. "Home Server" lists as home-server/, like a folder.
       projects: work.projects.filter(({ href }) => href !== HOUSE_PATH).map(({ title, href }) => ({ name: title.toLowerCase().replace(/\s+/g, '-'), href })),
-      writing: {
-        projects: projects.map((project) => ({
-          ...page(project),
-          articles: articles.filter((article) => article.project === project.slug).map(page),
-        })),
-        articles: articles.filter((article) => !article.project).map(page),
-      },
+      guides: projects.map((project) => ({
+        ...page(project),
+        chapters: articles.filter((article) => article.project === project.slug).map(page),
+      })),
       albums: getAllCollections().map(page),
     },
   }

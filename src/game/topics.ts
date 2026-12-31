@@ -28,7 +28,7 @@ export const TOPICS: Topic[] = [
     id: 'writing',
     room: 'study',
     item: 'Bookshelves',
-    title: 'Writing & projects',
+    title: 'Guides',
     href: '/writing',
   },
   {

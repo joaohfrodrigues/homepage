@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { eventsInWords, type EventCounts } from '@/lib/events'
 import type { Work } from '@/lib/work'
+import { CHANGELOG_PATH } from '@/lib/site-config'
 import { employers } from '@/lib/work-history'
 import styles from './living.module.css'
 import { SubjectLink } from './subject-link'
@@ -87,8 +88,10 @@ export function Words({
       </Section>
 
       {articles.length > 0 && (
-        <Section title="Articles">
-          <p>These articles were written with AI.</p>
+        <Section title="Guides">
+          <p>
+            How each project works today, written with AI. <Link href={CHANGELOG_PATH}>See the changelog</Link>
+          </p>
           <ul className="grid gap-2">
             {articles.map(({ title, href, minutes }) => (
               <li key={href}>

@@ -30,7 +30,7 @@ export default function HomePage() {
       <nav aria-label="Rooms">
         <ul>
           <li>
-            <Link href="/">Home — work and writing</Link>
+            <Link href="/">Home — work and guides</Link>
           </li>
           <li>
             <Link href="/photography">Photography</Link>

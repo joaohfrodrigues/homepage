@@ -23,7 +23,7 @@ export default async function NotFound() {
                 Go to the main page
               </Link>
               <Link href="/writing" className={landing.button}>
-                Read the articles
+                Read the guides
               </Link>
             </div>
           </div>

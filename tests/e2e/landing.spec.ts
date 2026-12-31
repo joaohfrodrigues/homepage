@@ -188,7 +188,7 @@ test.describe('The living page', () => {
 test.describe('Reader mode', () => {
   const article = '/writing/projects/raspberry-pi/home-server-part-1-foundation'
 
-  test('an article reached from outside the house is a plain page', async ({ page }) => {
+  test('a chapter reached from outside the house is a plain page', async ({ page }) => {
     await page.goto(article)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('What the home server runs today')
     await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -214,8 +214,8 @@ test.describe('Reader mode', () => {
     await expect(page.getByRole('button', { name: /Directory/ })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Explore the house' }).click()
     await page.keyboard.press('m')
-    await page.getByRole('navigation', { name: 'Subjects' }).getByRole('link', { name: /^Writing/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Writing' })).toBeVisible()
+    await page.getByRole('navigation', { name: 'Subjects' }).getByRole('link', { name: /^Guides/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Guides' })).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(1)
   })
 })
@@ -242,7 +242,7 @@ test.describe('The other plain pages', () => {
     const bar = page.locator('.site > header')
     const words = await bar.innerText()
     const height = (await bar.boundingBox())!.height
-    for (const path of ['/projects/homelab', '/writing', '/writing/how-this-site-works', '/photography', '/no-such-page']) {
+    for (const path of ['/projects/homelab', '/writing', '/writing/changelog', '/writing/projects/house/how-this-site-works', '/photography', '/no-such-page']) {
       await page.goto(path)
       expect(await bar.innerText(), path).toBe(words)
       expect((await bar.boundingBox())!.height, path).toBeCloseTo(height, 0)
@@ -255,10 +255,9 @@ test.describe('The other plain pages', () => {
     await expect(page).toHaveURL('/?know=photography&by=place')
   })
 
-  test('writing prioritises articles without the bookshelf or project cards', async ({ page }) => {
+  test('the guides start with their chapters, without the bookshelf', async ({ page }) => {
     await page.goto('/writing')
-    await expect(page.getByRole('region', { name: 'Projects' })).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'All articles' }).getByRole('article').first()).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Acultura-te' }).getByRole('article').first()).toBeVisible()
     await expect(page.getByText('Pull a binder off the shelf')).toHaveCount(0)
   })
 
@@ -276,6 +275,7 @@ test.describe('The other plain pages', () => {
     '/photography/photo/u8DwxjnviiA',
     '/writing',
     '/writing/projects/acultura-te',
+    '/writing/changelog',
     '/writing/projects/raspberry-pi/home-server-part-1-foundation',
     '/photography',
     '/no-such-page',
@@ -347,7 +347,7 @@ test('the agent’s steps follow one another until one is chosen', async ({ page
   await expect(button).toHaveAttribute('aria-current', 'step')
 })
 
-test('both featured projects link to their own overview and articles', async ({ page }) => {
+test('both featured projects link to their own overview and guide', async ({ page }) => {
   for (const slug of ['homelab', 'acultura-te']) {
     await page.goto('/')
     await page
@@ -358,16 +358,8 @@ test('both featured projects link to their own overview and articles', async ({ 
     await expect(page.locator('main article').first()).toBeVisible()
   }
 })
-test('writing can be filtered by topic', async ({ page }) => {
-  await page.goto('/writing')
-  await page.getByRole('button', { name: 'Acultura-te' }).click()
-  const articles = page.getByRole('region', { name: 'All articles' })
-  await expect(articles.locator('a[href*="raspberry-pi"]')).toHaveCount(0)
-  await expect(articles.locator('article').first()).toBeVisible()
-})
-
 test('the plain list goes from experience to education', async ({ page }) => {
   await page.goto('/')
   const headings = await page.locator('#words h2').allTextContents()
-  expect(headings).toEqual(['In words', 'In João’s own words', 'Experience', 'Projects', 'Skills', 'Articles', 'Photography', 'Education'])
+  expect(headings).toEqual(['In words', 'In João’s own words', 'Experience', 'Projects', 'Skills', 'Guides', 'Photography', 'Education'])
 })

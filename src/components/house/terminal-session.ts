@@ -9,8 +9,8 @@ interface SitePage {
 /** What the workstation's terminal knows about, from the Work content and the rest of the site. */
 export interface WorkstationInfo {
   projects: { name: string; href: string }[]
-  /** The writing: project series with their articles, then standalone articles. */
-  writing: { projects: (SitePage & { articles: SitePage[] })[]; articles: SitePage[] }
+  /** Each project's guide, with its chapters. */
+  guides: (SitePage & { chapters: SitePage[] })[]
   /** Photo collections. */
   albums: SitePage[]
 }
